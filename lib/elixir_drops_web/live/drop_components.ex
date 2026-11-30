@@ -51,7 +51,7 @@ defmodule ElixirDropsWeb.DropComponents do
               type="button"
               id="search-trigger"
               class="lg:hidden p-2 text-[#4F4F4F] hover:text-[#5947F1]"
-              aria-label="Search drops"
+              aria-label="Search Drops"
               aria-expanded="false"
               aria-controls="search-overlay"
               phx-click={
@@ -566,13 +566,13 @@ defmodule ElixirDropsWeb.DropComponents do
                   class="relative flex items-center"
                 >
                   <.icon name="hero-magnifying-glass" class="absolute left-3 h-4 w-4 text-gray-500" />
-                  <label for="profile-search-query" class="sr-only">Search your drops</label>
+                  <label for="profile-search-query" class="sr-only">Search Drops</label>
                   <input
                     id="profile-search-query"
                     type="text"
                     name="query"
                     value={@search_query}
-                    placeholder="Search drops"
+                    placeholder="Search Drops"
                     phx-change="load_suggestions"
                     role="combobox"
                     aria-autocomplete="list"
@@ -870,7 +870,7 @@ defmodule ElixirDropsWeb.DropComponents do
                 phx-click={hide_popup("generating-screenshots-popup")}
                 navigate={~p"/drops/#{@screenshot.drop_short_id}/edit"}
               >
-                Edit drop
+                Edit Drop
               </.link>
               <.link
                 type="button"
@@ -1153,7 +1153,7 @@ defmodule ElixirDropsWeb.DropComponents do
         id={"edit-drop-page-#{@id}"}
       >
         <.icon name="hero-pencil" class="h-5 w-5" />
-        <span>Edit drop</span>
+        <span>Edit Drop</span>
       </.link>
     </div>
     """
@@ -1331,7 +1331,7 @@ defmodule ElixirDropsWeb.DropComponents do
         id={"edit-drop-#{@id}"}
       >
         <.icon name="hero-pencil" class="h-5 w-5" />
-        <span>Edit drop</span>
+        <span>Edit Drop</span>
       </.link>
     </div>
     """
@@ -1609,13 +1609,13 @@ defmodule ElixirDropsWeb.DropComponents do
         phx-submit={JS.push("navbar_search_submit") |> JS.hide(to: "#navbar-search-dropdown")}
         class="relative"
       >
-        <label for="desktop-search-query" class="sr-only">Search drops</label>
+        <label for="desktop-search-query" class="sr-only">Search Drops</label>
         <input
           id="desktop-search-query"
           type="text"
           name="query"
           value={@search_query}
-          placeholder="Search drops"
+          placeholder="Search Drops"
           phx-change="load_navbar_suggestions"
           role="combobox"
           aria-autocomplete="list"
@@ -1734,11 +1734,11 @@ defmodule ElixirDropsWeb.DropComponents do
               type="text"
               name="query"
               value={@search_query}
-              placeholder="Search drops"
+              placeholder="Search Drops"
               phx-change="load_suggestions"
               phx-focus="focus_search_input"
               phx-blur="blur_search_input"
-              aria-label="Search drops"
+              aria-label="Search Drops"
               role="combobox"
               aria-autocomplete="list"
               aria-controls="mobile-search-dropdown"

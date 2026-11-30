@@ -146,7 +146,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
     test "unathorized users cannot edit drops", %{conn: conn} do
       {:ok, _live, html} = live(conn, ~p"/")
 
-      refute html =~ "Edit drop"
+      refute html =~ "Edit Drop"
     end
 
     test "only the author can edit a drop", %{
@@ -157,12 +157,12 @@ defmodule ElixirDropsWeb.DropLiveTest do
       conn = sign_in_user(conn, user)
       {:ok, _live, html} = live(conn, ~p"/")
 
-      assert html =~ "Edit drop"
+      assert html =~ "Edit Drop"
 
       conn2 = sign_in_user(conn, user2)
       {:ok, _live, html2} = live(conn2, ~p"/")
 
-      refute html2 =~ "Edit drop"
+      refute html2 =~ "Edit Drop"
     end
 
     test "user gets updated with new a drop not requiring screenshot generation", %{

@@ -331,17 +331,19 @@ defmodule ElixirDropsWeb.Features.VisitorAuthenticationTest do
       other_user: other_user,
       owned_drop: owned_drop
     } do
-      # Owner should see edit button
+      # Owner opens the options menu and sees the exact Edit Drop action
       conn
       |> sign_in_user(owner)
       |> visit("/d/#{owned_drop.short_id}")
-      |> assert_has("a", text: "Edit")
+      |> click("#action-row-menu-btn-#{owned_drop.id}")
+      |> assert_has("#edit-drop-page-#{owned_drop.id}", text: "Edit Drop", exact: true)
 
-      # Other user should NOT see edit button
+      # Other user opens the same menu and gets no Edit Drop action
       conn
       |> sign_in_user(other_user)
       |> visit("/d/#{owned_drop.short_id}")
-      |> refute_has("a", text: "Edit")
+      |> click("#action-row-menu-btn-#{owned_drop.id}")
+      |> refute_has("a", text: "Edit Drop")
     end
 
     test "non-owners cannot access edit URLs directly", %{

@@ -409,10 +409,10 @@ defmodule ElixirDropsWeb.Features.VisitorBrowsingTest do
     } do
       conn
       |> visit(~p"/")
-      |> assert_has("input[placeholder='Search drops']")
+      |> assert_has("input[placeholder='Search Drops']")
 
       # Search for Elixir drops - type directly into the search input
-      |> type_text("input[placeholder='Search drops']", "Elixir")
+      |> type_text("input[placeholder='Search Drops']", "Elixir")
       |> press_key("Enter")
 
       # Wait for navigation to complete
