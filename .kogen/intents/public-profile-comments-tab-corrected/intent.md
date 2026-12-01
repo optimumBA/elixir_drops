@@ -2,6 +2,9 @@
 
 Slug: public-profile-comments-tab-corrected
 Model: not applicable — the feed is a rendered, cursor-paged view over existing comment rows; no new persistent state
+
+<!-- prettier-ignore-start -->
+
 Acceptance:
 - .kogen/intents/public-profile-comments-tab-corrected/acceptance.feature
 - features/steps/public-profile-comments-tab-corrected__run.js
@@ -13,11 +16,14 @@ Acceptance:
 - features/steps/public-profile-comments-tab-corrected__driver/tabs_browser_test.exs
 - features/steps/public-profile-comments-tab-corrected__driver/discussion_browser_test.exs
 
+<!-- prettier-ignore-end -->
+
 The public profile Comments tab shows a placeholder ("The comment activity list is not available yet.") although the contributor has comments. Replace it with the viewed contributor's public comments AND replies as a single-column activity feed, newest first, loading further batches of ten automatically on scroll, for guests and signed-in visitors. The existing profile header, navigation bar, tabs, search placement and styling stay as they are (the owner accepts the navigation bar; this is not a layout task). The feed shows a genuine empty state only for a contributor with no comments, a loading state, a retry state that keeps already loaded entries and never skips a batch or pretends the feed ended, and an exhausted state. Each entry shows its linked Drop title, a date, the formatted (real Markdown and code) body, for a reply the reply-to identity and a short excerpt of the parent comment, long-content expand/collapse, and a View in discussion link that opens that exact comment or reply even when it is older than the Drop page's initially loaded conversation. Both tabs keep their own loaded entries and position across tab switches and across a visit to a Drop and Back, including a batch interrupted by switching. Private My drops, author-scoped Drops search, comment create/edit/delete, authorization and public/private identity boundaries are unchanged. This supersedes the earlier profile intent's notice-only Comments tab (its `not available yet` expectation no longer holds); the Build updates any test of the repository's own that asserts the placeholder.
 
 Observable contract used by the acceptance (chosen by the Shaper, see Decisions): inside the existing `#profile-comments` container the feed carries exactly one rendered attribute whose value is one of `idle`, `loading`, `retry`, `empty`, `exhausted`; continuation batches use the existing `load_more` event; in the retry state the container holds one retry button, the only `button` inside it without `aria-expanded`; each entry's own body text appears once in the markup (collapse is presentational); fixtures identify entries by unique body tokens, not by invented ids.
 
 ## Decisions
+
 - The feed lists every stored comment and reply whose user is the viewed contributor, nothing else, identical for guests and signed-in visitors, ordered by timestamp descending with a unique tie-break so every entry appears exactly once across batches; the Comments total equals the feed's entries. (evidence: lib/elixir_drops/comments.ex; lib/elixir_drops/comments/comment.ex; lib/elixir_drops_web/live/profile_live/show.html.heex) (source: request)
 - Availability follows the real model: a Drop is a stored row and hard-deleted Drops cascade away their comments, and a deleted parent cascades its replies; fixtures delete real Drops and parent comments and assert the surviving entries, with no invented draft, soft deletion or schema change. (evidence: priv/repo/migrations/20250703134839_create_comments.exs; lib/elixir_drops/comments.ex) (assumption: the Drop-delete cascade is as the request states; not re-probed in this shaping) (source: request)
 - Batch size is ten entries as the delegated default; continuation batches after the first are fetched asynchronously like the Drops tab so a held request shows loading and a failed one shows retry with the same batch re-requested. (decision: D3, round 1) (evidence: lib/elixir_drops_web/live/profile_live/show.ex; lib/elixir_drops_web/live/drops_list_helper.ex) (assumption: ten per batch is the request's delegated default and may be revised later) (source: request)
@@ -31,6 +37,7 @@ Observable contract used by the acceptance (chosen by the Shaper, see Decisions)
 - Availability follows the real model: a Drop hard-delete cascades its comments and a deleted parent cascades its replies, so the feed and the Comments total count the same stored rows; fixtures use Repo.delete of real Drops and parent comments. (decision: D2, round 1) (evidence: priv/repo/migrations/20250703134839_create_comments.exs; lib/elixir_drops/comments.ex) (assumption: Drop to comments cascade is taken from the request statement and the existing profile intent; not re-probed.) (source: request)
 
 ## Source comparison
+
 - Placeholder replaced by comments and replies feed, guests and signed-in, newest first, ten per batch, automatic scroll loading, empty/loading/retry/exhausted: scenario 1, request.
 - Batch interrupted by switching tabs, no skip or duplicate: scenario 2, request.
 - Query/work bound for two sizes: scenario 3, request.
@@ -42,6 +49,7 @@ Observable contract used by the acceptance (chosen by the Shaper, see Decisions)
 - Earlier profile intent's `not available yet` notice: superseded; its files are not edited here.
 
 ## Tests
+
 - Feed contents, isolation, totals, batches, ties, states, tab-switch retention, deletion cascade, guest and signed-in parity: feed_test.exs (scenario)
 - Batch interrupted by a tab switch is neither skipped nor duplicated: interrupted_test.exs (scenario)
 - Bounded queries per batch for 15 and 100 entries: bound_test.exs (integration)
@@ -52,4 +60,5 @@ Observable contract used by the acceptance (chosen by the Shaper, see Decisions)
 - My drops, search, comment create/edit/delete, authorization: existing tests (existing)
 
 ## Feasibility
+
 - none

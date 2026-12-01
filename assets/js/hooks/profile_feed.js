@@ -34,7 +34,8 @@ ProfileFeedHooks.ProfileFeed = {
 
     if (visible) {
       this.maybeRestore()
-      if (becameVisible && !this.restoring) this.scrollToAnchor(this.saved()?.anchor)
+      if (becameVisible && !this.restoring)
+        this.scrollToAnchor(this.saved()?.anchor)
       if (!this.restoring) this.save()
     }
   },
@@ -55,7 +56,8 @@ ProfileFeedHooks.ProfileFeed = {
   firstVisible() {
     for (const entry of this.entries()) {
       const r = entry.getBoundingClientRect()
-      if (r.height > 0 && r.bottom > 0 && r.top < window.innerHeight) return entry.id
+      if (r.height > 0 && r.bottom > 0 && r.top < window.innerHeight)
+        return entry.id
     }
     return null
   },
@@ -73,12 +75,17 @@ ProfileFeedHooks.ProfileFeed = {
     // The bottom of a non-exhausted feed is the load-trigger zone, not a
     // reading position: scrolls that request a batch (and the re-render after
     // it appends) land there and must not overwrite the parked anchor.
-    const nearBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 400
+    const nearBottom =
+      window.scrollY + window.innerHeight >=
+      document.documentElement.scrollHeight - 400
     const exhausted = this.el.querySelector('[data-end-of-timeline="true"]')
     if (nearBottom && !exhausted) return
     const ids = this.entries().map((entry) => entry.id)
     if (ids.length === 0) return
-    sessionStorage.setItem(this.key, JSON.stringify({ ids, anchor: this.firstVisible() }))
+    sessionStorage.setItem(
+      this.key,
+      JSON.stringify({ ids, anchor: this.firstVisible() })
+    )
   },
 
   saved() {

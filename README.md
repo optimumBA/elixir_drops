@@ -59,7 +59,7 @@ make ci
 
 The test environment uses published OptimumCredo 0.5.x and KogenCredo 0.1.x
 packages. `.credo.exs` selects the project’s review conventions and generated-code
-integrity checks. Run `MIX_ENV=test mix deps.get` before the gate on a fresh checkout.
+integrity checks. On a fresh checkout, run `MIX_ENV=test mix deps.get` and `MIX_ENV=test mix assets.setup` before the gate. The latter installs the pinned formatter and plugin from the asset lockfile.
 
 For a coverage report, run `mix coveralls` or `mix coveralls.html`. Generate the
 Elixir documentation with `mix docs --formatter html --open`.

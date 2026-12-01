@@ -12,12 +12,12 @@ in `assets/css/app.css` and the component markup in
 Every menu (Drop card menu, Drop page menu, account slide menu, Markdown rows)
 uses the same role classes instead of per-menu padding and color utilities.
 
-| Role | Class | Definition |
-| --- | --- | --- |
-| Panel | `.menu-panel` | White surface, 1px `#d1d5db` border, 0.5rem radius, 0.5rem padding, `min-width` 12.5rem and never wider than the viewport minus 2rem. |
-| Menu heading | `.menu-heading` | 0.875rem text in `#6b6b6b` (5.3:1 on white), 0.5rem horizontal padding. Headings label a group; they are not actions. |
-| Menu row | `.menu-row` | The action: flex row, 0.5rem gap, 0.5rem padding, `min-height` 2.75rem (44px) so every row has the same action height, `#4f4f4f` text, hover and active `#5947F1` on a light surface. |
-| Separator | `.menu-separator` | 1px `#e5e7eb` line with 0.25rem vertical margin, placed between groups (for example before "Edit drop"). It is decorative, so it carries no contrast target. |
+| Role         | Class             | Definition                                                                                                                                                                            |
+| ------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Panel        | `.menu-panel`     | White surface, 1px `#d1d5db` border, 0.5rem radius, 0.5rem padding, `min-width` 12.5rem and never wider than the viewport minus 2rem.                                                 |
+| Menu heading | `.menu-heading`   | 0.875rem text in `#6b6b6b` (5.3:1 on white), 0.5rem horizontal padding. Headings label a group; they are not actions.                                                                 |
+| Menu row     | `.menu-row`       | The action: flex row, 0.5rem gap, 0.5rem padding, `min-height` 2.75rem (44px) so every row has the same action height, `#4f4f4f` text, hover and active `#5947F1` on a light surface. |
+| Separator    | `.menu-separator` | 1px `#e5e7eb` line with 0.25rem vertical margin, placed between groups (for example before "Edit drop"). It is decorative, so it carries no contrast target.                          |
 
 Icons inside rows are 1.25rem (`h-5 w-5`) and inherit the row color; a trailing
 external-link icon may be 1rem. Deliberate hierarchy is permitted: a menu may
@@ -63,12 +63,12 @@ not change the surface without re-checking them.
 
 ## Color roles
 
-| Role | Value | Use |
-| --- | --- | --- |
-| Action | `#2F19EE` (`--color-blue_primary`) | Primary buttons, outlined buttons, the focus ring. 8.4:1 on white. |
-| Reading link | `#5947F1` | Links inside Markdown content and hover color of menu rows. 5.8:1 on white. |
-| Muted text | `#6b6b6b` | Meta text, headings, icons. 5.3:1 on white. |
-| Body text | `#4f4f4f`, `#252525` | Text and titles. |
+| Role         | Value                              | Use                                                                         |
+| ------------ | ---------------------------------- | --------------------------------------------------------------------------- |
+| Action       | `#2F19EE` (`--color-blue_primary`) | Primary buttons, outlined buttons, the focus ring. 8.4:1 on white.          |
+| Reading link | `#5947F1`                          | Links inside Markdown content and hover color of menu rows. 5.8:1 on white. |
+| Muted text   | `#6b6b6b`                          | Meta text, headings, icons. 5.3:1 on white.                                 |
+| Body text    | `#4f4f4f`, `#252525`               | Text and titles.                                                            |
 
 The action color and the reading link color are kept distinct and are not
 flattened into one. Sponsor colors stay scoped to their labelled placements.

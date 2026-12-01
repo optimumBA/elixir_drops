@@ -11,7 +11,8 @@ CommentSectionHooks.CommentSection = {
 
     const params = new URLSearchParams(window.location.search)
     const commentId = params.get('comment_id')
-    if (commentId) this.revealComment(commentId, params.get('comment_parent_id'))
+    if (commentId)
+      this.revealComment(commentId, params.get('comment_parent_id'))
   },
 
   revealComment(commentId, parentId) {
@@ -19,7 +20,9 @@ CommentSectionHooks.CommentSection = {
     if (!comment || !this.el.contains(comment)) return
 
     if (parentId) {
-      const replyContainer = document.getElementById(`comment-replies-${parentId}`)
+      const replyContainer = document.getElementById(
+        `comment-replies-${parentId}`
+      )
       if (replyContainer && this.el.contains(replyContainer)) {
         replyContainer.classList.remove('hidden')
         replyContainer.classList.add('block')

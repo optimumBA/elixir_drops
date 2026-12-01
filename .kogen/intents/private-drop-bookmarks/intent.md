@@ -2,6 +2,9 @@
 
 Slug: private-drop-bookmarks
 Model: not applicable — a bookmark is one row per account and Drop; the behavior is verified through rendered pages, not a state machine
+
+<!-- prettier-ignore-start -->
+
 Acceptance:
 - .kogen/intents/private-drop-bookmarks/acceptance.feature
 - features/steps/private-drop-bookmarks__run.js
@@ -12,11 +15,14 @@ Acceptance:
 - features/steps/private-drop-bookmarks__driver/privacy_test.exs
 - features/steps/private-drop-bookmarks__driver/browser_test.exs
 
+<!-- prettier-ignore-end -->
+
 Signed-in users can save and remove a Drop with a Bookmark action: in the three-dot menu of every Drop card, and as a visible button beside Copy link on the individual Drop page. Every Drop list that renders cards (homepage, the My drops page, the public profile Drops tab, search results and the Bookmarks list) uses the same shared card behavior and shows the current saved state. A private Bookmarks list sits beside My drops, shows the most recently saved Drops first with infinite scroll and an empty state, and lets the user remove saved Drops. Signed-out visitors see the action wherever it is offered and are prompted to sign in when they select it; nothing is saved. Only the individual Drop page shows the aggregate bookmark count, publicly when above zero. Nobody can see who bookmarked a Drop or another account's bookmark list. This is a fresh build from the current approved baseline: the parked earlier implementation is historical and is not reused.
 
 Observable contract used by the acceptance (chosen by the Shaper, see Decisions): every bookmark control is a `button` with a unique DOM id whose visible text or accessible name contains Bookmark and that carries the standard `aria-pressed` toggle state (`true` when saved, `false` when not, also for signed-out visitors); the acceptance finds it by that text and state, not by a custom attribute. Inside a Drop card the control sits in the card's three-dot `.menu-panel`; on the Drop page it is outside any menu, a sibling of the Copy link button. The aggregate count is the visible phrase `N bookmark` or `N bookmarks` (only on the Drop page, only when N is above zero). The Bookmarks page is reached from a link whose text is `Bookmarks` placed directly after the `My drops` link in the account menu (`#slide-menu`) and in the My drops header nav (`#secondary-nav-links`); it lists Drops as the shared `.drop-card` cards, continues on the existing `load_more` event, and its empty state contains the text `No bookmarks yet`. The signed-out prompt is the existing `#signin-popup-message` dialog with its Sign in with GitHub link. The four LiveView driver files run in one ExUnit invocation and the browser file in a second one, so the whole acceptance fits the time limit.
 
 ## Decisions
+
 - A bookmark is a private row owned by one account for one Drop, unique per account and Drop, created with its save time; saving an already saved Drop or removing an unsaved one leaves the state unchanged; deleting a Drop or account removes its bookmarks. (decision: D1, round 1) (evidence: lib/elixir_drops/drops.ex; lib/elixir_drops/comments.ex; priv/repo/migrations/20250703134839_create_comments.exs) (assumption: cascade on Drop and account deletion is the Shaper's choice) (source: request)
 - The Bookmark action is one shared behavior: the shared Drop card and the Drop page render the same control and one shared event handler toggles it, so the homepage, My drops, public profile Drops tab, search results, the Bookmarks list and the Drop page agree on saved state and a toggle on any of them is reflected on the others after reload. (decision: D2, round 1) (evidence: lib/elixir_drops_web/live/drop_components.ex; lib/elixir_drops_web/live/drops_list_helper.ex; lib/elixir_drops_web/live/live_helpers.ex) (source: request)
 - Entry points: the card's three-dot menu (drop_card_menu) gets the Bookmark item and the Drop page action row gets a visible button next to the existing Copy link button; the control text says Bookmark and its state is exposed through aria-pressed. (decision: D3, round 1) (evidence: lib/elixir_drops_web/live/drop_components.ex) (assumption: the label and aria-pressed state are the Shaper-chosen observable contract) (source: request)
@@ -29,6 +35,7 @@ Observable contract used by the acceptance (chosen by the Shaper, see Decisions)
 - The linked Room decision is honored: a fresh build on the current baseline; no parked code is reused. (decision: D10, round 1) (source: request)
 
 ## Source comparison
+
 - Save/remove from homepage three-dot menu and Drop page button beside Copy link, saved state across pages, reload and second session: scenario 1, request check 1 and 2.
 - Remove from Drop page, homepage, shared card lists and Bookmarks with state and membership agreeing: scenario 1, request check 2.
 - Latest-saved-first, infinite scroll, empty state: scenario 2, request check 3.
@@ -38,6 +45,7 @@ Observable contract used by the acceptance (chosen by the Shaper, see Decisions)
 - Parked implementation: historical, not reused.
 
 ## Tests
+
 - Save and remove agree across homepage, Drop page, My drops, public profile tab, Bookmarks and a second session; count reflects saves and removals: state_test.exs (scenario)
 - Latest saved first, partial first batch, infinite scroll, re-save to top, empty state: list_test.exs (scenario)
 - Query work for a small and a larger number of bookmarks stays within the same bound: bound_test.exs (integration)
@@ -46,4 +54,5 @@ Observable contract used by the acceptance (chosen by the Shaper, see Decisions)
 - Build adds focused unit and LiveView tests under test/ for the bookmarks context and the shared control, and keeps existing card, comment and profile tests passing: test/elixir_drops, test/elixir_drops_web/live (integration)
 
 ## Feasibility
+
 - none

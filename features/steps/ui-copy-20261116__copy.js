@@ -10,7 +10,10 @@ const normalize = (text) => text.replace(/\s+/g, ' ').trim()
 
 function readSource(world, file) {
   const full = path.join(world.root, file)
-  assert.ok(fs.existsSync(full), `ui-copy-20261116: ${file} does not exist under ${world.root}`)
+  assert.ok(
+    fs.existsSync(full),
+    `ui-copy-20261116: ${file} does not exist under ${world.root}`
+  )
   return normalize(fs.readFileSync(full, 'utf8'))
 }
 
@@ -60,7 +63,12 @@ class FakeClipboardJS {
     return this
   }
   emit(type) {
-    const event = { action: 'copy', text: 'text', trigger: this.element, clearSelection() {} }
+    const event = {
+      action: 'copy',
+      text: 'text',
+      trigger: this.element,
+      clearSelection() {},
+    }
     ;(this.handlers[type] || []).forEach((fn) => fn(event))
   }
 }
@@ -73,57 +81,90 @@ Given('ui-copy-20261116: the ElixirDrops source checkout', function () {
   )
 })
 
-Then('ui-copy-20261116: {string} contains the text {string}', function (file, text) {
-  const source = readSource(this, file)
-  assert.ok(source.includes(normalize(text)), `ui-copy-20261116: ${file} must contain: ${text}`)
-})
-
-Then('ui-copy-20261116: {string} does not contain the text {string}', function (file, text) {
-  const source = readSource(this, file)
-  assert.ok(!source.includes(normalize(text)), `ui-copy-20261116: ${file} must not contain: ${text}`)
-})
-
-Given('ui-copy-20261116: the link-copy hook is mounted with a fake clipboard library', function () {
-  this.root = process.cwd()
-  const file = 'assets/js/hooks/copy_to_clipboard.js'
-  let code = fs.readFileSync(path.join(this.root, file), 'utf8')
-  code = code.replace(/import\s+ClipboardJS\s+from\s+['"]clipboard['"]/, 'const ClipboardJS = __ClipboardJS')
-  code = code.replace(/export\s+default\s+/, 'module.exports = ')
-
-  FakeClipboardJS.instances = []
-  this.timers = []
-  this.link = new FakeElement()
-  this.confirm = new FakeElement(['hidden'])
-  this.confirmText = new FakeElement([], 'initial')
-  this.confirm.children['#copy-confirm-text'] = this.confirmText
-
-  const elements = {
-    '#copy-confirm-message': this.confirm,
-    '#copy-confirm-text': this.confirmText,
+Then(
+  'ui-copy-20261116: {string} contains the text {string}',
+  function (file, text) {
+    const source = readSource(this, file)
+    assert.ok(
+      source.includes(normalize(text)),
+      `ui-copy-20261116: ${file} must contain: ${text}`
+    )
   }
-  const sandbox = {
-    module: { exports: {} },
-    __ClipboardJS: FakeClipboardJS,
-    document: { querySelector: (selector) => elements[selector.replace(/`/g, '')] || null },
-    setTimeout: (fn, ms) => this.timers.push({ fn, ms }),
-    clearTimeout: () => {},
-    console,
+)
+
+Then(
+  'ui-copy-20261116: {string} does not contain the text {string}',
+  function (file, text) {
+    const source = readSource(this, file)
+    assert.ok(
+      !source.includes(normalize(text)),
+      `ui-copy-20261116: ${file} must not contain: ${text}`
+    )
   }
-  vm.runInNewContext(code, sandbox, { filename: file })
-  const hooks = sandbox.module.exports
-  assert.ok(hooks && hooks.CopyToClipboard, `ui-copy-20261116: ${file} must export CopyToClipboard hook`)
-  hooks.CopyToClipboard.mounted.call({ el: this.link })
-  assert.ok(FakeClipboardJS.instances.length >= 1, 'ui-copy-20261116: the hook must create a ClipboardJS instance')
-})
+)
+
+Given(
+  'ui-copy-20261116: the link-copy hook is mounted with a fake clipboard library',
+  function () {
+    this.root = process.cwd()
+    const file = 'assets/js/hooks/copy_to_clipboard.js'
+    let code = fs.readFileSync(path.join(this.root, file), 'utf8')
+    code = code.replace(
+      /import\s+ClipboardJS\s+from\s+['"]clipboard['"]/,
+      'const ClipboardJS = __ClipboardJS'
+    )
+    code = code.replace(/export\s+default\s+/, 'module.exports = ')
+
+    FakeClipboardJS.instances = []
+    this.timers = []
+    this.link = new FakeElement()
+    this.confirm = new FakeElement(['hidden'])
+    this.confirmText = new FakeElement([], 'initial')
+    this.confirm.children['#copy-confirm-text'] = this.confirmText
+
+    const elements = {
+      '#copy-confirm-message': this.confirm,
+      '#copy-confirm-text': this.confirmText,
+    }
+    const sandbox = {
+      module: { exports: {} },
+      __ClipboardJS: FakeClipboardJS,
+      document: {
+        querySelector: (selector) =>
+          elements[selector.replace(/`/g, '')] || null,
+      },
+      setTimeout: (fn, ms) => this.timers.push({ fn, ms }),
+      clearTimeout: () => {},
+      console,
+    }
+    vm.runInNewContext(code, sandbox, { filename: file })
+    const hooks = sandbox.module.exports
+    assert.ok(
+      hooks && hooks.CopyToClipboard,
+      `ui-copy-20261116: ${file} must export CopyToClipboard hook`
+    )
+    hooks.CopyToClipboard.mounted.call({ el: this.link })
+    assert.ok(
+      FakeClipboardJS.instances.length >= 1,
+      'ui-copy-20261116: the hook must create a ClipboardJS instance'
+    )
+  }
+)
 
 When('ui-copy-20261116: the visitor clicks the copy link', function () {
   this.link.click()
 })
 
-When('ui-copy-20261116: the clipboard library reports {word}', function (outcome) {
-  assert.ok(['success', 'error'].includes(outcome), `ui-copy-20261116: unknown outcome ${outcome}`)
-  FakeClipboardJS.instances.forEach((instance) => instance.emit(outcome))
-})
+When(
+  'ui-copy-20261116: the clipboard library reports {word}',
+  function (outcome) {
+    assert.ok(
+      ['success', 'error'].includes(outcome),
+      `ui-copy-20261116: unknown outcome ${outcome}`
+    )
+    FakeClipboardJS.instances.forEach((instance) => instance.emit(outcome))
+  }
+)
 
 When('ui-copy-20261116: the confirmation timers elapse', function () {
   const timers = this.timers.splice(0)
@@ -137,7 +178,13 @@ Then('ui-copy-20261116: the copy message is hidden', function () {
   )
 })
 
-Then('ui-copy-20261116: the copy message is visible with the text {string}', function (text) {
-  assert.ok(!this.confirm.classList.contains('hidden'), 'ui-copy-20261116: copy message is still hidden')
-  assert.equal(this.confirmText.textContent.trim(), text)
-})
+Then(
+  'ui-copy-20261116: the copy message is visible with the text {string}',
+  function (text) {
+    assert.ok(
+      !this.confirm.classList.contains('hidden'),
+      'ui-copy-20261116: copy message is still hidden'
+    )
+    assert.equal(this.confirmText.textContent.trim(), text)
+  }
+)

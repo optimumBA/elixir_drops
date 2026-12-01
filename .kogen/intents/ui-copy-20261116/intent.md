@@ -2,13 +2,19 @@
 
 Slug: ui-copy-20261116
 Model: not applicable — this is a corrective copy pass over static strings and two stateless browser hooks, with no interacting state.
+
+<!-- prettier-ignore-start -->
+
 Acceptance:
 - .kogen/intents/ui-copy-20261116/acceptance.feature
 - features/steps/ui-copy-20261116__copy.js
 
+<!-- prettier-ignore-end -->
+
 This change replaces unsupported welcome superlatives and inconsistent or unhelpful reader-facing strings with concise, truthful copy, and makes clipboard confirmations appear only after the clipboard reports success. Product behavior, layout, auth and contribution routes, attribution, commercial terms and legal text are unchanged. It does not adopt a new tagline or logo, and adds no publishing, sponsor creative, policy text, newsletter, new feature claims or new settings.
 
 Exact final copy (the source of truth for the Build):
+
 - Welcome heading stays `Welcome to ElixirDrops!`. Welcome paragraph becomes exactly: `ElixirDrops is a collection of short, practical Elixir, Phoenix and OTP tips. Sign in with GitHub to share your own Drops and join the discussion.` (replaces "ultimate hub", "perfect place", "best tips and tricks").
 - Login-required flash (both places in `lib/elixir_drops_web/user_auth.ex`): `Sign in to access this page.`
 - Foreign or missing drop flash in `lib/elixir_drops_web/live/user_drop_live/index.ex`: `This Drop was not found, or you can only edit your own Drops.`
@@ -24,6 +30,7 @@ Existing tests that assert replaced strings (`test/elixir_drops_web/user_auth_te
 Delivery evidence outside this Intent's executable acceptance: the issue requires inspecting every changed string in real desktop and 390px phone views; no browser is available to acceptance here, so the Build reports the exact final copy above and states honestly that rendered desktop/390px inspection is an outstanding handoff.
 
 ## Decisions
+
 - The welcome paragraph reuses the README's own description of the product (short, practical Elixir, Phoenix and OTP tips) and keeps the invitation to sign in with GitHub. (evidence: README.md; lib/elixir_drops_web/live/drop_components.ex) (source: request)
 - Use "Sign in" everywhere, matching the welcome message, instead of "log in". (evidence: lib/elixir_drops_web/user_auth.ex) (assumption: the product prefers "sign in" over "log in") (source: request)
 - Link-copy confirmation is driven by ClipboardJS success/error events rather than the click, because the old hook showed it on every click regardless of outcome. (evidence: assets/js/hooks/copy_to_clipboard.js; assets/js/hooks/drop_body.js) (source: request)
@@ -33,6 +40,7 @@ Delivery evidence outside this Intent's executable acceptance: the issue require
 - The linked issue text was not readable in this session; scope is derived from the request text and the strings found in the repository. (assumption: the listed strings cover the issue's scoped copy) (source: request)
 
 ## Source comparison
+
 - Welcome superlatives: addressed in `drop_components.ex` welcome message (source: request).
 - Sentence case and terminology: addressed for flash titles, auth and drop-ownership errors (source: request).
 - Error text with next action: addressed for GitHub auth failure and comment create/update failures (source: request).
@@ -42,6 +50,7 @@ Delivery evidence outside this Intent's executable acceptance: the issue require
 - Auth/contribution routes, attribution, commercial terms, legal owners: preserved; acceptance asserts the redirects and Drop form labels remain.
 
 ## Tests
+
 - Welcome copy is factual: scenario "Welcome message states what ElixirDrops is without superlatives" (scenario)
 - Sign-in and Drop terminology in flash errors: scenario "Sign-in wording and Drop terminology are consistent in flash errors", plus updated existing flash assertions in test/elixir_drops_web/user_auth_test.exs (scenario)
 - Failure messages explain failure and next step: scenario "Failure messages explain what failed and what to do next" (scenario)
@@ -52,4 +61,5 @@ Delivery evidence outside this Intent's executable acceptance: the issue require
 - Existing welcome and flash tests keep passing with updated strings: existing LiveView and feature tests under test/elixir_drops_web (existing)
 
 ## Feasibility
+
 - none

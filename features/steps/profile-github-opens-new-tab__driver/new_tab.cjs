@@ -8,7 +8,8 @@ const path = require('node:path')
 const { chromium } = require(path.resolve('assets/node_modules/playwright'))
 
 const [base, profilePath, githubUrl] = process.argv.slice(2)
-const FIXTURE = '<!doctype html><title>GitHub fixture</title><p id="fixture">GitHub fixture page</p>'
+const FIXTURE =
+  '<!doctype html><title>GitHub fixture</title><p id="fixture">GitHub fixture page</p>'
 
 const isLocal = (host) => host === '127.0.0.1' || host === 'localhost'
 const isGithub = (host) => host === 'github.com' || host.endsWith('.github.com')
@@ -20,12 +21,19 @@ const isGithub = (host) => host === 'github.com' || host.endsWith('.github.com')
     const githubRequests = []
     const outsideRequests = []
     await context.route(
-      (url) => !isLocal(url.hostname) && url.protocol !== 'data:' && url.protocol !== 'blob:',
+      (url) =>
+        !isLocal(url.hostname) &&
+        url.protocol !== 'data:' &&
+        url.protocol !== 'blob:',
       (route) => {
         const url = new URL(route.request().url())
         if (url.hostname === 'github.com') {
           githubRequests.push(url.href)
-          return route.fulfill({ status: 200, contentType: 'text/html', body: FIXTURE })
+          return route.fulfill({
+            status: 200,
+            contentType: 'text/html',
+            body: FIXTURE,
+          })
         }
         if (!isGithub(url.hostname)) outsideRequests.push(url.href)
         return route.abort()
@@ -44,8 +52,12 @@ const isGithub = (host) => host === 'github.com' || host.endsWith('.github.com')
     const textBefore = await text()
     const pagesBefore = context.pages().length
 
-    const opened = context.waitForEvent('page', { timeout: 10000 }).catch(() => null)
-    await page.getByRole('link', { name: 'View on GitHub', exact: true }).click()
+    const opened = context
+      .waitForEvent('page', { timeout: 10000 })
+      .catch(() => null)
+    await page
+      .getByRole('link', { name: 'View on GitHub', exact: true })
+      .click()
     const popup = await opened
     let popupUrl = null
     if (popup) {
@@ -64,7 +76,7 @@ const isGithub = (host) => host === 'github.com' || host.endsWith('.github.com')
         textAfter: await text(),
         githubRequests,
         outsideRequests,
-        expectedGithubUrl: githubUrl
+        expectedGithubUrl: githubUrl,
       })
     )
   } finally {

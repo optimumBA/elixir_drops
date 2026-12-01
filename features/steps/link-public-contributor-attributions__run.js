@@ -11,13 +11,20 @@ const cache = {}
 function runFile(file, browser) {
   const key = `${file}:${browser}`
   if (cache[key]) return cache[key]
-  const archives = process.env.MIX_ARCHIVES || `${process.env.MIX_HOME || `${process.env.HOME}/.mix`}/archives-otp27`
+  const archives =
+    process.env.MIX_ARCHIVES ||
+    `${process.env.MIX_HOME || `${process.env.HOME}/.mix`}/archives-otp27`
   const args = ['exec', '--', 'mix', 'test', '--trace']
   if (browser) args.push('--include', 'feature')
   args.push(`${DIR}/${file}`)
   const env = { ...process.env, MIX_ARCHIVES: archives }
   if (browser) env.FEATURE_TESTS = 'true'
-  const result = spawnSync('mise', args, { cwd: process.cwd(), encoding: 'utf8', timeout: 110000, env })
+  const result = spawnSync('mise', args, {
+    cwd: process.cwd(),
+    encoding: 'utf8',
+    timeout: 110000,
+    env,
+  })
   const output = `${result.stdout || ''}${result.stderr || ''}`
   const summary = output.match(/(\d+) tests?, (\d+) failures?/)
   const failed = new Set()
@@ -32,10 +39,18 @@ function assertPasses(file, name, browser) {
   const r = runFile(file, browser)
   const context = `${P}: ran "mix test --trace ${browser ? '--include feature ' : ''}${DIR}/${file}" (exit ${r.status}); output:\n${r.output.slice(-3000)}`
   assert.ok(r.summary, `${P}: no ExUnit summary line found. ${context}`)
-  assert.equal(Number(r.summary[1]), 1, `${P}: expected exactly 1 test to run in ${file}. ${context}`)
+  assert.equal(
+    Number(r.summary[1]),
+    1,
+    `${P}: expected exactly 1 test to run in ${file}. ${context}`
+  )
   assert.ok(r.ran.has(name), `${P}: test "${name}" did not run. ${context}`)
   assert.ok(!r.failed.has(name), `${P}: test "${name}" failed. ${context}`)
-  assert.equal(Number(r.summary[2]), 0, `${P}: ${file} reported failures. ${context}`)
+  assert.equal(
+    Number(r.summary[2]),
+    0,
+    `${P}: ${file} reported failures. ${context}`
+  )
 }
 
 Then(

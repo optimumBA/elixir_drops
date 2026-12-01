@@ -499,7 +499,15 @@ blockquote *:last-child {
 
 /* Shared focus indicator: 2px action-color outline, 3:1 or better against the
    white canvas (8.4:1). Surfaces that are dark switch to a white outline. */
-:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
+:where(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [tabindex]:not([tabindex='-1'])
+):focus-visible {
   outline: 2px solid var(--color-blue_primary);
   outline-offset: 2px;
 }
@@ -527,7 +535,9 @@ blockquote *:last-child {
   background: #ffffff;
   border: 1px solid #d1d5db;
   border-radius: 0.5rem;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -4px rgba(0, 0, 0, 0.1);
   font-size: 0.875rem;
   min-width: 12.5rem;
   max-width: calc(100vw - 2rem);

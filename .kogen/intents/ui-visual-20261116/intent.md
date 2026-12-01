@@ -2,13 +2,19 @@
 
 Slug: ui-visual-20261116
 Model: not applicable — this is a styling, markup and documentation change of stateless presentation with no interacting domain state.
+
+<!-- prettier-ignore-start -->
+
 Acceptance:
 - .kogen/intents/ui-visual-20261116/acceptance.feature
 - features/steps/ui-visual-20261116__source.js
 
+<!-- prettier-ignore-end -->
+
 Shared UI gets one coherent, documented type, spacing and control system grounded in the retained ElixirDrops identity, while masonry, the original outlined logo, the white reading canvas, code-forward content and labelled sponsor placements stay as they are.
 
 Required outcome (the Build is held to all of it):
+
 - Document the system in `docs/ui-design-system.md` (linked from README.md operations documentation): roles for menu headings, menu rows, action height, icons, separators, padding and margins (deliberate hierarchy is permitted), the color roles (action `#2F19EE` as `--color-blue_primary`, reading link `#5947F1`, kept distinct and not flattened), the contrast targets (ordinary text 4.5:1, large text 3:1, meaningful nontext and focus boundaries 3:1 in every actual state: default, hover, focus, active, disabled), the JetBrains Mono code typography and the `--code-surface` token, and reduced motion.
 - In `assets/css/app.css`, add shared role classes `.menu-heading`, `.menu-row` (with a `min-height` so rows have a consistent action height) and `.menu-separator`, and use them in the drop card menu, the account slide menu, the markdown menu and the other menus of `drop_components.ex` instead of per-menu ad hoc padding and color utilities.
 - Menus, help and popups use content-anchored placement: the fixed offsets `top-[7.5rem]`, `top-[8.5rem]` and `sm:right-[20%]` are replaced by placement relative to their trigger or container, so at desktop, 390px and zoom they do not clip, leave the viewport, cover essential controls or create horizontal page overflow.
@@ -24,6 +30,7 @@ Boundaries: masonry (`assets/css/components/masonry.css`), the logo and tagline,
 Delivery evidence outside this Intent's executable acceptance: acceptance here is a source and documentation check; no browser or server is available to it. The Build adds automated browser regression checks (Playwright, already a dev dependency under `assets/`) that, at desktop and 390px widths, with zoom, keyboard focus and reduced-motion emulation, and in signed-out and authenticated states, open the feed, a Drop detail, the card menu, account menu, notification panel, search suggestions and the 404 page; assert no horizontal overflow, menus within the viewport, computed contrast against the targets, JetBrains Mono computed on code, and HTTP404; and keep screenshots with the current source revision. If the Build cannot run them, it reports that rendered desktop/390px, keyboard/focus, touch and zoom evidence (the baseline is unverified) remains an outstanding handoff; source checks alone do not close the issue.
 
 ## Decisions
+
 - Acceptance is whitespace-normalized source and document pattern checks, because acceptance cannot start a browser or the server; the rendered proof is the Build's Playwright checks, and controls are deferred. (evidence: .kogen/project.yaml; assets/package.json; features/steps/README.md) (assumption: the linked issue was not readable in this session; scope derives from the request text and the source) (source: request)
 - Shared menu roles are CSS classes `.menu-heading`, `.menu-row`, `.menu-separator` in the existing stylesheet, replacing ad hoc utilities such as the `text-[#8e8e8e]` heading; the current menus show the inconsistency. (evidence: assets/css/app.css; lib/elixir_drops_web/live/drop_components.ex) (source: request)
 - `text-[#8e8e8e]` and `text-[#868686]` on white are below 4.5:1 and are replaced; the action color `--color-blue_primary: #2f19ee` and reading link `#5947F1` stay distinct. (evidence: assets/css/app.css; lib/elixir_drops_web/live/drop_components.ex) (source: request)
@@ -37,6 +44,7 @@ Delivery evidence outside this Intent's executable acceptance: acceptance here i
 - Share the menu, contrast, focus, motion, code, heading and 404 work in one Intent because they all edit the same shared stylesheet and component module; the final visual qualification follows the already-completed interaction and copy Intents. (decision: D1, round 1) (evidence: assets/css/app.css; .kogen/intents/ui-interaction-20261116/intent.md) (assumption: one Build is acceptable for this size; split if the Build shows independent failures.) (source: request)
 
 ## Source comparison
+
 - Consistent menu, action, icon, separator, padding and margin roles, documented: addressed (source: request).
 - Pointer and focus affordances, contrast targets, role-based action and link colors: addressed in source; computed contrast in all states is the Build's browser check (source: request).
 - JetBrains Mono code typography and documented code surface: addressed (source: request).
@@ -48,6 +56,7 @@ Delivery evidence outside this Intent's executable acceptance: acceptance here i
 - Rendered baseline, desktop/390px, keyboard/focus/touch/zoom, screenshots with source revision: outstanding handoff, not closable by source checks.
 
 ## Tests
+
 - Design system roles, colors, contrast and code surface are documented: scenario "The design system roles and tokens are documented" (scenario)
 - Menus share role classes and an action height: scenario "Menus and rows use shared role classes with a defined action height" (scenario)
 - Menus are content-anchored and no horizontal overflow at desktop, 390px and zoom: scenario "Menus are anchored to their content instead of fixed offsets" plus a Playwright overflow and viewport test (scenario)
@@ -59,4 +68,5 @@ Delivery evidence outside this Intent's executable acceptance: acceptance here i
 - Identity and sponsor preservation: scenario "Preserved identity and sponsor placements are unchanged" plus existing tests under test/elixir_drops_web (existing)
 
 ## Feasibility
+
 - none

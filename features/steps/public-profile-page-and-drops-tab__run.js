@@ -10,13 +10,19 @@ const cache = {}
 
 function runFile(file) {
   if (cache[file]) return cache[file]
-  const archives = process.env.MIX_ARCHIVES || `${process.env.MIX_HOME || `${process.env.HOME}/.mix`}/archives-otp27`
-  const result = spawnSync('mise', ['exec', '--', 'mix', 'test', '--trace', `${DIR}/${file}`], {
-    cwd: process.cwd(),
-    encoding: 'utf8',
-    timeout: 110000,
-    env: { ...process.env, MIX_ARCHIVES: archives },
-  })
+  const archives =
+    process.env.MIX_ARCHIVES ||
+    `${process.env.MIX_HOME || `${process.env.HOME}/.mix`}/archives-otp27`
+  const result = spawnSync(
+    'mise',
+    ['exec', '--', 'mix', 'test', '--trace', `${DIR}/${file}`],
+    {
+      cwd: process.cwd(),
+      encoding: 'utf8',
+      timeout: 110000,
+      env: { ...process.env, MIX_ARCHIVES: archives },
+    }
+  )
   const output = `${result.stdout || ''}${result.stderr || ''}`
   const summary = output.match(/(\d+) tests?, (\d+) failures?/)
   const failed = new Set()
@@ -31,15 +37,26 @@ function assertPasses(file, name) {
   const r = runFile(file)
   const context = `${P}: ran "mix test --trace ${DIR}/${file}" (exit ${r.status}); output:\n${r.output.slice(-3000)}`
   assert.ok(r.summary, `${P}: no ExUnit summary line found. ${context}`)
-  assert.equal(Number(r.summary[1]), 1, `${P}: expected exactly 1 test to run in ${file}. ${context}`)
+  assert.equal(
+    Number(r.summary[1]),
+    1,
+    `${P}: expected exactly 1 test to run in ${file}. ${context}`
+  )
   assert.ok(r.ran.has(name), `${P}: test "${name}" did not run. ${context}`)
   assert.ok(!r.failed.has(name), `${P}: test "${name}" failed. ${context}`)
-  assert.equal(Number(r.summary[2]), 0, `${P}: ${file} reported failures. ${context}`)
+  assert.equal(
+    Number(r.summary[2]),
+    0,
+    `${P}: ${file} reported failures. ${context}`
+  )
 }
 
-Then(`${P}: the test file {string} runs its test {string} and it passes`, function (file, name) {
-  assertPasses(file, name)
-})
+Then(
+  `${P}: the test file {string} runs its test {string} and it passes`,
+  function (file, name) {
+    assertPasses(file, name)
+  }
+)
 
 Then(
   `${P}: the profile pages of every viewer in {string} test {string} show no draft, email, token, search history or bookmark text`,

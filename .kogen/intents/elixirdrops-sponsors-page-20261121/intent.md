@@ -2,15 +2,21 @@
 
 Slug: elixirdrops-sponsors-page-20261121
 Model: not applicable — the change is a static public page, one footer link and one sitemap entry with no state or interacting rules
+
+<!-- prettier-ignore-start -->
+
 Acceptance:
 - .kogen/intents/elixirdrops-sponsors-page-20261121/acceptance.feature
 - features/steps/elixirdrops-sponsors-page-20261121__run.js
 - features/steps/elixirdrops-sponsors-page-20261121__driver/page_test.exs
 - features/steps/elixirdrops-sponsors-page-20261121__driver/journey_test.exs
 
+<!-- prettier-ignore-end -->
+
 ElixirDrops gets one anonymous, static `/sponsors` page that explains, without any commercial detail, where the three sponsor formats that exist in the product appear, plus a visible "Sponsorship" link to it in a new public footer rendered by the shared app layout. The page shows the homepage Sponsor Link, the in-content detail banner and the shared desktop sidebar in context with labelled diagrams, states that ads are labelled and editorial content is independent, lists visitor protections next to an inquiry link to the product's existing contact, and is discoverable through a crawlable link, its own title, description, canonical URL and a sitemap entry. The public HTML of the page does not contain the Plausible name, so the analytics script the root layout emits on every page is not emitted on this one page. Current campaigns, slot behavior, click tracking, redirects and checkout are not changed, and every other page keeps its analytics script. Nothing is removed or replaced.
 
 ## Decisions
+
 - The page is one public route `GET /sponsors` in the existing `:browser` scope, served by a new `SponsorsController` and `SponsorsHTML` template that render inside `Layouts.app` with the archive page's header pattern (logo link home, existing brand assets). `/sponsors/` resolves to the same route and the canonical URL is the slash-free `/sponsors`, following the existing `/archive` convention. No LiveView, no authentication, no database access. (evidence: lib/elixir_drops_web/router.ex; lib/elixir_drops_web/controllers/archive_controller.ex; lib/elixir_drops_web/controllers/archive_html/index.html.heex) (assumption: the request writes "/sponsors/"; the repository convention is slash-free canonical URLs such as /archive, so the slash-free form is canonical and the trailing-slash request is served by the same route) (source: request)
 - The "Sponsorship" link lives in a new `<footer>` rendered by `Layouts.app` after `<main>`, so every page using the shared layout (homepage, archive, Drop, profile, sponsors page) carries one visible, ordinary `href="/sponsors"` link with the text "Sponsorship" (plain `.link href`, no `navigate`, no hidden class at any breakpoint). The header/navbar is not edited. The footer contains no year, figures or other copy. (decision: D2, round 1) (evidence: lib/elixir_drops_web/components/layouts.ex; lib/elixir_drops_web/live/drop_components.ex; docs/seo.md) (assumption: the homepage is infinite-scroll so its footer is only reached at the end of the feed; the Drop page and archive give the reachable normal-page entry points) (source: request)
 - The page shows the three formats that exist in the product today: the homepage Sponsor Link (a native card in the Latest Drops feed), the in-content detail banner (inside a Drop page above the article body, shown at every width) and the shared desktop sidebar (beside the article, shown only at wide/desktop width and hidden on narrow screens). Each is a `figure` with a labelled diagram (an element with `role="img"` and a non-empty `aria-label`) and a `figcaption`, built from page markup and existing brand assets, not from live ads, so no current sponsor or campaign is named or linked. Format text describes where and at which widths a format appears and is explicitly not current availability. (decision: D3, round 1) (evidence: lib/elixir_drops_web/live/drop_components.ex; lib/elixir_drops_web/live/drops_list_helper.ex; spec/sponsors.md) (source: request)
@@ -23,6 +29,7 @@ ElixirDrops gets one anonymous, static `/sponsors` page that explains, without a
 - Add anonymous GET /sponsors page via a new controller/template inside Layouts.app, with a new shared footer in Layouts.app carrying the Sponsorship link, a sitemap entry and archive-style SEO metadata (decision: D1, round 1) (constraint: Header navbar not edited) (constraint: No change to /go redirects, tracking or campaigns) (evidence: lib/elixir_drops_web/router.ex; lib/elixir_drops_web/components/layouts.ex; lib/elixir_drops_web/controllers/archive_controller.ex; lib/elixir_drops/sitemap.ex) (assumption: Controls are deferred and the ExUnit/Playwright drivers were not run in this read-only session; trailing-slash canonical and the x.com contact derived from twitter:site are assumptions.) (source: request)
 
 ## Source comparison
+
 - Addressed: anonymous `/sponsors` page, single canonical URL, title, description, canonical and sitemap entry (acceptance scenario 4).
 - Addressed: visible Sponsorship link in the public footer through the shared layout, reachable from a normal page by an anonymous visitor (scenarios 1 and 2).
 - Addressed: Sponsor Link, detail banner and desktop sidebar shown in context with labelled diagrams, mobile versus desktop visibility distinguished from availability (scenario 3).
@@ -32,6 +39,7 @@ ElixirDrops gets one anonymous, static `/sponsors` page that explains, without a
 - Unchanged by request: campaigns, slot behavior, click tracking and `/go/` redirects, checkout, header navbar, and the analytics script on every other page.
 
 ## Tests
+
 - Footer Sponsorship link on homepage, archive, Drop page and the sponsors page, and anonymous reach of the page: `page_test.exs` footer test driven by scenario 2 (scenario)
 - Page copy: three labelled format diagrams, width visibility wording, labelled and independent statements, protections beside the single inquiry link to the contact, and no private commercial details or analytics vendor names anywhere in the response HTML: `page_test.exs` copy test driven by scenario 3 (scenario)
 - Title, description, single canonical URL, `/sponsors/` serving the same page and sitemap entry free of private details: `page_test.exs` discovery test driven by scenario 4 (scenario)
@@ -39,4 +47,5 @@ ElixirDrops gets one anonymous, static `/sponsors` page that explains, without a
 - Other pages still carry the analytics script, and existing sponsor, redirect, archive, sitemap and layout tests keep passing: `page_test.exs` homepage assertion plus existing suite (`mix test`, `make ci`) (existing)
 
 ## Feasibility
+
 - none

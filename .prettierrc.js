@@ -3,5 +3,5 @@ module.exports = {
   tabWidth: 2,
   semi: false,
   singleQuote: true,
-  plugins: ['prettier-plugin-toml'],
+  plugins: [require.resolve('./assets/node_modules/prettier-plugin-toml')],
 }

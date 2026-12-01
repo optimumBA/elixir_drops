@@ -164,7 +164,6 @@ defmodule ElixirDrops.MixProject do
     [
       setup: [
         "deps.get",
-        "cmd npm i -D prettier prettier-plugin-toml",
         "ecto.setup",
         "assets.setup",
         "cmd --cd assets npx playwright install chromium",
@@ -176,7 +175,7 @@ defmodule ElixirDrops.MixProject do
       "assets.setup": [
         "tailwind.install --if-missing",
         "esbuild.install --if-missing",
-        "cmd --cd assets npm install"
+        "cmd npm ci --prefix assets --include=dev --ignore-scripts"
       ],
       "assets.build": ["tailwind elixir_drops", "esbuild elixir_drops"],
       "assets.deploy": [
@@ -192,7 +191,7 @@ defmodule ElixirDrops.MixProject do
         "cmd mix hex.audit",
         "sobelow --config .sobelow-conf --compact --quiet",
         "format --check-formatted",
-        "cmd npx prettier -c .",
+        "cmd make prettier-check",
         "credo --strict --format oneline",
         "dialyzer --quiet-with-result",
         "test --cover --warnings-as-errors"
@@ -201,7 +200,7 @@ defmodule ElixirDrops.MixProject do
         "assets.deploy",
         "cmd FEATURE_TESTS=true mix test --only feature --color"
       ],
-      prettier: ["cmd npx prettier -w ."]
+      prettier: ["cmd node assets/node_modules/prettier/bin/prettier.cjs --write ."]
     ]
   end
 end

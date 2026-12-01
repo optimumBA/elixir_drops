@@ -17,7 +17,7 @@
 2. Install Tidewave MCP Proxy from `https://elixirdrops.net/d/UAo4BtYi`.
 3. Start PostgreSQL.
 4. Copy `.env.sample` -> `.env` and fill secrets.
-5. `mix setup` — runs `deps.get`, installs prettier, `ecto.setup`, `assets.setup`, installs Playwright Chromium, builds assets.
+5. `mix setup` — runs `deps.get`, runs `ecto.setup`, `assets.setup` (including the lockfile-based asset and formatter install), installs Playwright Chromium, builds assets.
 6. `mix phx.server` — listens on `http://localhost:4000`.
 
 ## CI
@@ -25,7 +25,7 @@
 Local gate: `make ci`
 
 1. `MIX_ENV=test mix compile --warnings-as-errors`
-2. `mix ci` alias: `deps.unlock --check-unused` -> `deps.audit` -> `cmd mix hex.audit` -> `sobelow --config .sobelow-conf --compact --quiet` -> `format --check-formatted` -> `cmd npx prettier -c .` -> `credo --strict --format oneline` -> `dialyzer --quiet-with-result` -> `test --cover --warnings-as-errors`
+2. `mix ci` alias: `deps.unlock --check-unused` -> `deps.audit` -> `cmd mix hex.audit` -> `sobelow --config .sobelow-conf --compact --quiet` -> `format --check-formatted` -> `cmd make prettier-check` -> `credo --strict --format oneline` -> `dialyzer --quiet-with-result` -> `test --cover --warnings-as-errors`
 3. `MIX_ENV=test mix ecto.rollback --all --quiet`
 
 **hex.audit form**: `cmd mix hex.audit` wraps the audit task as a fresh OS-level mix invocation so its non-zero exit reliably aborts the alias chain. Bare `hex.audit` resolves the task in the alias-runner env; wrapping forces a proper exit-code abort.
@@ -92,7 +92,7 @@ AppSignal revision is read from `priv/REVISION` at boot.
 - **HEEx formatting** — empty elements with whitespace normalize to self-closing form (`<span>\n  </span>` → `<span />`); no structural rewrites, only formatter-driven changes.
 - **Route verification** — `~p` sigil for static routes; string interpolation for dynamic routes that the verifier can't prove.
 - **Credo strict** — zero-tolerance; `optimum_credo` config. Lint rules: name underscore-prefixed match variables (e.g., `{:ok, _reason}` not `{:ok, _}`); for repeated `_` in same scope, reuse the semantic name (e.g., `{:ok, _popular}` × 5 in a test does not trigger rebound warnings); `length(x) > 0` → `x != []` (O(1) empty-list compare vs O(n) length), applies in HEEx `:if` attrs too (`@suggestions != []` not `length(@suggestions) > 0`). Exception: count comparisons like `length(@items) > 3` for pagination are NOT converted — only presence checks (`> 0` / `== 0`) are substituted.
-- **Prettier** — run on everything via `npx prettier -c .`; `prettier-plugin-toml` installed.
+- **Prettier** — run the root check via `make prettier-check` and format via `mix prettier`; both use the pinned asset install from `mix assets.setup`.
 
 ## Common Pitfalls
 

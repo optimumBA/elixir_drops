@@ -2,14 +2,20 @@
 
 Slug: ui-interaction-20261116
 Model: not applicable — this is a markup and browser-hook repair of stateless interactive controls with no interacting domain state.
+
+<!-- prettier-ignore-start -->
+
 Acceptance:
 - .kogen/intents/ui-interaction-20261116/acceptance.feature
 - features/steps/ui-interaction-20261116__source.js
 - features/steps/ui-interaction-20261116__negative.js
 
+<!-- prettier-ignore-end -->
+
 Readers can navigate and operate the shared controls with standard browser, keyboard and assistive-technology behavior, without changing authorization or normal pointer behavior.
 
 Required outcome (the Build is held to all of it):
+
 - Drop cards: each card exposes a visible semantic link to `/d/:short_id` (replacing the invisible empty anchor and the scripted `role="link"` plus `phx-click` navigation on the list item), so Command/Ctrl-click, middle-click, context menu and keyboard activation work natively. A plain pointer click anywhere on the card still opens the Drop, and actions in the nested card menu (menu button, Copy Drop link, Copy Markdown URL, view as Markdown, edit) never navigate the card.
 - Copy actions (`phx-hook="CopyToClipboard"`) are `<button type="button">` elements with visible or `aria-label` names. The account (avatar), notification (mobile and desktop) and search triggers are `<button>` elements with an accessible name and an accurate `aria-expanded` (updated when toggled, e.g. with `JS.toggle_attribute`); the card menu and action-row menu buttons carry `aria-expanded` and `aria-controls`. Every icon-only button has an `aria-label`.
 - Search suggestions (navbar, mobile overlay and profile) are a `role="listbox"` of `role="option"` rows with Arrow Up/Down selection, Enter activation and Escape close in `assets/js/hooks/search_suggestions.js`; rows are no longer `tabindex="0"` divs with only a click handler. The history-delete button has an `aria-label` and becomes visible on focus (focus variant next to `group-hover`), not only on hover. Existing search/delete events stay unchanged.
@@ -23,6 +29,7 @@ Boundaries: authorization, the OAuth/sign-in flow, contribution routes, comment 
 Delivery evidence outside this Intent's executable acceptance: acceptance here is a source and hook check; no browser or server is available to it. The Build adds automated browser regression checks (Playwright, already a dev dependency under `assets/`) that exercise the behavior above through real clicks, modifier-clicks, keyboard and focus, and inspect the accessibility tree at desktop and 390px widths with touch and zoom. If the Build cannot run them, it reports that desktop/390px keyboard, focus, touch and zoom evidence remains an outstanding handoff; source checks alone do not close the issue.
 
 ## Decisions
+
 - The scripted card click target is replaced by a native anchor because role="link" on a clickable div cannot honour modifier-click, middle-click or the context menu. (evidence: lib/elixir_drops_web/live/drops_list_helper.ex; lib/elixir_drops_web/live/drop_components.ex) (source: request)
 - Copy actions, account, notification and search triggers become `<button>` elements with names and `aria-expanded` state, instead of clickable divs. (evidence: lib/elixir_drops_web/live/drop_components.ex) (source: request)
 - Search suggestions use the listbox/option pattern with arrow-key selection handled in the existing hook; history delete shows on focus. (evidence: lib/elixir_drops_web/live/drop_components.ex; assets/js/hooks/search_suggestions.js) (source: request)
@@ -41,6 +48,7 @@ Delivery evidence outside this Intent's executable acceptance: acceptance here i
 - No rendered inspection is claimed. (decision: D8, round 1) (assumption: Rendered baseline unverified.) (source: request)
 
 ## Source comparison
+
 - Semantic Drop links, modifier-click, context menu, keyboard, nested menu not navigating: addressed (source: request).
 - Copy actions, account/notification/search triggers names and state: addressed (source: request).
 - Suggestion keyboard selection and history-delete on focus: addressed (source: request).
@@ -52,6 +60,7 @@ Delivery evidence outside this Intent's executable acceptance: acceptance here i
 - Rendered desktop/390px, touch and zoom evidence: outstanding handoff, not closable by source checks.
 
 ## Tests
+
 - Drop card is a native link and nested menu does not navigate: scenario "Drop cards use a visible native link instead of a scripted click target", plus a Playwright regression test of modifier-click, middle-click and nested menu actions (scenario)
 - Copy actions are buttons, feedback is announced: scenario "Copy actions are real buttons and clipboard feedback is announced" (scenario)
 - Triggers are named and report state: scenario "Account, notification and search triggers are named buttons that report their state" (scenario)
@@ -61,4 +70,5 @@ Delivery evidence outside this Intent's executable acceptance: acceptance here i
 - Click-away close and author permissions preserved: scenario "Existing click-away close and author permissions are preserved" plus existing LiveView and feature tests under test/elixir_drops_web (existing)
 
 ## Feasibility
+
 - none

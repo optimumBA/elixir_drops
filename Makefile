@@ -12,3 +12,7 @@ test: ci
 .PHONY: spec
 spec:
 	python3 scripts/check_quint.py
+
+.PHONY: prettier-check
+prettier-check:
+	@node assets/node_modules/prettier/bin/prettier.cjs --check .
