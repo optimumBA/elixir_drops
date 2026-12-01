@@ -87,6 +87,11 @@ defmodule ElixirDrops.Sitemap do
       <changefreq>weekly</changefreq>
       <priority>0.9</priority>
     </url>
+    <url>
+      <loc>#{escape_xml(url(~p"/sponsors"))}</loc>
+      <changefreq>monthly</changefreq>
+      <priority>0.5</priority>
+    </url>
     #{drops_elements(drops)}
     </urlset>
     """

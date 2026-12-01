@@ -53,6 +53,7 @@ defmodule ElixirDropsWeb.Router do
     pipe_through :browser
 
     get "/archive", ArchiveController, :index
+    get "/sponsors", SponsorsController, :index
   end
 
   scope "/", ElixirDropsWeb do

@@ -1,0 +1,125 @@
+<Layouts.app flash={@flash}>
+  <div class="mx-auto max-w-3xl px-6 py-8 sm:px-8">
+    <header class="mb-10 flex items-center justify-between gap-4">
+      <.link href={~p"/"} aria-label="ElixirDrops home">
+        <Icons.elixir_drops_logo class="w-32 md:w-48" />
+      </.link>
+      <.link href={~p"/"} class="text-sm font-medium text-[#656565] hover:text-[#5947F1]">
+        Latest drops
+      </.link>
+    </header>
+
+    <h1 class="text-3xl font-semibold text-[#252525]">Sponsorship</h1>
+    <p class="mt-4 text-[#656565]">
+      ElixirDrops shows sponsor messages in a few fixed places in the product. The diagrams
+      below show where each format appears and on which screens it is visible. They describe
+      placement only, not current availability; ask in the inquiry conversation about anything
+      else.
+    </p>
+
+    <figure class="mt-10">
+      <div
+        role="img"
+        aria-label="Diagram of the homepage Latest Drops feed: a Sponsor Link card labelled Sponsored sits between two ordinary drop cards"
+        class="rounded-xl border border-[#e8e6ee] bg-[#fafafa] p-4"
+      >
+        <div class="rounded-lg border border-[#e8e6ee] bg-white p-3">
+          <div class="h-2 w-2/3 rounded bg-[#d9d6e3]"></div>
+          <div class="mt-2 h-2 w-5/6 rounded bg-[#eceaf2]"></div>
+        </div>
+        <div class="mt-3 rounded-lg border border-[#4F42D2] bg-white p-3">
+          <div class="flex items-center justify-between gap-2">
+            <img src={~p"/images/mark.svg"} alt="" class="h-5 w-5" />
+            <span class="rounded bg-[#f0eff3] px-2 py-0.5 text-xs text-[#6b6b6b]">Sponsored</span>
+          </div>
+          <div class="mt-2 h-2 w-3/4 rounded bg-[#d9d6e3]"></div>
+          <div class="mt-2 text-xs text-[#6b6b6b]">Sponsor Link</div>
+        </div>
+        <div class="mt-3 rounded-lg border border-[#e8e6ee] bg-white p-3">
+          <div class="h-2 w-1/2 rounded bg-[#d9d6e3]"></div>
+          <div class="mt-2 h-2 w-4/5 rounded bg-[#eceaf2]"></div>
+        </div>
+      </div>
+      <figcaption class="mt-3 text-sm text-[#656565]">
+        Sponsor Link: a native card in the Latest Drops feed on the homepage, shown at every
+        width.
+      </figcaption>
+    </figure>
+
+    <figure class="mt-10">
+      <div
+        role="img"
+        aria-label="Diagram of a Drop page: a detail banner labelled Sponsored sits above the article body"
+        class="rounded-xl border border-[#e8e6ee] bg-[#fafafa] p-4"
+      >
+        <div class="h-3 w-2/3 rounded bg-[#d9d6e3]"></div>
+        <div class="mt-3 rounded-lg border border-[#4F42D2] bg-white p-3">
+          <div class="flex items-center justify-between gap-2">
+            <img src={~p"/images/mark.svg"} alt="" class="h-5 w-5" />
+            <span class="rounded bg-[#f0eff3] px-2 py-0.5 text-xs text-[#6b6b6b]">Sponsored</span>
+          </div>
+          <div class="mt-2 h-2 w-3/4 rounded bg-[#d9d6e3]"></div>
+        </div>
+        <div class="mt-3 rounded-lg border border-[#e8e6ee] bg-white p-3">
+          <div class="h-2 w-full rounded bg-[#eceaf2]"></div>
+          <div class="mt-2 h-2 w-5/6 rounded bg-[#eceaf2]"></div>
+          <div class="mt-2 h-2 w-2/3 rounded bg-[#eceaf2]"></div>
+        </div>
+      </div>
+      <figcaption class="mt-3 text-sm text-[#656565]">
+        Detail banner: inside a Drop page above the article body, shown at every width.
+      </figcaption>
+    </figure>
+
+    <figure class="mt-10">
+      <div
+        role="img"
+        aria-label="Diagram of a Drop page on a wide desktop screen: a sidebar labelled Sponsored sits beside the article; on narrow screens the sidebar is hidden"
+        class="rounded-xl border border-[#e8e6ee] bg-[#fafafa] p-4"
+      >
+        <div class="flex gap-3">
+          <div class="min-w-0 flex-1 rounded-lg border border-[#e8e6ee] bg-white p-3">
+            <div class="h-3 w-2/3 rounded bg-[#d9d6e3]"></div>
+            <div class="mt-3 h-2 w-full rounded bg-[#eceaf2]"></div>
+            <div class="mt-2 h-2 w-5/6 rounded bg-[#eceaf2]"></div>
+            <div class="mt-2 h-2 w-3/4 rounded bg-[#eceaf2]"></div>
+          </div>
+          <div class="w-24 shrink-0 rounded-lg border border-[#4F42D2] bg-white p-3 sm:w-32">
+            <div class="flex items-center justify-between gap-1">
+              <img src={~p"/images/mark.svg"} alt="" class="h-5 w-5" />
+            </div>
+            <div class="mt-2 rounded bg-[#f0eff3] px-1 py-0.5 text-center text-xs text-[#6b6b6b]">
+              Sponsored
+            </div>
+            <div class="mt-2 h-2 w-full rounded bg-[#d9d6e3]"></div>
+            <div class="mt-2 h-2 w-4/5 rounded bg-[#eceaf2]"></div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="mt-3 text-sm text-[#656565]">
+        Desktop sidebar: beside the article on a Drop page, shown only on wide desktop screens
+        and hidden on narrow mobile screens.
+      </figcaption>
+    </figure>
+
+    <section class="mt-12">
+      <h2 class="text-lg font-medium text-[#252525]">Visitor protections</h2>
+      <ul class="mt-4 list-disc space-y-2 pl-5 text-[#656565]">
+        <li>Sponsored units are labelled "Sponsored".</li>
+        <li>Editorial content is independent: sponsors do not write, edit or rank Drops.</li>
+        <li>Sponsor links are marked as sponsored.</li>
+        <li>Delivery measurement is anonymous and aggregate; no visitor profile is stored.</li>
+      </ul>
+      <p class="mt-6 text-[#656565]">
+        Pricing and audience details are left to the inquiry conversation, along with any
+        format question not covered here.
+      </p>
+      <.link
+        href="https://x.com/optimumBA"
+        class="mt-4 inline-block font-medium text-[#4F42D2] hover:underline"
+      >
+        Start an inquiry on X
+      </.link>
+    </section>
+  </div>
+</Layouts.app>

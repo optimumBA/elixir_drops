@@ -51,6 +51,13 @@ defmodule ElixirDropsWeb.Layouts do
         {render_slot(@inner_block)}
       </div>
     </main>
+    <footer class="border-t border-[#e8e6ee] py-6">
+      <div class="mx-auto max-w-3xl px-6 text-center sm:px-8">
+        <.link href={~p"/sponsors"} class="text-sm font-medium text-[#656565] hover:text-[#5947F1]">
+          Sponsorship
+        </.link>
+      </div>
+    </footer>
     """
   end
 

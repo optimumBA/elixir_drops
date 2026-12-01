@@ -27,7 +27,9 @@ collection view; it is a consistency choice and makes no search-ranking claim.
 public Drop. The archive exposes ordinary HTML links to those Drops. The homepage
 body links to the archive with a visible "Browse all Drops" link just above the
 Latest Drops feed, so the archive is reachable from the initial HTML without
-JavaScript. The header has no archive link, per the owner’s design preference; no
+JavaScript. The shared app footer renders a visible "Sponsorship" link to
+`/sponsors` on every page, and the sitemap lists `/sponsors` next to `/archive`.
+The header has no archive link, per the owner’s design preference; no
 hidden link is used.
 An `Allow: /archive` directive would control crawl permission, not request
 discovery, so it is unnecessary with the current robots rules. Sitemap discovery
