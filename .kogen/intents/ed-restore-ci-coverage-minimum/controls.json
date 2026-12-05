@@ -1,0 +1,3 @@
+{
+  "deferred": "The correct implementation is a set of new ExUnit tests chosen from the per-file coverage report of a full run of the 734-test suite against the PostgreSQL test database, raising total coverage from 90.4% to at least 93.3%; it cannot be written honestly without running that suite, and a reduced overlay of at most eight files would not establish the whole-suite number. Build writes the tests and the acceptance scenario measures them."
+}

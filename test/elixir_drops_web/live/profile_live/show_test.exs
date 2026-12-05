@@ -1,7 +1,9 @@
 defmodule ElixirDropsWeb.ProfileLive.ShowTest do
   @moduledoc """
-  The public profile Comments activity feed through the real LiveView: batches,
-  states, tab-switch retention and restoration of previously loaded entries.
+  The public profile feeds through the real LiveView: the Comments activity
+  batches, states, tab-switch retention and restoration, and the Drops tab
+  batches, search and restoration plus the shared navbar and notification
+  events.
   """
   # The retry test renames the comments table to force a failed batch; the DDL
   # runs inside the test's sandbox transaction, so the suite stays serial.
@@ -11,6 +13,7 @@ defmodule ElixirDropsWeb.ProfileLive.ShowTest do
   import ElixirDrops.AccountsFixtures
   import ElixirDrops.CommentsFixtures
   import ElixirDrops.DropsFixtures
+  import ElixirDrops.NotificationsFixtures
   import Phoenix.LiveViewTest
 
   alias ElixirDrops.Comments.Comment
@@ -97,6 +100,10 @@ defmodule ElixirDropsWeb.ProfileLive.ShowTest do
     author = user_fixture(%{name: "Feed Author"})
     rival = user_fixture(%{name: "Feed Rival"})
     %{author: author, rival: rival, path: ~p"/u/#{author.id}/comments"}
+  end
+
+  setup %{author: author} do
+    %{drops_path: ~p"/u/#{author.id}/drops", index_path: ~p"/u/#{author.id}"}
   end
 
   test "guests and signed-in visitors see the same newest-first first batch", %{
@@ -238,5 +245,229 @@ defmodule ElixirDropsWeb.ProfileLive.ShowTest do
 
     assert tokens(restored) == Enum.reverse(loaded)
     assert entry_ids(restored) == Enum.reverse(saved_ids)
+  end
+
+  defp drops_count(html) do
+    html
+    |> Floki.parse_document!()
+    |> Floki.find("#profile-drops .drop-card")
+    |> length()
+  end
+
+  defp drops_ids(html) do
+    html
+    |> Floki.parse_document!()
+    |> Floki.find("#profile-drops .masonry-item")
+    |> Enum.map(&Floki.attribute(&1, "id"))
+    |> List.flatten()
+  end
+
+  defp drops_state(html) do
+    html
+    |> Floki.parse_document!()
+    |> Floki.find("#profile-drops-feed [data-feed-state]")
+    |> List.first()
+    |> Floki.attribute("data-feed-state")
+    |> List.first()
+  end
+
+  test "the index tab opens on Drops only when the author has Drops", %{
+    conn: conn,
+    author: author,
+    index_path: index_path
+  } do
+    {:ok, empty_view, _html} = live(conn, index_path)
+    assert has_element?(empty_view, "#profile-comments-tab[aria-current='page']")
+    refute has_element?(empty_view, "#profile-drops-tab[aria-current='page']")
+
+    drop_fixture(%Drop{}, author, %{title: "Only Drop"})
+
+    {:ok, view, _html} = live(conn, index_path)
+    assert has_element?(view, "#profile-drops-tab[aria-current='page']")
+    refute has_element?(view, "#profile-comments-tab[aria-current='page']")
+  end
+
+  test "an unknown profile id raises", %{conn: conn} do
+    assert_raise Ecto.NoResultsError, fn ->
+      live(conn, ~p"/u/#{Ecto.UUID.generate()}")
+    end
+  end
+
+  test "the Drops feed appends batches and reports loading then exhausted", %{
+    conn: conn,
+    author: author,
+    drops_path: drops_path
+  } do
+    create_multiple_drops(author, 16)
+    {:ok, view, html} = live(conn, drops_path)
+
+    assert drops_count(html) == 15
+    assert drops_state(html) == "idle"
+    assert html =~ "Drop title 16"
+    refute html =~ ~r/Drop title 1\b/
+
+    loading = render_hook(view, "load_more", %{})
+    assert loading =~ "Loading 15 more..."
+    assert drops_state(loading) == "loading"
+
+    done = render_async(view, 10_000)
+    assert drops_count(done) == 16
+    assert done =~ ~r/Drop title 1\b/
+    assert drops_state(done) == "exhausted"
+
+    # Once exhausted another load_more changes nothing.
+    again = render_hook(view, "load_more", %{})
+    assert drops_count(again) == 16
+  end
+
+  test "search filters the author's Drops and paginates by relevance", %{
+    conn: conn,
+    author: author,
+    drops_path: drops_path
+  } do
+    # Distinct relevance tiers so the rank cursor has a lower batch to fetch:
+    # ten high-rank, five mid-rank and one low-rank Drop all match "elixir".
+    for _i <- 1..10, do: drop_fixture(%Drop{}, author, %{title: "High elixir elixir elixir"})
+    for _i <- 1..5, do: drop_fixture(%Drop{}, author, %{title: "Mid elixir elixir"})
+    drop_fixture(%Drop{}, author, %{title: "Low elixir"})
+
+    {:ok, view, html} = live(conn, "#{drops_path}?q=elixir")
+
+    assert drops_count(html) == 15
+    refute html =~ "Low elixir"
+
+    done = load_more(view)
+    assert drops_count(done) == 16
+    assert done =~ "Low elixir"
+
+    # Re-submitting the same query keeps the loaded feed untouched.
+    view
+    |> form("#profile-drops-search", %{"query" => "elixir"})
+    |> render_submit()
+
+    assert_patch(view, "#{drops_path}?q=elixir")
+    assert drops_count(render(view)) == 16
+
+    # An empty query returns to the unfiltered feed.
+    view
+    |> form("#profile-drops-search", %{"query" => "   "})
+    |> render_submit()
+
+    assert_patch(view, drops_path)
+    assert drops_count(render(view)) == 15
+  end
+
+  test "restore_profile_feed restores saved Drops in their saved order", %{
+    conn: conn,
+    author: author,
+    drops_path: drops_path
+  } do
+    create_multiple_drops(author, 16)
+    {:ok, view, _html} = live(conn, drops_path)
+    loaded = load_more(view)
+    saved_ids = drops_ids(loaded)
+    assert length(saved_ids) == 16
+
+    {:ok, fresh, _html} = live(conn, drops_path)
+    assert drops_count(render(fresh)) == 15
+
+    restored =
+      render_hook(fresh, "restore_profile_feed", %{
+        "tab" => "drops",
+        "ids" => Enum.reverse(saved_ids),
+        "anchor" => List.first(saved_ids)
+      })
+
+    assert drops_ids(restored) == Enum.reverse(saved_ids)
+
+    # A restore aimed at the other tab is ignored on the Drops tab.
+    ignored =
+      render_hook(fresh, "restore_profile_feed", %{
+        "tab" => "comments",
+        "ids" => saved_ids,
+        "anchor" => List.first(saved_ids)
+      })
+
+    assert drops_ids(ignored) == Enum.reverse(saved_ids)
+  end
+
+  test "navbar and mobile search navigate to the home search", %{
+    conn: conn,
+    drops_path: drops_path
+  } do
+    {:ok, view, _html} = live(conn, drops_path)
+    render_hook(view, "navbar_search_submit", %{"query" => "phoenix"})
+    assert_redirected(view, "/?q=phoenix")
+
+    {:ok, empty_view, _html} = live(conn, drops_path)
+    render_hook(empty_view, "navbar_search_submit", %{"query" => "   "})
+    assert_redirected(empty_view, "/")
+
+    {:ok, mobile_view, _html} = live(conn, drops_path)
+    render_hook(mobile_view, "search_submit", %{"query" => "ecto"})
+    assert_redirected(mobile_view, "/?q=ecto")
+
+    {:ok, mobile_empty, _html} = live(conn, drops_path)
+    render_hook(mobile_empty, "search_submit", %{"query" => ""})
+    assert_redirected(mobile_empty, "/")
+  end
+
+  test "unknown events and messages leave the page unchanged", %{
+    conn: conn,
+    author: author,
+    drops_path: drops_path
+  } do
+    create_multiple_drops(author, 3)
+    {:ok, view, _html} = live(conn, drops_path)
+
+    assert length(drops_ids(render_hook(view, "not_a_real_event", %{}))) == 3
+    send(view.pid, {:unexpected_message, "test"})
+    assert length(drops_ids(render(view))) == 3
+  end
+
+  test "notifications load more and new notifications arrive", %{
+    conn: conn,
+    author: author,
+    drops_path: drops_path
+  } do
+    viewer = user_fixture(%{name: "Notification Viewer"})
+    drop = drop_fixture(%Drop{}, author, %{title: "Notified Drop"})
+    comment = comment_fixture(drop, viewer)
+    notification_fixture(viewer, author, comment)
+
+    conn = sign_in_user(conn, author)
+    {:ok, view, _html} = live(conn, drops_path)
+
+    # The author already has one notification; loading older ones ends.
+    render_hook(view, "load_more_notifications", %{})
+    render_hook(view, "load_more_notifications", %{})
+
+    extra = notification_fixture(viewer, author, comment)
+    send(view.pid, {:new_notification, extra})
+
+    count =
+      view
+      |> element("#notifications-count")
+      |> render()
+
+    assert count =~ "2"
+  end
+
+  test "a long parent comment is excerpted in the reply activity", %{
+    conn: conn,
+    author: author,
+    rival: rival,
+    path: path
+  } do
+    drop = drop_fixture(%Drop{}, rival, %{title: "Excerpt Drop"})
+    long_body = String.duplicate("x", 130)
+    parent = comment_fixture(drop, rival, nil, %{body: long_body})
+    comment_fixture(drop, author, parent, %{body: "a reply"})
+
+    {:ok, view, _html} = live(conn, path)
+    html = render_async(view, 10_000)
+
+    assert html =~ String.duplicate("x", 120) <> "…"
+    refute html =~ long_body
   end
 end

@@ -2,7 +2,9 @@ defmodule ElixirDropsWeb.BookmarkLiveTest do
   use ElixirDropsWeb.ConnCase, async: true
 
   import ElixirDrops.AccountsFixtures
+  import ElixirDrops.CommentsFixtures
   import ElixirDrops.DropsFixtures
+  import ElixirDrops.NotificationsFixtures
   import Phoenix.LiveViewTest
 
   alias ElixirDrops.Bookmarks
@@ -112,5 +114,70 @@ defmodule ElixirDropsWeb.BookmarkLiveTest do
 
     assert has_element?(view, "#slide-menu a#view-bookmarks-link[href='/bookmarks']", "Bookmarks")
     assert has_element?(view, "#secondary-nav-links a[href='/bookmarks']", "Bookmarks")
+  end
+
+  defp bookmark_card_count(html) do
+    html
+    |> Floki.parse_document!()
+    |> Floki.find("#bookmarked-drops .drop-card")
+    |> length()
+  end
+
+  test "the Bookmarks list loads further batches and stops at the end", %{
+    conn: conn,
+    author: author,
+    user: user
+  } do
+    drops = for i <- 1..11, do: drop_fixture(%Drop{}, author, %{title: "Saved #{i}"})
+    for drop <- drops, do: :ok = Bookmarks.save_bookmark(user.id, drop.id)
+
+    {:ok, view, html} = live(conn, ~p"/bookmarks")
+    assert bookmark_card_count(html) == 10
+    refute html =~ ~s(data-end-of-timeline="true")
+
+    more = render_hook(view, "load_more", %{})
+    assert bookmark_card_count(more) == 11
+    assert more =~ ~s(data-end-of-timeline="true")
+
+    # Once exhausted another load_more and the completion ack change nothing.
+    assert bookmark_card_count(render_hook(view, "load_more", %{})) == 11
+    assert render_hook(view, "load_more_complete", %{}) =~ "bookmarked-drops"
+  end
+
+  test "navbar search from Bookmarks navigates to the home search", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/bookmarks")
+    render_hook(view, "navbar_search_submit", %{"query" => "phoenix"})
+    assert_redirected(view, "/?q=phoenix")
+
+    {:ok, empty_view, _html} = live(conn, ~p"/bookmarks")
+    render_hook(empty_view, "navbar_search_submit", %{"query" => "   "})
+    assert_redirected(empty_view, "/")
+  end
+
+  test "the Bookmarks page loads more notifications and receives new ones", %{
+    conn: conn,
+    author: author,
+    user: user
+  } do
+    {:ok, view, _html} = live(conn, ~p"/bookmarks")
+
+    # With no notifications the first load_more ends the timeline.
+    render_hook(view, "load_more_notifications", %{})
+    render_hook(view, "load_more_notifications", %{})
+
+    drop = drop_fixture(%Drop{}, author, %{title: "Notified"})
+    comment = comment_fixture(drop, author)
+    notification = notification_fixture(author, user, comment)
+    send(view.pid, {:new_notification, notification})
+
+    count =
+      view
+      |> element("#notifications-count")
+      |> render()
+
+    assert count =~ "1"
+
+    send(view.pid, {:unexpected_message, "test"})
+    assert render(view) =~ "bookmarked-drops"
   end
 end
