@@ -16,18 +16,10 @@ commands:
   fix:
     - 'MIX_ARCHIVES="${MIX_ARCHIVES:-${MIX_HOME:-$HOME/.mix}/archives-otp27}" mise exec -- mix format'
   checks:
-    - name: format
-      run: 'MIX_ARCHIVES="${MIX_ARCHIVES:-${MIX_HOME:-$HOME/.mix}/archives-otp27}" mise exec -- mix format --check-formatted'
     - name: compile
       run: 'MIX_ARCHIVES="${MIX_ARCHIVES:-${MIX_HOME:-$HOME/.mix}/archives-otp27}" mise exec -- mix compile --warnings-as-errors'
-    - name: credo
-      run: 'MIX_ARCHIVES="${MIX_ARCHIVES:-${MIX_HOME:-$HOME/.mix}/archives-otp27}" mise exec -- mix credo --strict'
-    - name: sobelow
-      run: 'MIX_ARCHIVES="${MIX_ARCHIVES:-${MIX_HOME:-$HOME/.mix}/archives-otp27}" mise exec -- mix sobelow --config .sobelow-conf --compact --quiet'
-    - name: unused-deps
-      run: 'MIX_ARCHIVES="${MIX_ARCHIVES:-${MIX_HOME:-$HOME/.mix}/archives-otp27}" mise exec -- mix deps.unlock --check-unused'
-    - name: test
-      run: 'MIX_ARCHIVES="${MIX_ARCHIVES:-${MIX_HOME:-$HOME/.mix}/archives-otp27}" mise exec -- mix test --warnings-as-errors'
+    - name: make-ci
+      run: 'MIX_ARCHIVES="${MIX_ARCHIVES:-${MIX_HOME:-$HOME/.mix}/archives-otp27}" mise exec -- make ci'
     - name: spec
       run: 'mise exec -- make spec'
   acceptance:
