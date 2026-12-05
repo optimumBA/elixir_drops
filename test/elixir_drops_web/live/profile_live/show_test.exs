@@ -470,4 +470,115 @@ defmodule ElixirDropsWeb.ProfileLive.ShowTest do
     assert html =~ String.duplicate("x", 120) <> "…"
     refute html =~ long_body
   end
+
+  test "the Drops feed and its search show only the contributor's own Drops", %{
+    conn: conn,
+    author: author,
+    rival: rival,
+    drops_path: drops_path
+  } do
+    drop_fixture(%Drop{}, author, %{title: "Author elixir one"})
+    drop_fixture(%Drop{}, author, %{title: "Author elixir two"})
+    drop_fixture(%Drop{}, author, %{title: "Author phoenix"})
+    drop_fixture(%Drop{}, rival, %{title: "Rival elixir"})
+
+    {:ok, _view, html} = live(conn, drops_path)
+    assert drops_count(html) == 3
+    assert html =~ "Author elixir one"
+    assert html =~ "Author phoenix"
+    refute html =~ "Rival elixir"
+
+    {:ok, search_view, search_html} = live(conn, "#{drops_path}?q=elixir")
+    assert drops_count(search_html) == 2
+    assert search_html =~ "Author elixir one"
+    assert search_html =~ "Author elixir two"
+    refute search_html =~ "Author phoenix"
+    refute search_html =~ "Rival elixir"
+    assert has_element?(search_view, "#profile-drops")
+  end
+
+  test "the Drops feed traverses batches to exhaustion with tied timestamps across authors", %{
+    conn: conn,
+    author: author,
+    rival: rival,
+    drops_path: drops_path
+  } do
+    author_drops = create_multiple_drops(author, 30)
+    another_rival = user_fixture(%{name: "Another Feed Rival"})
+
+    # Rival Drops sharing the author's timestamps: ties across authors must not
+    # leak into the contributor's feed at any batch boundary.
+    author_drops
+    |> Enum.slice(13, 5)
+    |> Enum.with_index(1)
+    |> Enum.each(fn {author_drop, i} ->
+      other_author = if rem(i, 2) == 0, do: another_rival, else: rival
+      rival_drop = drop_fixture(%Drop{}, other_author, %{title: "Rival Drop #{i}"})
+
+      query = from(d in Drop, where: d.id == ^rival_drop.id)
+      Repo.update_all(query, set: [inserted_at: author_drop.inserted_at])
+    end)
+
+    {:ok, view, html} = live(conn, drops_path)
+    newest_first = Enum.reverse(author_drops)
+
+    expected_ids =
+      newest_first
+      |> Enum.take(15)
+      |> Enum.map(&"drop-#{&1.id}")
+
+    assert drops_ids(html) == expected_ids
+    refute html =~ "Rival Drop"
+
+    second = load_more(view)
+    assert drops_count(second) == 30
+    refute second =~ "Rival Drop"
+
+    # A third request past the last Drop returns an empty batch and ends the feed.
+    third = load_more(view)
+    assert drops_count(third) == 30
+    assert drops_state(third) == "exhausted"
+    refute third =~ "Rival Drop"
+
+    ids = drops_ids(third)
+    assert length(ids) == 30
+    assert length(Enum.uniq(ids)) == 30
+
+    author_ids =
+      author_drops
+      |> Enum.map(&"drop-#{&1.id}")
+      |> Enum.sort()
+
+    assert Enum.sort(ids) == author_ids
+  end
+
+  test "a failed Drops batch keeps loaded entries, offers retry and re-requests the batch", %{
+    conn: conn,
+    author: author,
+    drops_path: drops_path
+  } do
+    create_multiple_drops(author, 20)
+    {:ok, view, html} = live(conn, drops_path)
+    first = drops_ids(html)
+    assert length(first) == 15
+
+    # A retry while no batch has failed changes nothing.
+    assert drops_ids(render_hook(view, "retry_load_more", %{})) == first
+
+    Repo.query!("ALTER TABLE drops RENAME TO drops_failed_by_test")
+    failed = load_more(view)
+    Repo.query!("ALTER TABLE drops_failed_by_test RENAME TO drops")
+
+    assert drops_state(failed) == "retry"
+    assert drops_ids(failed) == first
+    assert has_element?(view, "#profile-drops-retry button")
+
+    view
+    |> element("#profile-drops-retry button")
+    |> render_click()
+
+    done = render_async(view, 10_000)
+    assert drops_count(done) == 20
+    assert drops_state(done) == "exhausted"
+  end
 end

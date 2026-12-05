@@ -6,6 +6,7 @@ defmodule ElixirDrops.DropsTest do
   import ElixirDrops.CommentsFixtures
   import ElixirDrops.DropsFixtures
 
+  alias Ecto.Adapters.SQL.Sandbox
   alias ElixirDrops.Drops
   alias ElixirDrops.Drops.Drop
   alias ElixirDrops.Drops.ShortIdGenerator
@@ -497,6 +498,66 @@ defmodule ElixirDrops.DropsTest do
 
       # User should be preloaded
       assert drop.user.id == user.id
+    end
+  end
+
+  describe "fetch_drops/2 when the database connection fails" do
+    test "a dropped queued query returns the connection-error result" do
+      test = self()
+      author = user_fixture()
+      filters = %{user_id: author.id}
+
+      # A second sandbox connection holds an exclusive lock on the drops table,
+      # so the feed query cannot run while the test's connection is occupied.
+      locker =
+        spawn(fn ->
+          owner = Sandbox.start_owner!(Repo, shared: false)
+          Repo.query!("LOCK TABLE drops IN ACCESS EXCLUSIVE MODE")
+          send(test, :locked)
+
+          # Confirm from this free connection that the occupier is blocked on the
+          # lock, so the feed query is guaranteed to queue behind it.
+          await_lock_waiter(200)
+          send(test, :occupier_blocked)
+
+          receive do
+            :unlock -> :ok
+          after
+            40_000 -> :ok
+          end
+
+          Sandbox.stop_owner(owner)
+        end)
+
+      assert_receive :locked, 5000
+
+      # Occupy the test's shared connection with a query that waits on the lock.
+      occupier = Task.async(fn -> Repo.query!("SELECT id FROM drops LIMIT 1") end)
+      assert_receive :occupier_blocked, 5000
+
+      # The feed query queues behind the occupied connection and is dropped by
+      # the pool, surfacing the connection-error rescue branch of the query.
+      assert {:error, :db_connection_error} = Drops.fetch_drops(filters, 10)
+
+      send(locker, :unlock)
+      assert %Postgrex.Result{} = Task.await(occupier, 5000)
+
+      # Once the lock is gone the same connection serves the feed again.
+      assert {:ok, []} = Drops.fetch_drops(filters, 10)
+    end
+  end
+
+  defp await_lock_waiter(retries) do
+    %{rows: [[count]]} =
+      Repo.query!(
+        "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND query LIKE 'SELECT id FROM drops%'"
+      )
+
+    if count > 0 or retries <= 0 do
+      :ok
+    else
+      Process.sleep(20)
+      await_lock_waiter(retries - 1)
     end
   end
 end
