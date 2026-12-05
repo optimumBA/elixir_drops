@@ -1,6 +1,7 @@
 /_build/
 /.elixir_ls/
 /.git/
+/.kogen/
 /config/
 /cover/
 /deps/
@@ -10,6 +11,7 @@
 /rel/
 /screenshots/
 /test/
+/features/steps/*__*
 .credo.exs
 .dialyzer_ignore.exs
 .dockerignore
