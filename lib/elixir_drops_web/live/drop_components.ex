@@ -228,22 +228,27 @@ defmodule ElixirDropsWeb.DropComponents do
           {@text}
         </div>
 
-        <div class="flex justify-between">
-          <div class="drop-meta">
-            <.contributor_link user={@drop.user} class="relative z-10 flex items-center gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="drop-meta min-w-0 flex-1 flex-wrap">
+            <.contributor_link
+              user={@drop.user}
+              class="relative z-10 flex min-w-0 max-w-full items-center gap-2"
+            >
               <img
                 :if={@drop.user && @drop.user.avatar}
                 src={@drop.user.avatar}
                 alt=""
-                class="user-avatar"
+                class="user-avatar shrink-0"
               />
-              <span :if={@drop.user}>{@drop.user.github_username}</span>
+              <span :if={@drop.user} class="truncate" title={@drop.user.github_username}>
+                {@drop.user.github_username}
+              </span>
             </.contributor_link>
-            <p class="text-[#6b6b6b] text-xs before:content-['•'] before:mr-1">
+            <p class="text-[#6b6b6b] text-xs whitespace-nowrap before:content-['•'] before:mr-1">
               <.created_at drop={@drop} />
             </p>
 
-            <div class="flex items-center gap-2 text-[#6b6b6b] text-xs before:content-['•'] before:mr-1">
+            <div class="flex items-center gap-2 text-[#6b6b6b] text-xs whitespace-nowrap before:content-['•'] before:mr-1">
               <div class="w-5 h-5">
                 <.icon name="hero-chat-bubble-oval-left-ellipsis" class="w-full h-full object-cover" />
               </div>
@@ -252,7 +257,7 @@ defmodule ElixirDropsWeb.DropComponents do
           </div>
 
           <%= if @show_card_menu? do %>
-            <div class="card-menu-anchor relative z-10">
+            <div class="card-menu-anchor relative z-10 shrink-0">
               <button
                 class="text-[#6b6b6b] hover:text-[#5947F1] cursor-pointer p-2"
                 id={"drop-card-menu-btn-#{@drop.id}"}
