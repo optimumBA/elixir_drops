@@ -304,6 +304,7 @@ defmodule ElixirDropsWeb.DropComponents do
   attr :comment_count, :integer
   attr :current_user, User, default: nil
   attr :drop, Drop, required: true
+  attr :sidebar_sponsors, :list, required: true
 
   @spec drop(assigns()) :: rendered()
   def drop(assigns) do
@@ -452,68 +453,80 @@ defmodule ElixirDropsWeb.DropComponents do
         <.copy_prompt />
       </div>
 
-      <aside class="hidden space-y-4 lg:block" aria-label="Sponsored">
-        <a
-          id="dnsimple-drop-sidebar"
-          href="https://blog.dnsimple.com/2026/11/a-late-answer-is-a-wrong-answer/?utm_source=elixirdrops&utm_medium=native&utm_campaign=dnsimple_sidebar_2026_12&utm_content=drop-sidebar"
-          target="_blank"
-          rel="sponsored noopener"
-          aria-label="Sponsored by DNSimple: A Late Answer Is a Wrong Answer"
-          class="flex h-[250px] w-[300px] flex-col rounded-2xl border border-[#e8e8e8] bg-white p-4 text-[#242424] shadow-sm transition hover:border-[#5947F1] focus:outline-none focus:ring-2 focus:ring-[#5947F1] focus:ring-offset-2"
-        >
-          <span class="text-[11px] font-medium uppercase tracking-[0.16em] text-[#626875]">
-            Sponsored
-          </span>
-          <span class="mt-2 flex items-center gap-3">
-            <img
-              src={~p"/images/dnsimple-logomark-classic.svg"}
-              alt=""
-              class="h-10 w-10 shrink-0 object-contain"
-            />
-            <span class="text-lg font-medium">DNSimple</span>
-          </span>
-          <span class="mt-2 block text-base font-medium leading-tight">
-            A Late Answer Is a Wrong Answer
-          </span>
-          <span class="mt-1 block text-xs leading-4 text-[#626875]">
-            How DNSimple uses heaps, continuations, and ETS to answer DNS queries faster on the BEAM.
-          </span>
-          <span class="mt-auto block rounded-lg bg-[#f1efff] px-4 py-2 text-center text-sm font-medium text-[#4330bd]">
-            Read the article
-          </span>
-        </a>
-        <a
-          :if={Application.get_env(:elixir_drops, :appsignal_sidebar_enabled, false)}
-          id="appsignal-drop-sidebar"
-          href={~p"/go/appsignal/drop-sidebar"}
-          target="_blank"
-          rel="sponsored noopener"
-          aria-label="Sponsored by AppSignal: Phoenix Monitoring With BEAM Metrics No One Else Has. Try AppSignal Free"
-          class="flex h-[250px] w-[300px] flex-col rounded-2xl bg-[#18221c] p-4 text-white shadow-sm transition hover:bg-[#202d25] focus:outline-none focus:ring-2 focus:ring-[#5947F1] focus:ring-offset-2"
-        >
-          <span class="text-[11px] font-medium uppercase tracking-[0.16em] text-[#cbd8bf]">
-            Sponsored
-          </span>
-          <span class="mt-2 flex items-center gap-3">
-            <img
-              src={~p"/images/appsignal.svg"}
-              alt="AppSignal"
-              class="h-10 w-10 shrink-0 object-contain"
-            />
-            <span class="text-lg font-medium">AppSignal</span>
-          </span>
-          <span class="mt-2 block text-base font-medium leading-tight">
-            Phoenix Monitoring With BEAM Metrics No One Else Has
-          </span>
-          <span class="mt-1 block text-xs leading-4 text-[#dce6d3]">
-            Monitor Phoenix and LiveView end to end. Errors, performance, hosts and logs in one tool.
-          </span>
-          <span class="mt-auto block rounded-lg bg-[#ebf1d9] px-4 py-2 text-center text-sm font-medium text-[#18221c]">
-            Try AppSignal Free
-          </span>
-        </a>
+      <aside id="drop-sponsor-sidebar" class="hidden space-y-4 lg:block" aria-label="Sponsored">
+        <.sidebar_ad :for={sponsor <- @sidebar_sponsors} sponsor={sponsor} />
       </aside>
     </div>
+    """
+  end
+
+  attr :sponsor, :atom, required: true
+
+  defp sidebar_ad(%{sponsor: :dnsimple} = assigns) do
+    ~H"""
+    <a
+      id="dnsimple-drop-sidebar"
+      href="https://blog.dnsimple.com/2026/11/a-late-answer-is-a-wrong-answer/?utm_source=elixirdrops&utm_medium=native&utm_campaign=dnsimple_sidebar_2026_12&utm_content=drop-sidebar"
+      target="_blank"
+      rel="sponsored noopener"
+      aria-label="Sponsored by DNSimple: A Late Answer Is a Wrong Answer"
+      class="flex h-[250px] w-[300px] flex-col rounded-2xl border border-[#e8e8e8] bg-white p-4 text-[#242424] shadow-sm transition hover:border-[#5947F1] focus:outline-none focus:ring-2 focus:ring-[#5947F1] focus:ring-offset-2"
+    >
+      <span class="text-[11px] font-medium uppercase tracking-[0.16em] text-[#626875]">
+        Sponsored
+      </span>
+      <span class="mt-2 flex items-center gap-3">
+        <img
+          src={~p"/images/dnsimple-logomark-classic.svg"}
+          alt=""
+          class="h-10 w-10 shrink-0 object-contain"
+        />
+        <span class="text-lg font-medium">DNSimple</span>
+      </span>
+      <span class="mt-2 block text-base font-medium leading-tight">
+        A Late Answer Is a Wrong Answer
+      </span>
+      <span class="mt-1 block text-xs leading-4 text-[#626875]">
+        How DNSimple uses heaps, continuations, and ETS to answer DNS queries faster on the BEAM.
+      </span>
+      <span class="mt-auto block rounded-lg bg-[#f1efff] px-4 py-2 text-center text-sm font-medium text-[#4330bd]">
+        Read the article
+      </span>
+    </a>
+    """
+  end
+
+  defp sidebar_ad(%{sponsor: :appsignal} = assigns) do
+    ~H"""
+    <a
+      id="appsignal-drop-sidebar"
+      href={~p"/go/appsignal/drop-sidebar"}
+      target="_blank"
+      rel="sponsored noopener"
+      aria-label="Sponsored by AppSignal: Phoenix Monitoring With BEAM Metrics No One Else Has. Try AppSignal Free"
+      class="flex h-[250px] w-[300px] flex-col rounded-2xl bg-[#18221c] p-4 text-white shadow-sm transition hover:bg-[#202d25] focus:outline-none focus:ring-2 focus:ring-[#5947F1] focus:ring-offset-2"
+    >
+      <span class="text-[11px] font-medium uppercase tracking-[0.16em] text-[#cbd8bf]">
+        Sponsored
+      </span>
+      <span class="mt-2 flex items-center gap-3">
+        <img
+          src={~p"/images/appsignal.svg"}
+          alt="AppSignal"
+          class="h-10 w-10 shrink-0 object-contain"
+        />
+        <span class="text-lg font-medium">AppSignal</span>
+      </span>
+      <span class="mt-2 block text-base font-medium leading-tight">
+        Phoenix Monitoring With BEAM Metrics No One Else Has
+      </span>
+      <span class="mt-1 block text-xs leading-4 text-[#dce6d3]">
+        Monitor Phoenix and LiveView end to end. Errors, performance, hosts and logs in one tool.
+      </span>
+      <span class="mt-auto block rounded-lg bg-[#ebf1d9] px-4 py-2 text-center text-sm font-medium text-[#18221c]">
+        Try AppSignal Free
+      </span>
+    </a>
     """
   end
 

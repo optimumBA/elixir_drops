@@ -59,7 +59,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
              )
     end
 
-    test "shows the disclosed DNSimple sidebar with its own tagged article link", %{
+    test "shows both sponsors in the shared desktop sidebar with distinct links", %{
       conn: conn,
       drop: drop
     } do
@@ -67,8 +67,13 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
 
       assert has_element?(
                view,
-               "aside.hidden[class*='lg:block'] #dnsimple-drop-sidebar[rel='sponsored noopener'][href*='a-late-answer-is-a-wrong-answer/'][href*='utm_campaign=dnsimple_sidebar_2026_12'][href$='utm_content=drop-sidebar']",
+               "#drop-sponsor-sidebar.hidden[class*='lg:block'] #dnsimple-drop-sidebar[rel='sponsored noopener'][href*='a-late-answer-is-a-wrong-answer/'][href*='utm_campaign=dnsimple_sidebar_2026_12'][href$='utm_content=drop-sidebar']",
                "Sponsored DNSimple A Late Answer Is a Wrong Answer"
+             )
+
+      assert has_element?(
+               view,
+               "#drop-sponsor-sidebar #appsignal-drop-sidebar[href='/go/appsignal/drop-sidebar']"
              )
     end
 

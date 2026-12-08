@@ -1,7 +1,5 @@
 import Config
 
-config :elixir_drops, :appsignal_sidebar_enabled, true
-
 # Configure your database
 #
 # The MIX_TEST_PARTITION environment variable can be used

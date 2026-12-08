@@ -20,6 +20,8 @@ defmodule ElixirDropsWeb.DropLive.Show do
   @code_blocks_regex ~r/```[\s\S]*?```/
   @html_tags_regex ~r/<[^>]*>/
   @description_max_length 160
+  @desktop_sidebar_capacity 4
+  @desktop_sidebar_sponsors [:appsignal, :dnsimple]
 
   # Connection-only work lives here: on a resumed warm connect mount/3 and
   # handle_params/3 are skipped, so subscribing in handle_params/3 behind
@@ -62,6 +64,11 @@ defmodule ElixirDropsWeb.DropLive.Show do
      socket
      |> assign(:end_of_notifications_timeline?, false)
      |> assign(:show_user_drops?, false)
+     |> assign_new(:sidebar_sponsors, fn ->
+       @desktop_sidebar_sponsors
+       |> Enum.take(@desktop_sidebar_capacity)
+       |> Enum.shuffle()
+     end)
      |> assign_drop(drop, comment_id)}
   end
 
