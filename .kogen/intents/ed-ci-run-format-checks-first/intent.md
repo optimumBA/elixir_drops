@@ -1,0 +1,35 @@
+# Run format checks before slow analyzers in ci
+
+Slug: ed-ci-run-format-checks-first
+Model: not applicable — this reorders the steps of a task alias and has no application state
+Acceptance:
+- .kogen/intents/ed-ci-run-format-checks-first/acceptance.feature
+- features/steps/ed-ci-run-format-checks-first__ci.js
+
+The `ci` alias in `mix.exs` (the step `mix ci` of `make ci`) currently runs the unused-dependency check, the Hex audit, sobelow, the Elixir format check, the prettier check, credo, dialyzer and the tests, in that order. Format and prettier failures are the most common cheap mistakes, yet they are reported only after the security scan. The outcome is that the Elixir format check and the prettier check run immediately after the unused-dependency check and before the Hex audit and sobelow, so the order becomes: unused-dependency check, format check, prettier check, Hex audit, sobelow, credo, dialyzer, tests.
+
+The change moves the two existing alias entries `"format --check-formatted"` and `"cmd make prettier-check"` up, and nothing else: no step is added, dropped, duplicated or reworded, the rest of the order stays, and `Makefile` and every other file are unchanged. Nothing is replaced or removed.
+
+## Decisions
+
+- In the `ci` alias of `mix.exs`, `"format --check-formatted"` and `"cmd make prettier-check"` (in that order) move directly after `"deps.unlock --check-unused"` and its existing FIXME comment, before `"cmd mix hex.audit"` and `"sobelow --config .sobelow-conf --compact --quiet"`. (constraint: every step keeps its exact current text and appears exactly once; the order of the other steps is unchanged; only `mix.exs` changes) (evidence: mix.exs; Makefile) (source: request)
+- Acceptance runs the real `mix ci` through `mise exec -- mix ci` with `MIX_DEBUG=1` so Mix prints a `-> Running mix <task>` line for each alias step, adds one new unformatted file (`lib/ed_ci_order_fixture.ex` or `assets/js/ed_ci_order_fixture.js`), and removes it in a finally block. The steps observe a non-zero exit, the formatter or prettier complaint naming the file, and the absence of any `Running mix cmd mix hex.audit` / `Running mix sobelow` trace line. (constraint: each run takes seconds and stays far inside the 120 s step limit) (evidence: mix.exs; Makefile; .prettierignore; features/steps/ed-prettier-skips-vendored-assets__prettier.js) (assumption: the acceptance environment has `mise` with the project's Elixir and Node, `make`, and the installed `assets/node_modules/prettier`, as the project's own setup and `make ci` do; a failing Hex audit (for example offline) on the old order still counts as red) (source: request)
+- The clean-tree scenario states the alias's eight steps in order in the feature, checks the alias against them (fast, so a dropped, duplicated or reordered step is rejected before the slow run), and then runs the real `mix ci` on the clean tree with `MIX_DEBUG=1`: it must exit zero, and the unused-dependency check, format check, prettier check, Hex audit, sobelow, credo, dialyzer and tests must each appear exactly once in the trace, in that order. (revises: D3 because the request requires a real clean `mix ci` run that runs all steps in that order and exits zero, and this round re-read the `ci` alias in `mix.exs` lines 186-198 and the `mix ci` call in `Makefile` line 5, which a real run exercises end to end) (constraint: the expected sequence lives in acceptance.feature; the clean run is a single step bounded by a 115 s process timeout inside the 120 s step limit) (evidence: mix.exs; Makefile) (assumption: the acceptance environment has PostgreSQL reachable for the test step and network access for the Hex audit, as `make ci` does; a complete clean run took about 84 s in a scratch copy run by the shaper and not retained by Kogen, so a much slower machine could exceed the step limit) (source: request)
+- Move the format --check-formatted and cmd make prettier-check entries of the ci alias in mix.exs directly after deps.unlock --check-unused, before cmd mix hex.audit and sobelow; no other change. (decision: D1, round 1) (constraint: every step keeps its exact text and appears exactly once) (constraint: only mix.exs changes) (evidence: mix.exs; Makefile) (source: request)
+- Acceptance runs the real mix ci with MIX_DEBUG=1 and a temporary unformatted file, and observes exit status, complaint and absence of hex.audit/sobelow trace lines. (decision: D2, round 1) (evidence: mix.exs; Makefile; .prettierignore; features/steps/ed-prettier-skips-vendored-assets__prettier.js) (assumption: Acceptance environment must have mise, make and installed prettier; a probe in a scratch copy showed the correct order passing and the old order failing, but that command was run by the shaper, not retained by Kogen.) (source: request)
+- The clean-tree scenario states the eight alias steps in order in the feature, checks the alias against them, then runs the real mix ci on the clean tree with MIX_DEBUG=1: it must exit zero and each step must appear exactly once in the trace, in that order. (decision: D4, round 1) (constraint: the clean run is one step bounded by a 115 s process timeout inside the 120 s step limit) (constraint: expected sequence lives in acceptance.feature) (evidence: mix.exs; Makefile) (assumption: The acceptance environment needs reachable PostgreSQL and network for the Hex audit; a slower machine could exceed the 120 s step limit (84 s observed in a scratch copy by the shaper, not retained by Kogen).) (revises: D3 because the request requires a real clean mix ci run that runs all steps in that order and exits zero, and this round re-read the ci alias in mix.exs lines 186-198 and the mix ci call in Makefile line 5) (source: request)
+
+## Source comparison
+
+- Request acceptance 1 (a misformatted file under `lib` stops ci at the format check, no Hex audit or sobelow) is addressed by scenario "A badly formatted Elixir file makes the ci run stop at the format check"; 2 (a prettier violation under `assets` stops ci before any security step) by "A prettier violation in a front-end file stops the ci run before any security step"; 3 (a clean run executes the eight steps in the new order and exits zero, a dropped or duplicated step is rejected) by "A clean tree still passes every step in the new order", whose two Then steps check the alias sequence and then the real clean run. Nothing is omitted or superseded.
+
+## Tests
+
+- A misformatted Elixir file stops mix ci at the format check before the Hex audit and sobelow: acceptance scenario that adds `lib/ed_ci_order_fixture.ex` and runs the real `mix ci` (scenario)
+- A prettier violation stops mix ci before the Hex audit and sobelow: acceptance scenario that adds `assets/js/ed_ci_order_fixture.js` and runs the real `mix ci` (scenario)
+- The ci alias has exactly the eight steps in the new order, and a real clean `mix ci` runs each once in that order and exits zero: acceptance scenario on the real `mix ci` (scenario)
+- The whole gate still passes on a clean tree: the configured `make-ci` check (existing)
+
+## Feasibility
+
+- none

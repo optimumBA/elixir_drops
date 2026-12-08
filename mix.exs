@@ -188,10 +188,10 @@ defmodule ElixirDrops.MixProject do
         # FIXME: update dependencies after PhoenixLiveView PR gets merged
         # https://github.com/phoenixframework/phoenix_live_view/pull/4318
         # "deps.audit",
-        "cmd mix hex.audit",
-        "sobelow --config .sobelow-conf --compact --quiet",
         "format --check-formatted",
         "cmd make prettier-check",
+        "cmd mix hex.audit",
+        "sobelow --config .sobelow-conf --compact --quiet",
         "credo --strict --format oneline",
         "dialyzer --quiet-with-result",
         "test --cover --warnings-as-errors"
