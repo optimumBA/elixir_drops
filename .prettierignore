@@ -2,6 +2,7 @@
 /.elixir_ls/
 /.git/
 /.kogen/
+/assets/vendor/
 /config/
 /cover/
 /deps/
