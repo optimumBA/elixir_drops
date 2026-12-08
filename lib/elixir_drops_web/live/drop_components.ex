@@ -452,8 +452,38 @@ defmodule ElixirDropsWeb.DropComponents do
         <.copy_prompt />
       </div>
 
-      <aside class="hidden lg:block" aria-label="Sponsored by AppSignal">
+      <aside class="hidden space-y-4 lg:block" aria-label="Sponsored">
         <a
+          id="dnsimple-drop-sidebar"
+          href="https://blog.dnsimple.com/2026/11/a-late-answer-is-a-wrong-answer/?utm_source=elixirdrops&utm_medium=native&utm_campaign=dnsimple_sidebar_2026_12&utm_content=drop-sidebar"
+          target="_blank"
+          rel="sponsored noopener"
+          aria-label="Sponsored by DNSimple: A Late Answer Is a Wrong Answer"
+          class="flex h-[250px] w-[300px] flex-col rounded-2xl border border-[#e8e8e8] bg-white p-4 text-[#242424] shadow-sm transition hover:border-[#5947F1] focus:outline-none focus:ring-2 focus:ring-[#5947F1] focus:ring-offset-2"
+        >
+          <span class="text-[11px] font-medium uppercase tracking-[0.16em] text-[#626875]">
+            Sponsored
+          </span>
+          <span class="mt-2 flex items-center gap-3">
+            <img
+              src={~p"/images/dnsimple-logomark-classic.svg"}
+              alt=""
+              class="h-10 w-10 shrink-0 object-contain"
+            />
+            <span class="text-lg font-medium">DNSimple</span>
+          </span>
+          <span class="mt-2 block text-base font-medium leading-tight">
+            A Late Answer Is a Wrong Answer
+          </span>
+          <span class="mt-1 block text-xs leading-4 text-[#626875]">
+            How DNSimple uses heaps, continuations, and ETS to answer DNS queries faster on the BEAM.
+          </span>
+          <span class="mt-auto block rounded-lg bg-[#f1efff] px-4 py-2 text-center text-sm font-medium text-[#4330bd]">
+            Read the article
+          </span>
+        </a>
+        <a
+          :if={Application.get_env(:elixir_drops, :appsignal_sidebar_enabled, false)}
           id="appsignal-drop-sidebar"
           href={~p"/go/appsignal/drop-sidebar"}
           target="_blank"

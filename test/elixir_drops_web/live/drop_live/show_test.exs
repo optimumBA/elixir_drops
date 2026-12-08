@@ -42,7 +42,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
 
       assert has_element?(
                view,
-               "aside[class*='hidden lg:block'] #appsignal-drop-sidebar[href='#{sidebar_url}'][rel='sponsored noopener']",
+               "aside.hidden[class*='lg:block'] #appsignal-drop-sidebar[href='#{sidebar_url}'][rel='sponsored noopener']",
                "Phoenix Monitoring With BEAM Metrics No One Else Has Monitor Phoenix and LiveView end to end. Errors, performance, hosts and logs in one tool. Try AppSignal Free"
              )
 
@@ -56,6 +56,19 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       assert has_element?(
                view,
                "#appsignal-drop-sidebar img[src='/images/appsignal.svg'][alt='AppSignal']"
+             )
+    end
+
+    test "shows the disclosed DNSimple sidebar with its own tagged article link", %{
+      conn: conn,
+      drop: drop
+    } do
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+
+      assert has_element?(
+               view,
+               "aside.hidden[class*='lg:block'] #dnsimple-drop-sidebar[rel='sponsored noopener'][href*='a-late-answer-is-a-wrong-answer/'][href*='utm_campaign=dnsimple_sidebar_2026_12'][href$='utm_content=drop-sidebar']",
+               "Sponsored DNSimple A Late Answer Is a Wrong Answer"
              )
     end
 
