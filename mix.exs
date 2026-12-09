@@ -19,7 +19,8 @@ defmodule ElixirDrops.MixProject do
       # CI
       dialyzer: [
         plt_add_apps: [:ex_unit, :mix, :phoenix_test_playwright],
-        plt_file: {:no_warn, "priv/plts/dialyzer.plt"}
+        plt_file: {:no_warn, Path.join(plt_dir(), "dialyzer.plt")},
+        plt_core_path: plt_dir()
       ],
       preferred_cli_env: [
         ci: :test,
@@ -61,6 +62,21 @@ defmodule ElixirDrops.MixProject do
       mod: {ElixirDrops.Application, []},
       extra_applications: [:logger, :runtime_tools]
     ]
+  end
+
+  # Shared outside the checkout so every checkout and worktree reuses one PLT.
+  defp plt_dir do
+    case System.get_env("ELIXIR_DROPS_PLT_DIR") do
+      nil -> Path.join([cache_home(), "elixir_drops", "plts"])
+      dir -> dir
+    end
+  end
+
+  defp cache_home do
+    case System.get_env("XDG_CACHE_HOME") do
+      nil -> Path.join(System.user_home!(), ".cache")
+      dir -> dir
+    end
   end
 
   # Specifies which paths to compile per environment.
