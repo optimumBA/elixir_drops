@@ -9,7 +9,7 @@ ci:
 
 test: ci
 
-.PHONY: spec
+.PHONY: spec ci test
 spec:
 	python3 scripts/check_quint.py
 
