@@ -21,7 +21,7 @@ defmodule ElixirDropsWeb.DropLive.Show do
   @html_tags_regex ~r/<[^>]*>/
   @description_max_length 160
   @desktop_sidebar_capacity 4
-  @desktop_sidebar_sponsors [:appsignal, :dnsimple]
+  @desktop_sidebar_sponsors [:appsignal, :dnsimple, :vca]
 
   # Connection-only work lives here: on a resumed warm connect mount/3 and
   # handle_params/3 are skipped, so subscribing in handle_params/3 behind

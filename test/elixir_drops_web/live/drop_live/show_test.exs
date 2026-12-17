@@ -59,7 +59,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
              )
     end
 
-    test "shows both sponsors in the shared desktop sidebar with distinct links", %{
+    test "shows all sponsors once in the shared desktop sidebar with distinct links", %{
       conn: conn,
       drop: drop
     } do
@@ -81,6 +81,13 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
                "#drop-sponsor-sidebar #vca-drop-sidebar[href='https://vibecodingforadults.com/?utm_source=elixirdrops&utm_medium=referral&utm_campaign=vca_course&utm_content=sidebar']",
                "Build, test, and ship apps with coding agents."
              )
+
+      assert view
+             |> element("#drop-sponsor-sidebar")
+             |> render()
+             |> Floki.parse_fragment!()
+             |> Floki.find("a")
+             |> length() == 3
     end
 
     test "keeps the sponsor colors even with the former native query parameter", %{
