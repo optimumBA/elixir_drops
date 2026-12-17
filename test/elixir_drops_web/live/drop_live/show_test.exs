@@ -75,6 +75,12 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
                view,
                "#drop-sponsor-sidebar #appsignal-drop-sidebar[href='/go/appsignal/drop-sidebar']"
              )
+
+      assert has_element?(
+               view,
+               "#drop-sponsor-sidebar #vca-drop-sidebar[href='https://vibecodingforadults.com/?utm_source=elixirdrops&utm_medium=referral&utm_campaign=vca_course&utm_content=sidebar']",
+               "Build, test, and ship apps with coding agents."
+             )
     end
 
     test "keeps the sponsor colors even with the former native query parameter", %{

@@ -455,6 +455,23 @@ defmodule ElixirDropsWeb.DropComponents do
 
       <aside id="drop-sponsor-sidebar" class="hidden space-y-4 lg:block" aria-label="Sponsored">
         <.sidebar_ad :for={sponsor <- @sidebar_sponsors} sponsor={sponsor} />
+        <a
+          id="vca-drop-sidebar"
+          href="https://vibecodingforadults.com/?utm_source=elixirdrops&amp;utm_medium=referral&amp;utm_campaign=vca_course&amp;utm_content=sidebar"
+          target="_blank"
+          rel="sponsored noopener"
+          class="flex h-[250px] w-[300px] flex-col rounded-2xl bg-[#101116] p-4 text-[#fff9f2] focus:outline-none focus:ring-2 focus:ring-[#5947F1] focus:ring-offset-2"
+          style="font-family: Arial, sans-serif"
+        >
+          <span class="text-[10px] uppercase tracking-[0.12em] text-[#d2c9c0]">Sponsored</span>
+          <span class="mt-2 flex items-center gap-2.5">
+            <img src={~p"/images/vca-mark.svg"} alt="" class="h-[38px] w-[42px] object-contain" />
+            <span class="text-base font-bold leading-[1.08]">Vibe Coding<br />for Adults</span>
+          </span>
+          <span class="mt-3 text-lg font-bold leading-[1.15]">Build, test, and ship apps with coding agents.</span>
+          <span class="mt-[7px] text-xs leading-[1.4] text-[#f2eae1]">Learn how to turn an idea into working software, catch mistakes, and make changes without breaking what already works.</span>
+          <span class="mt-auto rounded-lg bg-[#ff6b00] p-[9px] text-center text-[13px] font-bold text-[#101116]">Explore the course →</span>
+        </a>
       </aside>
     </div>
     """
