@@ -8,7 +8,7 @@
 
     <section id="main-page-body">
       <DropComponents.navbar
-        current_url={~p"/u/#{@user.id}"}
+        current_url={~p"/u/#{@user.short_id}"}
         current_user={@current_user}
         live_action={@live_action}
         notification_count={@notification_count}
@@ -62,7 +62,7 @@
               <ul class="flex items-center" id="profile-tabs">
                 <li class={tab_class(@tab == :drops)}>
                   <.link
-                    patch={~p"/u/#{@user.id}/drops"}
+                    patch={~p"/u/#{@user.short_id}/drops"}
                     aria-current={@tab == :drops && "page"}
                     id="profile-drops-tab"
                   >
@@ -71,7 +71,7 @@
                 </li>
                 <li class={tab_class(@tab == :comments)}>
                   <.link
-                    patch={~p"/u/#{@user.id}/comments"}
+                    patch={~p"/u/#{@user.short_id}/comments"}
                     aria-current={@tab == :comments && "page"}
                     id="profile-comments-tab"
                   >

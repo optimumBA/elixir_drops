@@ -27,8 +27,8 @@ defmodule ElixirDropsWeb.ProfileLive.Show do
   @comment_expand_length 300
 
   @impl Phoenix.LiveView
-  def mount(%{"user_id" => user_id}, _session, socket) do
-    case Accounts.get_public_user(user_id) do
+  def mount(%{"short_id" => short_id}, _session, socket) do
+    case Accounts.get_public_user(short_id) do
       %User{} = user -> {:ok, initial_socket(socket, user)}
       nil -> raise Ecto.NoResultsError, queryable: User
     end
@@ -250,7 +250,7 @@ defmodule ElixirDropsWeb.ProfileLive.Show do
   def handle_event("restore_profile_feed", _params, socket), do: {:noreply, socket}
 
   def handle_event("profile_search_submit", %{"query" => query}, socket) do
-    path = ~p"/u/#{socket.assigns.user.id}/drops"
+    path = ~p"/u/#{socket.assigns.user.short_id}/drops"
 
     case trimmed(query) do
       "" -> {:noreply, push_patch(socket, to: path)}

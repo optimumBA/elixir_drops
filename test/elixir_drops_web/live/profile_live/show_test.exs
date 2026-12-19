@@ -99,11 +99,11 @@ defmodule ElixirDropsWeb.ProfileLive.ShowTest do
   setup do
     author = user_fixture(%{name: "Feed Author"})
     rival = user_fixture(%{name: "Feed Rival"})
-    %{author: author, rival: rival, path: ~p"/u/#{author.id}/comments"}
+    %{author: author, rival: rival, path: ~p"/u/#{author.short_id}/comments"}
   end
 
   setup %{author: author} do
-    %{drops_path: ~p"/u/#{author.id}/drops", index_path: ~p"/u/#{author.id}"}
+    %{drops_path: ~p"/u/#{author.short_id}/drops", index_path: ~p"/u/#{author.short_id}"}
   end
 
   test "guests and signed-in visitors see the same newest-first first batch", %{
@@ -287,10 +287,10 @@ defmodule ElixirDropsWeb.ProfileLive.ShowTest do
     refute has_element?(view, "#profile-comments-tab[aria-current='page']")
   end
 
-  test "an unknown profile id raises", %{conn: conn} do
-    assert_raise Ecto.NoResultsError, fn ->
-      live(conn, ~p"/u/#{Ecto.UUID.generate()}")
-    end
+  test "an unknown short id or a former UUID profile URL raises", %{conn: conn, author: author} do
+    assert_raise Ecto.NoResultsError, fn -> live(conn, ~p"/u/ZZZZZZZZ") end
+    assert_raise Ecto.NoResultsError, fn -> live(conn, ~p"/u/#{author.id}") end
+    assert_raise Ecto.NoResultsError, fn -> live(conn, ~p"/u/#{author.id}/drops") end
   end
 
   test "the Drops feed appends batches and reports loading then exhausted", %{

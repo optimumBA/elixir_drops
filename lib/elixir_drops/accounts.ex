@@ -8,6 +8,9 @@ defmodule ElixirDrops.Accounts do
   alias ElixirDrops.Accounts.UserToken
   alias ElixirDrops.Repo
 
+  @max_short_id_attempts 5
+  @short_id_regex ~r/\A[ABCDEFGHJKLMNPQRTUVWXYZabcdefghijkmnopqrstuvwxyz12346789]{8}\z/
+
   @type attrs :: map()
   @type changeset :: Ecto.Changeset.t()
   @type github_id :: Integer
@@ -32,25 +35,26 @@ defmodule ElixirDrops.Accounts do
   def get_user!(id), do: Repo.get!(User, id)
 
   @doc """
-  Gets a single user by ID, or `nil` when no such user exists (including a
-  malformed ID).
+  Gets a single user by short ID, or `nil` when no such user exists (including
+  a malformed ID or a UUID).
 
   ## Examples
 
-      iex> get_public_user("550e8400-e29b-41d4-a716-446655440000")
+      iex> get_public_user("DgH3ELiM")
       %User{}
 
-      iex> get_public_user("not-a-uuid")
+      iex> get_public_user("550e8400-e29b-41d4-a716-446655440000")
       nil
 
   """
   @spec get_public_user(term()) :: user() | nil
-  def get_public_user(id) do
-    case Ecto.UUID.cast(id) do
-      {:ok, uuid} -> Repo.get(User, uuid)
-      :error -> nil
+  def get_public_user(short_id) when is_binary(short_id) do
+    if Regex.match?(@short_id_regex, short_id) do
+      Repo.get_by(User, short_id: short_id)
     end
   end
+
+  def get_public_user(_short_id), do: nil
 
   @doc """
   Gets or creates a single user.
@@ -110,9 +114,29 @@ defmodule ElixirDrops.Accounts do
   """
   @spec register_user(attrs()) :: {:ok, user()} | {:error, changeset()}
   def register_user(attrs \\ %{}) do
-    %User{}
-    |> change_user(attrs)
-    |> Repo.insert()
+    insert_with_short_id(attrs, @max_short_id_attempts)
+  end
+
+  defp insert_with_short_id(attrs, attempts_left) do
+    changeset = change_user(%User{}, attrs)
+
+    case Repo.insert(changeset) do
+      {:error, %Ecto.Changeset{} = changeset} = error ->
+        if attempts_left > 1 and short_id_taken?(changeset) do
+          insert_with_short_id(attrs, attempts_left - 1)
+        else
+          error
+        end
+
+      result ->
+        result
+    end
+  end
+
+  defp short_id_taken?(changeset) do
+    changeset.errors
+    |> Keyword.get_values(:short_id)
+    |> Enum.any?(fn {_message, opts} -> opts[:constraint] == :unique end)
   end
 
   @doc """

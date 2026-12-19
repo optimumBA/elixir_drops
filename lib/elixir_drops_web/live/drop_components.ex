@@ -164,7 +164,7 @@ defmodule ElixirDropsWeb.DropComponents do
   @doc """
   Links a contributor's avatar or name to that contributor's public profile.
 
-  A missing or unresolvable user (no id) renders a plain, unlinked wrapper so no
+  A missing or unresolvable user (no short_id) renders a plain, unlinked wrapper so no
   empty or placeholder link is emitted. A `decorative` link repeats a sibling link
   to the same profile and is hidden from keyboard and assistive technology.
   """
@@ -186,7 +186,9 @@ defmodule ElixirDropsWeb.DropComponents do
     """
   end
 
-  defp profile_id(%{id: id}) when is_binary(id) and id != "", do: id
+  defp profile_id(%{short_id: short_id}) when is_binary(short_id) and short_id != "",
+    do: short_id
+
   defp profile_id(_user), do: nil
 
   attr :drop, Drop, required: true
@@ -1442,7 +1444,7 @@ defmodule ElixirDropsWeb.DropComponents do
         </li>
         <li>
           <.link
-            href={~p"/u/#{@current_user.id}"}
+            href={~p"/u/#{@current_user.short_id}"}
             class="menu-row"
             id="view-public-profile-link"
           >

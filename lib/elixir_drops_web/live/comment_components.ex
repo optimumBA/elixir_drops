@@ -125,22 +125,16 @@ defmodule ElixirDropsWeb.CommentComponents do
           current_user={@current_user}
           parent={@parent}
         />
-
-        <div
-          class={[
-            "hidden"
-          ]}
-          id={"comment-replies-#{@comment.id}"}
-        >
-          <.comment_replies
-            :if={!@comment.parent_id}
-            comment={@comment}
-            current_url={@current_url}
-            current_user={@current_user}
-            depth={@depth}
-          />
-        </div>
       </div>
+    </div>
+    <div class="hidden pl-[60px]" id={"comment-replies-#{@comment.id}"}>
+      <.comment_replies
+        :if={!@comment.parent_id}
+        comment={@comment}
+        current_url={@current_url}
+        current_user={@current_user}
+        depth={@depth}
+      />
     </div>
     """
   end

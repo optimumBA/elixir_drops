@@ -57,6 +57,28 @@ defmodule ElixirDrops.AccountsTest do
       assert {:error, %Ecto.Changeset{}} = Accounts.register_user(@invalid_attrs)
     end
 
+    test "assigns a Drop-format short id that updates preserve" do
+      user = user_fixture()
+
+      assert user.short_id =~ ~r/\A[A-HJ-NP-RT-Za-km-z1-46-9]{8}\z/
+
+      {:ok, updated} = Accounts.update_user(user, %{name: "Renamed", short_id: "AAAAAAAA"})
+      assert updated.name == "Renamed"
+      assert updated.short_id == user.short_id
+    end
+
+    test "retries when the generated short id collides with an existing user" do
+      seed = {101, 202, 303}
+      :rand.seed(:exsss, seed)
+      first = user_fixture()
+
+      :rand.seed(:exsss, seed)
+      second = user_fixture()
+
+      assert second.short_id =~ ~r/\A[A-HJ-NP-RT-Za-km-z1-46-9]{8}\z/
+      assert second.short_id != first.short_id
+    end
+
     test "validates github_id uniqueness" do
       # Create a user with a specific github_id
       user = user_fixture(%{github_id: 1_456_872})
@@ -250,12 +272,20 @@ defmodule ElixirDrops.AccountsTest do
   end
 
   describe "get_public_user/1" do
-    test "returns the user for an existing id and nil otherwise" do
+    test "returns the user for a short id" do
       user = user_fixture()
 
-      assert Accounts.get_public_user(user.id).id == user.id
-      assert is_nil(Accounts.get_public_user(Ecto.UUID.generate()))
-      assert is_nil(Accounts.get_public_user("not-a-uuid"))
+      assert Accounts.get_public_user(user.short_id).id == user.id
+    end
+
+    test "returns nil for a UUID, an unknown short id and malformed input" do
+      user = user_fixture()
+
+      assert is_nil(Accounts.get_public_user(user.id))
+      assert is_nil(Accounts.get_public_user("ZZZZZZZZ"))
+      assert is_nil(Accounts.get_public_user("IIIIIIII"))
+      assert is_nil(Accounts.get_public_user("DgH3ELi"))
+      assert is_nil(Accounts.get_public_user("bad id"))
       assert is_nil(Accounts.get_public_user(nil))
     end
   end
