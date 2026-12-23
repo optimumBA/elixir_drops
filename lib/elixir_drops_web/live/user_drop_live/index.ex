@@ -79,7 +79,10 @@ defmodule ElixirDropsWeb.UserDropLive.Index do
       |> String.trim()
 
     # Track search history and popular searches
-    SearchHelper.track_search(query, socket, %{})
+    SearchHelper.track_search(trimmed_query, socket, %{
+      user_id: socket.assigns.current_user.id,
+      search: trimmed_query
+    })
 
     socket =
       socket
@@ -153,7 +156,11 @@ defmodule ElixirDropsWeb.UserDropLive.Index do
   def handle_event("navbar_search_submit", %{"query" => query}, socket) do
     trimmed_query = String.trim(query)
     # Track search history and popular searches
-    SearchHelper.track_search(query, socket, %{})
+    SearchHelper.track_search(
+      trimmed_query,
+      socket,
+      SearchHelper.home_search_filters(trimmed_query)
+    )
 
     socket =
       socket

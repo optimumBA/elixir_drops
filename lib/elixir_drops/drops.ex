@@ -329,7 +329,9 @@ defmodule ElixirDrops.Drops do
           @search_rank_fragment,
           drop.search_vector,
           ^search_query
-        )
+        ),
+      desc: drop.inserted_at,
+      desc: drop.id
     )
   end
 
@@ -378,16 +380,15 @@ defmodule ElixirDrops.Drops do
 
   defp apply_filter({:search, _search}, dynamic), do: dynamic
 
-  defp apply_filter({:relevance_rank, {rank, search_query}}, dynamic)
-       when is_binary(search_query) and search_query != "" do
+  defp apply_filter({:search_after, {rank, inserted_at, id, search_query}}, dynamic)
+       when is_number(rank) and is_binary(search_query) and search_query != "" do
     dynamic(
       [drop: drop],
       ^dynamic and
-        fragment(
-          @search_rank_fragment,
-          drop.search_vector,
-          ^search_query
-        ) < ^rank
+        (fragment(@search_rank_fragment, drop.search_vector, ^search_query) < ^rank or
+           (fragment(@search_rank_fragment, drop.search_vector, ^search_query) == ^rank and
+              (drop.inserted_at < ^inserted_at or
+                 (drop.inserted_at == ^inserted_at and drop.id < ^id))))
     )
   end
 

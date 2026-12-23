@@ -243,7 +243,7 @@ defmodule ElixirDropsWeb.DropsListHelper do
 
     filters =
       if assigns.search_query != "" do
-        assigns.drop_filters
+        maybe_put_search_cursor(assigns.drop_filters, Map.get(assigns, :search_cursor))
       else
         Map.put(assigns.drop_filters, :older_than, assigns.last_drop)
       end
@@ -269,49 +269,25 @@ defmodule ElixirDropsWeb.DropsListHelper do
   defp maybe_advance_cursor(socket, []), do: socket
 
   defp maybe_advance_cursor(socket, drops) do
-    last_drop = List.last(drops)
-    search_query = socket.assigns.search_query
-
-    if search_query != "" do
-      filters =
-        Map.put(
-          socket.assigns.drop_filters,
-          :relevance_rank,
-          {last_drop.relevance_rank, search_query}
-        )
-
-      assign(socket, :drop_filters, filters)
-    else
-      assign(socket, :last_drop, last_drop)
-    end
+    assign_drop_cursor(socket, drops, socket.assigns.search_query)
   end
+
+  defp maybe_put_search_cursor(filters, nil), do: filters
+  defp maybe_put_search_cursor(filters, cursor), do: Map.put(filters, :search_after, cursor)
 
   @spec maybe_insert_drops(socket()) :: socket()
   def maybe_insert_drops(socket) do
-    search_query = socket.assigns.search_query
-    drop_filters = socket.assigns.drop_filters
     batch_size = Map.get(socket.assigns, :batch_size, 15)
 
     drops =
-      drop_filters
+      socket.assigns.drop_filters
+      |> maybe_put_search_cursor(Map.get(socket.assigns, :search_cursor))
       |> Drops.list_drops(batch_size)
       |> mark_saved(socket)
 
-    relevance_rank =
-      if Enum.empty?(drops) do
-        {0, search_query}
-      else
-        last_drop = List.last(drops)
-
-        {last_drop.relevance_rank, search_query}
-      end
-
-    filters =
-      Map.put(drop_filters, :relevance_rank, relevance_rank)
-
     socket
     |> Phoenix.LiveView.stream(:drops, drops)
-    |> assign(:drop_filters, filters)
+    |> maybe_advance_cursor(drops)
     |> assign(:end_of_timeline?, Enum.count(drops) < batch_size)
   end
 
@@ -370,18 +346,18 @@ defmodule ElixirDropsWeb.DropsListHelper do
        when search_query != "" and drops != [] do
     last_drop = List.last(drops)
 
-    filters =
-      Map.put(
-        socket.assigns.drop_filters,
-        :relevance_rank,
-        {last_drop.relevance_rank, search_query}
-      )
-
-    assign(socket, :drop_filters, filters)
+    assign(
+      socket,
+      :search_cursor,
+      {last_drop.relevance_rank, last_drop.inserted_at, last_drop.id, search_query}
+    )
   end
 
   defp assign_drop_cursor(socket, drops, _search_query) do
     last_drop = List.last(drops)
-    assign(socket, :last_drop, last_drop)
+
+    socket
+    |> assign(:last_drop, last_drop)
+    |> assign(:search_cursor, nil)
   end
 end

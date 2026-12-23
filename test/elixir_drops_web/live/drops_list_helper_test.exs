@@ -56,7 +56,7 @@ defmodule ElixirDropsWeb.DropsListHelperTest do
       assert socket.assigns.loading_more == false
       # Fewer matching Drops than the batch size ends the feed.
       assert socket.assigns.end_of_timeline? == true
-      assert {_rank, "elixir"} = socket.assigns.drop_filters.relevance_rank
+      assert {_rank, _inserted_at, _id, "elixir"} = socket.assigns.search_cursor
     end
 
     test "an exhausted search feed is not advanced" do

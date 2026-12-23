@@ -60,13 +60,9 @@ defmodule ElixirDropsWeb.DropLive.Index do
 
     filters =
       if search_query != "" do
-        current_filters
-        |> Map.put(:relevance_rank, {1, search_query})
-        |> Map.put(:search, search_query)
+        Map.put(current_filters, :search, search_query)
       else
-        # Clearing a search must also drop its relevance cursor, otherwise the
-        # next unfiltered list query is anchored to the old search and is blank.
-        Map.drop(current_filters, [:search, :relevance_rank])
+        Map.delete(current_filters, :search)
       end
 
     assign(socket, :drop_filters, filters)

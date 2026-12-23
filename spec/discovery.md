@@ -6,8 +6,10 @@ Executable owner: [discovery.qnt](../quint/discovery.qnt).
 states; pending/failed states are excluded. The profile is always scoped to its
 signed-in author and has no homepage status filter. A detail page and the full
 archive include every saved Drop. Latest queries order by creation time descending;
-the full archive additionally uses ID descending. Search order is relevance descending.
-Deterministic tie handling across pages is a refinement (G03).
+the full archive additionally uses ID descending. Search results order by relevance
+rank descending, then creation time descending, then ID descending, and further
+batches continue after the last shown Drop in that total order. Deterministic tie
+handling across pages for non-search lists remains a refinement (G03).
 
 **B02 — updates (baseline).** A new Drop without code, or a completed screenshot from
 a new Drop, raises the homepage's “New Drops” indicator. It does not move the existing

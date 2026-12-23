@@ -33,7 +33,7 @@ Flow: user types in navbar search -> debounced suggestion fetch -> `Search.get_s
 ## Query Matching
 
 - `Drops.list_drops/2` with `%{search: query}` filter applies `fragment("? @@ websearch_to_tsquery('english', ?)", drop.search_vector, ^query)`.
-- Ordering uses `ts_rank(drop.search_vector, websearch_to_tsquery(...))` descending; non-search queries order by `inserted_at` desc.
+- Ordering uses `ts_rank(drop.search_vector, websearch_to_tsquery(...))` descending, then `inserted_at` descending, then `id` descending; further batches continue after the last shown Drop via `:search_after` (`{rank, inserted_at, id, query}`), while non-search queries order by `inserted_at` desc.
 
 ## Search Pitfalls
 

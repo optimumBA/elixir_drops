@@ -16,6 +16,14 @@ defmodule ElixirDropsWeb.SearchHelper do
   @type suggestion :: map()
 
   @doc """
+  Filters for a home-page search (completed and skipped Drops matching `query`).
+  """
+  @spec home_search_filters(query()) :: filters()
+  def home_search_filters(query) do
+    %{screenshot_status: [:completed, :skipped], search: query}
+  end
+
+  @doc """
   Tracks search history and popular searches for a given query.
   """
   @spec track_search(query(), socket(), filters()) :: :ok
@@ -41,8 +49,13 @@ defmodule ElixirDropsWeb.SearchHelper do
   end
 
   defp track_search_for_user(query, user, filters) do
-    # Get current drops count for results tracking
-    drops_count = length(Drops.list_drops(filters, 100))
+    # Count matching drops for the query without any pagination cursor
+    count_filters =
+      filters
+      |> Map.drop([:search_after, :older_than, :newer_than])
+      |> Map.put(:search, query)
+
+    drops_count = length(Drops.list_drops(count_filters, 100))
 
     Task.Supervisor.start_child(ElixirDrops.TaskSupervisor, fn ->
       Search.create_search_history(%{

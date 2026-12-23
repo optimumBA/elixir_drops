@@ -262,7 +262,14 @@ defmodule ElixirDropsWeb.ProfileLive.Show do
     do: NotificationHelpers.load_more(socket)
 
   def handle_event("navbar_search_submit", %{"query" => query}, socket) do
-    SearchHelper.track_search(query, socket, %{})
+    trimmed_query = trimmed(query)
+
+    SearchHelper.track_search(
+      trimmed_query,
+      socket,
+      SearchHelper.home_search_filters(trimmed_query)
+    )
+
     {:noreply, navigate_to_home_search(socket, query)}
   end
 

@@ -128,8 +128,11 @@ defmodule ElixirDropsWeb.NavbarSearchHook do
       |> String.trim()
 
     # The filters of the home search, so the recorded result count matches it
-    filters = %{screenshot_status: [:completed, :skipped], search: trimmed_query}
-    SearchHelper.track_search(trimmed_query, socket, filters)
+    SearchHelper.track_search(
+      trimmed_query,
+      socket,
+      SearchHelper.home_search_filters(trimmed_query)
+    )
 
     path = if trimmed_query == "", do: ~p"/", else: ~p"/?q=#{trimmed_query}"
 
