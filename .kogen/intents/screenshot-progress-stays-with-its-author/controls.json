@@ -1,0 +1,90 @@
+{
+  "correct": {
+    "files": {
+      "lib/elixir_drops_web/live/user_drop_live/index.ex": {
+        "patch": "--- a/lib/elixir_drops_web/live/user_drop_live/index.ex\n+++ b/lib/elixir_drops_web/live/user_drop_live/index.ex\n@@ -220,6 +220,25 @@\n     {:noreply, socket}\n   end\n \n+  # The topic carries the Drops of every author; these pages follow only the\n+  # screenshots of the signed-in user's Drops.\n+  def handle_info(\n+        {Drops, [:drop, :screenshot_generation_started], %{user_id: owner_id}},\n+        %{assigns: %{current_user: %{id: user_id}}} = socket\n+      )\n+      when owner_id != user_id do\n+    {:noreply, socket}\n+  end\n+\n+  def handle_info(\n+        {Drops, [:drop, :screenshot_generation_completion], %{user_id: owner_id}, _progress,\n+         _status, _metadata},\n+        %{assigns: %{current_user: %{id: user_id}}} = socket\n+      )\n+      when owner_id != user_id do\n+    {:noreply, socket}\n+  end\n+\n   def handle_info(\n         {Drops, [:drop, :screenshot_generation_started], drop},\n         %{assigns: %{live_action: action}} = socket\n@@ -234,7 +253,7 @@\n \n     send_update(FormComponent, id: \"drops-form\", screenshot: screenshot)\n \n-    {:noreply, push_event(socket, \"screenshot_generation_started\", %{})}\n+    {:noreply, socket}\n   end\n \n   def handle_info(\n"
+      },
+      "lib/elixir_drops_web/live/user_drop_live/form_component.ex": {
+        "patch": "--- a/lib/elixir_drops_web/live/user_drop_live/form_component.ex\n+++ b/lib/elixir_drops_web/live/user_drop_live/form_component.ex\n@@ -12,7 +12,16 @@\n   alias ElixirDropsWeb.DropComponents\n   alias ElixirDropsWeb.Icons\n \n+  # The form shows progress only for the Drop last saved from it.\n   @impl Phoenix.LiveComponent\n+  def update(\n+        %{screenshot: %{drop_short_id: drop_short_id}},\n+        %{assigns: %{saved_drop_short_id: saved_drop_short_id}} = socket\n+      )\n+      when drop_short_id != saved_drop_short_id do\n+    {:ok, socket}\n+  end\n+\n   def update(%{screenshot: %{progress_value: 0}} = assigns, socket) do\n     {:ok,\n      socket\n@@ -38,6 +47,7 @@\n     {:ok,\n      socket\n      |> assign(assigns)\n+     |> assign_new(:saved_drop_short_id, fn -> nil end)\n      |> assign_new(:screenshot, fn ->\n        %{\n          drop_short_id: \"\",\n@@ -86,7 +96,11 @@\n     )\n \n     changeset = Drops.change_drop(drop)\n-    {:noreply, assign_form(socket, changeset)}\n+\n+    {:noreply,\n+     socket\n+     |> assign(:saved_drop_short_id, drop.short_id)\n+     |> assign_form(changeset)}\n   end\n \n   defp handle_save_success(socket, drop) do\n"
+      }
+    }
+  },
+  "wrong": [
+    {
+      "name": "the new form follows every Drop of the topic",
+      "scenario": "New Drop form ignores another author",
+      "step": "Then screenshot-progress-stays-with-its-author: the page test \"new form ignores another author's screenshot\" passes",
+      "files": {
+        "lib/elixir_drops_web/live/user_drop_live/index.ex": {
+          "patch": "--- a/lib/elixir_drops_web/live/user_drop_live/index.ex\n+++ b/lib/elixir_drops_web/live/user_drop_live/index.ex\n@@ -224,18 +224,18 @@\n   # screenshots of the signed-in user's Drops.\n   def handle_info(\n         {Drops, [:drop, :screenshot_generation_started], %{user_id: owner_id}},\n-        %{assigns: %{current_user: %{id: user_id}}} = socket\n+        %{assigns: %{current_user: %{id: user_id}, live_action: action}} = socket\n       )\n-      when owner_id != user_id do\n+      when owner_id != user_id and action != :new do\n     {:noreply, socket}\n   end\n \n   def handle_info(\n         {Drops, [:drop, :screenshot_generation_completion], %{user_id: owner_id}, _progress,\n          _status, _metadata},\n-        %{assigns: %{current_user: %{id: user_id}}} = socket\n+        %{assigns: %{current_user: %{id: user_id}, live_action: action}} = socket\n       )\n-      when owner_id != user_id do\n+      when owner_id != user_id and action != :new do\n     {:noreply, socket}\n   end\n \n"
+        },
+        "lib/elixir_drops_web/live/user_drop_live/form_component.ex": {
+          "patch": "--- a/lib/elixir_drops_web/live/user_drop_live/form_component.ex\n+++ b/lib/elixir_drops_web/live/user_drop_live/form_component.ex\n@@ -16,9 +16,9 @@\n   @impl Phoenix.LiveComponent\n   def update(\n         %{screenshot: %{drop_short_id: drop_short_id}},\n-        %{assigns: %{saved_drop_short_id: saved_drop_short_id}} = socket\n+        %{assigns: %{live_action: action, saved_drop_short_id: saved_drop_short_id}} = socket\n       )\n-      when drop_short_id != saved_drop_short_id do\n+      when drop_short_id != saved_drop_short_id and action != :new do\n     {:ok, socket}\n   end\n \n"
+        }
+      }
+    },
+    {
+      "name": "the edit form follows every Drop of the topic",
+      "scenario": "Edit form ignores another author",
+      "step": "Then screenshot-progress-stays-with-its-author: the page test \"edit form ignores another author's screenshot\" passes",
+      "files": {
+        "lib/elixir_drops_web/live/user_drop_live/index.ex": {
+          "patch": "--- a/lib/elixir_drops_web/live/user_drop_live/index.ex\n+++ b/lib/elixir_drops_web/live/user_drop_live/index.ex\n@@ -224,18 +224,18 @@\n   # screenshots of the signed-in user's Drops.\n   def handle_info(\n         {Drops, [:drop, :screenshot_generation_started], %{user_id: owner_id}},\n-        %{assigns: %{current_user: %{id: user_id}}} = socket\n+        %{assigns: %{current_user: %{id: user_id}, live_action: action}} = socket\n       )\n-      when owner_id != user_id do\n+      when owner_id != user_id and action != :edit do\n     {:noreply, socket}\n   end\n \n   def handle_info(\n         {Drops, [:drop, :screenshot_generation_completion], %{user_id: owner_id}, _progress,\n          _status, _metadata},\n-        %{assigns: %{current_user: %{id: user_id}}} = socket\n+        %{assigns: %{current_user: %{id: user_id}, live_action: action}} = socket\n       )\n-      when owner_id != user_id do\n+      when owner_id != user_id and action != :edit do\n     {:noreply, socket}\n   end\n \n"
+        },
+        "lib/elixir_drops_web/live/user_drop_live/form_component.ex": {
+          "patch": "--- a/lib/elixir_drops_web/live/user_drop_live/form_component.ex\n+++ b/lib/elixir_drops_web/live/user_drop_live/form_component.ex\n@@ -16,9 +16,9 @@\n   @impl Phoenix.LiveComponent\n   def update(\n         %{screenshot: %{drop_short_id: drop_short_id}},\n-        %{assigns: %{saved_drop_short_id: saved_drop_short_id}} = socket\n+        %{assigns: %{live_action: action, saved_drop_short_id: saved_drop_short_id}} = socket\n       )\n-      when drop_short_id != saved_drop_short_id do\n+      when drop_short_id != saved_drop_short_id and action != :edit do\n     {:ok, socket}\n   end\n \n"
+        }
+      }
+    },
+    {
+      "name": "the list reloads for the start of any author's screenshot",
+      "scenario": "Own list keeps its place",
+      "step": "Then screenshot-progress-stays-with-its-author: the page test \"list keeps its place when another author's screenshot starts\" passes",
+      "files": {
+        "lib/elixir_drops_web/live/user_drop_live/index.ex": {
+          "patch": "--- a/lib/elixir_drops_web/live/user_drop_live/index.ex\n+++ b/lib/elixir_drops_web/live/user_drop_live/index.ex\n@@ -224,9 +224,9 @@\n   # screenshots of the signed-in user's Drops.\n   def handle_info(\n         {Drops, [:drop, :screenshot_generation_started], %{user_id: owner_id}},\n-        %{assigns: %{current_user: %{id: user_id}}} = socket\n+        %{assigns: %{current_user: %{id: user_id}, live_action: action}} = socket\n       )\n-      when owner_id != user_id do\n+      when owner_id != user_id and action in [:edit, :new] do\n     {:noreply, socket}\n   end\n \n"
+        }
+      }
+    },
+    {
+      "name": "the forms check only the owner, not the Drop saved from them",
+      "scenario": "Forms follow only the Drop saved from them",
+      "step": "Then screenshot-progress-stays-with-its-author: the page test \"forms in other windows of the author stay without progress\" passes",
+      "files": {
+        "lib/elixir_drops_web/live/user_drop_live/form_component.ex": {
+          "patch": "--- a/lib/elixir_drops_web/live/user_drop_live/form_component.ex\n+++ b/lib/elixir_drops_web/live/user_drop_live/form_component.ex\n@@ -14,14 +14,6 @@\n \n   # The form shows progress only for the Drop last saved from it.\n   @impl Phoenix.LiveComponent\n-  def update(\n-        %{screenshot: %{drop_short_id: drop_short_id}},\n-        %{assigns: %{saved_drop_short_id: saved_drop_short_id}} = socket\n-      )\n-      when drop_short_id != saved_drop_short_id do\n-    {:ok, socket}\n-  end\n-\n   def update(%{screenshot: %{progress_value: 0}} = assigns, socket) do\n     {:ok,\n      socket\n"
+        }
+      }
+    },
+    {
+      "name": "the new form follows the Drop it was opened with, not the saved one",
+      "scenario": "Saving form follows its Drop",
+      "step": "Then screenshot-progress-stays-with-its-author: the page test \"new form shows the progress and the screenshot of the Drop saved from it\" passes",
+      "files": {
+        "lib/elixir_drops_web/live/user_drop_live/form_component.ex": {
+          "patch": "--- a/lib/elixir_drops_web/live/user_drop_live/form_component.ex\n+++ b/lib/elixir_drops_web/live/user_drop_live/form_component.ex\n@@ -99,7 +99,7 @@\n \n     {:noreply,\n      socket\n-     |> assign(:saved_drop_short_id, drop.short_id)\n+     |> assign(:saved_drop_short_id, socket.assigns.drop.short_id)\n      |> assign_form(changeset)}\n   end\n \n"
+        }
+      }
+    },
+    {
+      "name": "the list does not update the card on completion",
+      "scenario": "Own list follows own screenshots",
+      "step": "And screenshot-progress-stays-with-its-author: the page test \"list shows an own Drop as finished after its completion\" passes",
+      "files": {
+        "lib/elixir_drops_web/live/user_drop_live/index.ex": {
+          "patch": "--- a/lib/elixir_drops_web/live/user_drop_live/index.ex\n+++ b/lib/elixir_drops_web/live/user_drop_live/index.ex\n@@ -281,7 +281,7 @@\n   end\n \n   def handle_info(\n-        {Drops, [:drop, :screenshot_generation_completion], drop, _progress, :completed,\n+        {Drops, [:drop, :screenshot_generation_completion], drop, _progress, :finished,\n          _metadata},\n         %{assigns: %{current_user: %{id: user_id}}} = socket\n       ) do\n"
+        }
+      }
+    },
+    {
+      "name": "the list does not reload when an own screenshot starts",
+      "scenario": "Own list follows own screenshots",
+      "step": "Then screenshot-progress-stays-with-its-author: the page test \"list reloads when a screenshot of an own Drop starts\" passes",
+      "files": {
+        "lib/elixir_drops_web/live/user_drop_live/index.ex": {
+          "patch": "--- a/lib/elixir_drops_web/live/user_drop_live/index.ex\n+++ b/lib/elixir_drops_web/live/user_drop_live/index.ex\n@@ -277,7 +277,7 @@\n   end\n \n   def handle_info({Drops, [:drop, :screenshot_generation_started], _drop}, socket) do\n-    {:noreply, DropsListHelper.assign_drops(socket)}\n+    {:noreply, socket}\n   end\n \n   def handle_info(\n"
+        }
+      }
+    }
+  ]
+}

@@ -220,9 +220,11 @@ defmodule ElixirDropsWeb.UserDropLive.Index do
     {:noreply, socket}
   end
 
+  # The topic carries the Drops of every author. These clauses match the owner of
+  # the broadcast Drop against the signed-in user; other Drops are ignored below.
   def handle_info(
-        {Drops, [:drop, :screenshot_generation_started], drop},
-        %{assigns: %{live_action: action}} = socket
+        {Drops, [:drop, :screenshot_generation_started], %{user_id: user_id} = drop},
+        %{assigns: %{current_user: %{id: user_id}, live_action: action}} = socket
       )
       when action in [:edit, :new] do
     screenshot = %{
@@ -234,12 +236,13 @@ defmodule ElixirDropsWeb.UserDropLive.Index do
 
     send_update(FormComponent, id: "drops-form", screenshot: screenshot)
 
-    {:noreply, push_event(socket, "screenshot_generation_started", %{})}
+    {:noreply, socket}
   end
 
   def handle_info(
-        {Drops, [:drop, :screenshot_generation_completion], drop, progress, status, _metadata},
-        %{assigns: %{live_action: action}} = socket
+        {Drops, [:drop, :screenshot_generation_completion], %{user_id: user_id} = drop, progress,
+         status, _metadata},
+        %{assigns: %{current_user: %{id: user_id}, live_action: action}} = socket
       )
       when action in [:edit, :new] do
     screenshot = %{
@@ -257,19 +260,21 @@ defmodule ElixirDropsWeb.UserDropLive.Index do
     {:noreply, socket}
   end
 
-  def handle_info({Drops, [:drop, :screenshot_generation_started], _drop}, socket) do
+  def handle_info(
+        {Drops, [:drop, :screenshot_generation_started], %{user_id: user_id}},
+        %{assigns: %{current_user: %{id: user_id}}} = socket
+      ) do
     {:noreply, DropsListHelper.assign_drops(socket)}
   end
 
   def handle_info(
-        {Drops, [:drop, :screenshot_generation_completion], drop, _progress, :completed,
-         _metadata},
+        {Drops, [:drop, :screenshot_generation_completion], %{user_id: user_id} = drop, _progress,
+         :completed, _metadata},
         %{assigns: %{current_user: %{id: user_id}}} = socket
       ) do
     # The broadcast drop comes straight from the worker without its :user
-    # association loaded, and the profile only lists the current user's drops.
-    # Reload it scoped to this user (preloaded) before inserting; a drop owned by
-    # someone else returns nil and is ignored.
+    # association loaded. Reload it (preloaded) before inserting; a drop that no
+    # longer exists returns nil and is ignored.
     case Drops.get_drop(%{drop_id: drop.id, user_id: user_id}) do
       nil -> {:noreply, socket}
       reloaded -> {:noreply, stream_insert(socket, :drops, mark_saved(reloaded, user_id))}

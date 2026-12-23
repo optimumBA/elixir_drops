@@ -12,7 +12,16 @@ defmodule ElixirDropsWeb.UserDropLive.FormComponent do
   alias ElixirDropsWeb.DropComponents
   alias ElixirDropsWeb.Icons
 
+  # The form shows progress only for the Drop last saved from it.
   @impl Phoenix.LiveComponent
+  def update(
+        %{screenshot: %{drop_short_id: drop_short_id}},
+        %{assigns: %{saved_drop_short_id: saved_drop_short_id}} = socket
+      )
+      when drop_short_id != saved_drop_short_id do
+    {:ok, socket}
+  end
+
   def update(%{screenshot: %{progress_value: 0}} = assigns, socket) do
     {:ok,
      socket
@@ -38,6 +47,7 @@ defmodule ElixirDropsWeb.UserDropLive.FormComponent do
     {:ok,
      socket
      |> assign(assigns)
+     |> assign_new(:saved_drop_short_id, fn -> nil end)
      |> assign_new(:screenshot, fn ->
        %{
          drop_short_id: "",
@@ -49,15 +59,25 @@ defmodule ElixirDropsWeb.UserDropLive.FormComponent do
      |> assign_form(changeset)}
   end
 
+  # The browser sends this a moment after the completion, so another Drop may
+  # have been saved from the form in the meantime.
   @impl Phoenix.LiveComponent
-  def handle_event("progress_animation_complete", params, socket) do
+  def handle_event(
+        "progress_animation_complete",
+        %{"drop_short_id" => drop_short_id} = params,
+        %{assigns: %{saved_drop_short_id: drop_short_id}} = socket
+      ) do
     {:noreply,
      assign(socket, :screenshot, %{
-       drop_short_id: params["drop_short_id"],
+       drop_short_id: drop_short_id,
        progress_value: 100,
        status: :completed,
        url: params["url"]
      })}
+  end
+
+  def handle_event("progress_animation_complete", _params, socket) do
+    {:noreply, socket}
   end
 
   def handle_event("validate", %{"drop" => drop_params}, socket) do
@@ -86,7 +106,13 @@ defmodule ElixirDropsWeb.UserDropLive.FormComponent do
     )
 
     changeset = Drops.change_drop(drop)
-    {:noreply, assign_form(socket, changeset)}
+
+    # The started broadcast is already in this process's mailbox; it is handled
+    # after this callback returns, so the saved Drop is known by then.
+    {:noreply,
+     socket
+     |> assign(:saved_drop_short_id, drop.short_id)
+     |> assign_form(changeset)}
   end
 
   defp handle_save_success(socket, drop) do

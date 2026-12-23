@@ -13,7 +13,9 @@ Deterministic tie handling across pages is a refinement (G03).
 a new Drop, raises the homepage's “New Drops” indicator. It does not move the existing
 cards automatically. Refresh resets pagination and reloads the current collection.
 Profiles refresh on their author's creation event and ignore other authors' image
-updates. Reconnection reestablishes subscriptions. The finite discovery model uses
+updates. An open Drop form shows progress only for the Drop last saved from it, also
+when the same author saves a Drop in another window; before a save it shows none.
+Reconnection reestablishes subscriptions. The finite discovery model uses
 publication readiness events and view snapshots; exact PubSub/socket subscriptions
 remain LiveView test obligations.
 

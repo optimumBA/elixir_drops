@@ -1210,6 +1210,144 @@ defmodule ElixirDropsWeb.UserDropLiveTest do
     end
   end
 
+  describe "/profile and /drops screenshot broadcasts" do
+    setup %{conn: conn} do
+      user = user_fixture()
+      other_user = user_fixture()
+
+      %{conn: sign_in_user(conn, user), other_user: other_user, user: user}
+    end
+
+    test "the new form does not react to another author's screenshot", %{
+      conn: conn,
+      other_user: other_user
+    } do
+      {:ok, live, _html} = live(conn, ~p"/drops/new")
+
+      assert_ignores_screenshot(live, drop_fixture(other_user))
+    end
+
+    test "the edit form does not react to another author's screenshot", %{
+      conn: conn,
+      other_user: other_user,
+      user: user
+    } do
+      {:ok, live, _html} = live(conn, ~p"/drops/#{drop_fixture(user).short_id}/edit")
+
+      assert_ignores_screenshot(live, drop_fixture(other_user))
+    end
+
+    test "the list keeps its loaded batches when another author's screenshot starts", %{
+      conn: conn,
+      other_user: other_user,
+      user: user
+    } do
+      [oldest | _newer] = create_multiple_drops(user, 20)
+      {:ok, live, _html} = live(conn, ~p"/profile")
+      render_hook(live, "load_more", %{})
+      assert has_element?(live, "#drop-#{oldest.id}")
+
+      send(live.pid, screenshot_started(drop_fixture(other_user)))
+
+      assert has_element?(live, "#drop-#{oldest.id}")
+    end
+
+    test "the new form follows the screenshot of the Drop saved from it", %{
+      conn: conn,
+      user: user
+    } do
+      {:ok, live, _html} = live(conn, ~p"/drops/new")
+
+      save_with_code(live, "Saved from the new form")
+
+      drop = Repo.get_by!(Drop, title: "Saved from the new form", user_id: user.id)
+      assert_follows_screenshot(live, drop, user)
+    end
+
+    test "the edit form follows the screenshot of the Drop saved from it", %{
+      conn: conn,
+      user: user
+    } do
+      drop = drop_fixture(user)
+      {:ok, live, _html} = live(conn, ~p"/drops/#{drop.short_id}/edit")
+
+      save_with_code(live, "Saved from the edit form")
+
+      assert_follows_screenshot(live, Repo.get!(Drop, drop.id), user)
+    end
+
+    test "only the form that saved a Drop shows its progress", %{conn: conn, user: user} do
+      drop = drop_fixture(user)
+      {:ok, saving_live, _html} = live(conn, ~p"/drops/#{drop.short_id}/edit")
+      {:ok, new_live, _html} = live(conn, ~p"/drops/new")
+      {:ok, edit_live, _html} = live(conn, ~p"/drops/#{drop.short_id}/edit")
+
+      save_with_code(saving_live, "Saved in the first window")
+      completed = complete_screenshot(Repo.get!(Drop, drop.id), user)
+      Drops.broadcast_drop_screenshot_completion(completed, 100, :completed)
+
+      for other_live <- [new_live, edit_live] do
+        assert_no_progress(other_live)
+      end
+
+      settle(saving_live)
+
+      assert has_element?(
+               saving_live,
+               "#screenshot-progress a[href='/drops/#{drop.short_id}/edit']"
+             )
+    end
+
+    test "a form that saved two Drops follows only the last one", %{conn: conn, user: user} do
+      {:ok, live, _html} = live(conn, ~p"/drops/new")
+      save_with_code(live, "First saved")
+      save_with_code(live, "Last saved")
+      first = Repo.get_by!(Drop, title: "First saved", user_id: user.id)
+      completed = complete_screenshot(first, user)
+      link = "#screenshot-progress a[href='/drops/#{first.short_id}/edit']"
+
+      send(live.pid, screenshot_progress(completed, 100, :completed))
+      settle(live)
+
+      refute has_element?(live, link)
+
+      # The browser's delayed event for the first Drop arrives after the last save.
+      live
+      |> element("#screenshot-progress")
+      |> render_hook("progress_animation_complete", %{
+        "drop_short_id" => first.short_id,
+        "url" => completed.screenshot.internal_url
+      })
+
+      refute has_element?(live, link)
+    end
+
+    test "the list reloads when a screenshot of an own Drop starts", %{conn: conn, user: user} do
+      drop = drop_fixture(user)
+      {:ok, live, _html} = live(conn, ~p"/profile")
+      refute has_element?(live, "#drop-#{drop.id} .animate-spin")
+
+      {:ok, pending} = Drops.update_drop(drop, user, %{screenshot: %{status: :pending}})
+      send(live.pid, screenshot_started(pending))
+
+      assert has_element?(live, "#drop-#{drop.id} .animate-spin")
+    end
+
+    test "the list shows an own Drop as finished after its completion", %{
+      conn: conn,
+      user: user
+    } do
+      drop = drop_fixture(%Drop{}, user, %{screenshot: %{status: :pending}})
+      {:ok, live, _html} = live(conn, ~p"/profile")
+      assert has_element?(live, "#drop-#{drop.id} .animate-spin")
+
+      send(live.pid, screenshot_progress(complete_screenshot(drop, user), 100, :completed))
+
+      assert has_element?(live, "#drop-#{drop.id}")
+      refute has_element?(live, "#drop-#{drop.id} .animate-spin")
+    end
+  end
+
   describe "/drops/:short_id/edit error handling" do
     setup [:create_drops_setup]
 
@@ -1287,5 +1425,82 @@ defmodule ElixirDropsWeb.UserDropLiveTest do
       # Check for CopyToClipboard hook
       assert html =~ ~s(phx-hook="CopyToClipboard")
     end
+  end
+
+  defp assert_ignores_screenshot(live, drop) do
+    messages = [
+      screenshot_started(drop),
+      screenshot_progress(drop, 60, :pending),
+      screenshot_progress(drop, 100, :completed)
+    ]
+
+    for message <- messages do
+      send(live.pid, message)
+      assert_no_progress(live)
+    end
+  end
+
+  defp assert_follows_screenshot(live, drop, user) do
+    short_id = drop.short_id
+
+    assert has_element?(live, "#screenshot-progress", "Generating Code Screenshots...")
+    assert_push_event(live, "screenshot_generation_started", %{})
+
+    send(live.pid, screenshot_progress(drop, 60, :pending))
+    settle(live)
+
+    assert_push_event(live, "screenshot_progress_update", %{
+      drop_short_id: ^short_id,
+      progress: 60
+    })
+
+    send(live.pid, screenshot_progress(complete_screenshot(drop, user), 100, :completed))
+    settle(live)
+
+    assert has_element?(live, "#screenshot-progress img[src^='/finished-#{short_id}.png']")
+    assert has_element?(live, "#screenshot-progress a[href='/drops/#{short_id}/edit']")
+    assert has_element?(live, "#screenshot-progress a[href='/profile']")
+  end
+
+  defp save_with_code(live, title) do
+    live
+    |> form("#drops-editor-form",
+      drop: %{title: title, body: "```elixir\nIO.puts(:saved)\n```"}
+    )
+    |> render_submit()
+
+    settle(live)
+  end
+
+  defp screenshot_started(drop), do: {Drops, [:drop, :screenshot_generation_started], drop}
+
+  defp screenshot_progress(drop, progress, status) do
+    {Drops, [:drop, :screenshot_generation_completion], drop, progress, status, %{action: "edit"}}
+  end
+
+  defp complete_screenshot(drop, user) do
+    {:ok, completed} =
+      drop
+      |> Repo.preload(:user)
+      |> Drops.update_drop(user, %{
+        screenshot: %{internal_url: "/finished-#{drop.short_id}.png", status: :completed}
+      })
+
+    completed
+  end
+
+  defp assert_no_progress(live) do
+    settle(live)
+
+    refute has_element?(live, "#screenshot-progress")
+    refute_push_event(live, "screenshot_generation_started", %{})
+    refute_push_event(live, "screenshot_progress_update", %{})
+  end
+
+  # The page passes a message on to its form through its own mailbox, so the
+  # first render lets the page handle it and the second lets the form.
+  defp settle(live) do
+    render(live)
+    render(live)
   end
 end
