@@ -146,7 +146,7 @@ defmodule ElixirDrops.MixProject do
       # (phoenix_live_view#3551) ships.
       {:phoenix_live_view,
        github: "almirsarajcic/phoenix_live_view", branch: "resume-built", override: true},
-      {:plug, "~> 1.20.3", override: true},
+      {:plug, "~> 1.21", override: true},
       {:floki, "~> 0.36.0", only: :test, override: true},
       {:lazy_html, ">= 0.1.0", only: :test},
       {:phoenix_live_dashboard, "~> 0.8.3"},
