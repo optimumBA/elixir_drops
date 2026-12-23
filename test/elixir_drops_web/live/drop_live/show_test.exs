@@ -274,6 +274,10 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       )
       |> render_submit()
 
+      # The form component only sends a message to its LiveView, which writes the
+      # comment and notification when it handles it. This render waits for that.
+      render(view)
+
       conn = sign_in_user(conn, drop_author)
 
       {:ok, view_2, _html} = live(conn, ~p"/d/#{drop.short_id}")

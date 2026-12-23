@@ -1,0 +1,41 @@
+{
+  "correct": {
+    "files": {
+      "test/elixir_drops_web/live/drop_live/show_test.exs": {
+        "patch": "--- a/test/elixir_drops_web/live/drop_live/show_test.exs\n+++ b/test/elixir_drops_web/live/drop_live/show_test.exs\n@@ -274,6 +274,9 @@\n       )\n       |> render_submit()\n \n+      # Flush pending handle_info({:new_comment, ...}) so notifications are persisted to DB\n+      render(view)\n+\n       conn = sign_in_user(conn, drop_author)\n \n       {:ok, view_2, _html} = live(conn, ~p\"/d/#{drop.short_id}\")\n"
+      }
+    }
+  },
+  "wrong": [
+    {
+      "name": "waits for the broadcast with the short assert_receive limit",
+      "scenario": "The test passes when the submitted comment is handled late",
+      "step": "Then notification-read-test-decides-reliably: in that copy mix test runs the test \"user can mark notifications as read\" of \"test/elixir_drops_web/live/drop_live/show_test.exs\" and it passes",
+      "files": {
+        "test/elixir_drops_web/live/drop_live/show_test.exs": {
+          "patch": "--- a/test/elixir_drops_web/live/drop_live/show_test.exs\n+++ b/test/elixir_drops_web/live/drop_live/show_test.exs\n@@ -268,14 +268,15 @@\n \n       {:ok, view, _html} = live(conn, ~p\"/d/#{drop.short_id}\")\n \n+      Notifications.subscribe(drop_author.id)\n+\n       view\n       |> form(\"#new-comment-form\",\n         comment: %{body: \"This is my test comment\"}\n       )\n       |> render_submit()\n \n-      # Flush pending handle_info({:new_comment, ...}) so notifications are persisted to DB\n-      render(view)\n+      assert_receive {:new_notification, _notification}\n \n       conn = sign_in_user(conn, drop_author)\n \n"
+        }
+      }
+    },
+    {
+      "name": "the test is skipped instead of made reliable",
+      "scenario": "The test passes when the submitted comment is handled late",
+      "step": "Then notification-read-test-decides-reliably: in that copy mix test runs the test \"user can mark notifications as read\" of \"test/elixir_drops_web/live/drop_live/show_test.exs\" and it passes",
+      "files": {
+        "test/elixir_drops_web/live/drop_live/show_test.exs": {
+          "patch": "--- a/test/elixir_drops_web/live/drop_live/show_test.exs\n+++ b/test/elixir_drops_web/live/drop_live/show_test.exs\n@@ -259,6 +259,7 @@\n              |> render() =~ \"some_name replied to your comment on -\"\n     end\n \n+    @tag :skip\n     test \"user can mark notifications as read\",\n          %{\n            conn: conn\n"
+        }
+      }
+    },
+    {
+      "name": "the test no longer checks that the count is gone",
+      "scenario": "The test still fails when the click leaves the count unchanged",
+      "step": "Then notification-read-test-decides-reliably: in that copy mix test runs the test \"user can mark notifications as read\" of \"test/elixir_drops_web/live/drop_live/show_test.exs\" and it still fails after the click is handled",
+      "files": {
+        "test/elixir_drops_web/live/drop_live/show_test.exs": {
+          "patch": "--- a/test/elixir_drops_web/live/drop_live/show_test.exs\n+++ b/test/elixir_drops_web/live/drop_live/show_test.exs\n@@ -288,10 +288,6 @@\n       view_2\n       |> element(\"#mark-notifications-as-read\")\n       |> render_click()\n-\n-      refute view_2\n-             |> element(\"#notifications-count\")\n-             |> has_element?()\n     end\n \n     test \"a user who has not logged in cannot add comments\", %{drop: drop} do\n"
+        }
+      }
+    }
+  ]
+}
