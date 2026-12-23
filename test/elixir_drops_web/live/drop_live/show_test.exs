@@ -5,11 +5,14 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
   import ElixirDrops.CommentsFixtures
   import ElixirDrops.DropsFixtures
   import ElixirDrops.NotificationsFixtures
+  import ElixirDrops.SearchFixtures
+  import ElixirDrops.SearchTrackingHelpers
   import Phoenix.LiveViewTest
 
   alias ElixirDrops.Comments
   alias ElixirDrops.Drops.Drop
   alias ElixirDrops.Notifications
+  alias ElixirDrops.Search
 
   defp create_drop_setup(%{conn: conn}) do
     user = user_fixture()
@@ -21,6 +24,95 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
 
   describe "/d/short_id" do
     setup [:create_drop_setup]
+
+    test "every search event leaves the page up, signed out and signed in", %{
+      conn: conn,
+      drop: drop,
+      user: user
+    } do
+      entry = search_history_fixture(%{user_id: user.id})
+
+      events = [
+        {"focus_search_input", %{}},
+        {"load_suggestions", %{"query" => "zz"}},
+        {"load_navbar_suggestions", %{"query" => "zz"}},
+        {"blur_search_input", %{}},
+        {"clear_search", %{}},
+        {"close_search_overlay", %{}},
+        {"delete_search_history", %{"id" => entry.id}}
+      ]
+
+      for visitor <- [build_conn(), conn] do
+        {:ok, view, _html} = live(visitor, ~p"/d/#{drop.short_id}")
+
+        for {event, params} <- events do
+          assert render_hook(view, event, params) =~ drop.title
+        end
+      end
+    end
+
+    test "the mobile suggestions show, hide, delete and clear in place", %{
+      conn: conn,
+      drop: drop,
+      user: user
+    } do
+      search_history_fixture(%{user_id: user.id, query: "zzdrop history"})
+      popular_search_fixture(%{query: "zzdrop popular"})
+
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      input = element(view, "#mobile-search-input input[name='query']")
+      options = "#mobile-search-dropdown [role='option']"
+
+      render_focus(input)
+      assert has_element?(view, options, "zzdrop history")
+
+      render_blur(input)
+      refute has_element?(view, options)
+
+      render_change(input, %{"query" => "zz"})
+      assert has_element?(view, options, "zzdrop popular")
+
+      view
+      |> element("#mobile-search-dropdown button[aria-label$='zzdrop history']")
+      |> render_click()
+
+      refute has_element?(view, options, "zzdrop history")
+
+      render_hook(view, "load_navbar_suggestions", %{"query" => "zz"})
+
+      view
+      |> element("#mobile-search-input button[aria-label='Clear search']")
+      |> render_click()
+
+      assert has_element?(view, "#mobile-search-input input[value='']")
+      refute has_element?(view, options)
+      refute_redirected(view)
+    end
+
+    test "a mobile submit opens the home search and records the home result count once", %{
+      conn: conn,
+      drop: drop,
+      user: user
+    } do
+      drop_fixture(%Drop{}, user, %{title: "zzdropfeed listed"})
+
+      drop_fixture(%Drop{}, user, %{
+        title: "zzdropfeed pending",
+        screenshot: %{internal_url: nil, meta_url: nil, status: :pending}
+      })
+
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      form = element(view, "#search-overlay form")
+      render_submit(form, %{"query" => "  zzdropfeed "})
+      assert_redirect(view, ~p"/?q=zzdropfeed")
+      await_search_tracking()
+
+      # The plain list keeps repeated queries, so a second record would show
+      user_id = user.id
+
+      assert [%{query: "zzdropfeed", results_count: 1, user_id: ^user_id}] =
+               Search.list_search_histories()
+    end
 
     test "shows the AppSignal sponsor placements with distinct tracking", %{
       conn: conn,

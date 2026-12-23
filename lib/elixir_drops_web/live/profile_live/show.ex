@@ -266,10 +266,6 @@ defmodule ElixirDropsWeb.ProfileLive.Show do
     {:noreply, navigate_to_home_search(socket, query)}
   end
 
-  def handle_event("search_submit", %{"query" => query}, socket) do
-    {:noreply, navigate_to_home_search(socket, query)}
-  end
-
   def handle_event(_event, _params, socket), do: {:noreply, socket}
 
   defp navigate_to_home_search(socket, query) do

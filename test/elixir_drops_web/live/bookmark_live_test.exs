@@ -5,10 +5,13 @@ defmodule ElixirDropsWeb.BookmarkLiveTest do
   import ElixirDrops.CommentsFixtures
   import ElixirDrops.DropsFixtures
   import ElixirDrops.NotificationsFixtures
+  import ElixirDrops.SearchFixtures
+  import ElixirDrops.SearchTrackingHelpers
   import Phoenix.LiveViewTest
 
   alias ElixirDrops.Bookmarks
   alias ElixirDrops.Drops.Drop
+  alias ElixirDrops.Search
 
   setup %{conn: conn} do
     user = user_fixture(%{github_username: "bookmark_viewer"})
@@ -152,6 +155,56 @@ defmodule ElixirDropsWeb.BookmarkLiveTest do
     {:ok, empty_view, _html} = live(conn, ~p"/bookmarks")
     render_hook(empty_view, "navbar_search_submit", %{"query" => "   "})
     assert_redirected(empty_view, "/")
+  end
+
+  test "the mobile suggestions on Bookmarks show, hide, delete and clear in place", %{
+    conn: conn,
+    user: user
+  } do
+    search_history_fixture(%{user_id: user.id, query: "zzsaved history"})
+    popular_search_fixture(%{query: "zzsaved popular"})
+
+    {:ok, view, _html} = live(conn, ~p"/bookmarks")
+    input = element(view, "#mobile-search-input input[name='query']")
+    options = "#mobile-search-dropdown [role='option']"
+
+    render_focus(input)
+    assert has_element?(view, options, "zzsaved history")
+
+    render_blur(input)
+    refute has_element?(view, options)
+
+    render_change(input, %{"query" => "zz"})
+    assert has_element?(view, options, "zzsaved popular")
+
+    click(view, "#mobile-search-dropdown button[aria-label$='zzsaved history']")
+    refute has_element?(view, options, "zzsaved history")
+
+    render_hook(view, "load_navbar_suggestions", %{"query" => "zz"})
+    click(view, "#mobile-search-input button[aria-label='Clear search']")
+    assert has_element?(view, "#mobile-search-input input[value='']")
+    refute has_element?(view, options)
+    refute_redirected(view)
+  end
+
+  test "a mobile submit from Bookmarks opens the home search and records it once", %{
+    conn: conn,
+    author: author,
+    user: user
+  } do
+    drop_fixture(%Drop{}, author, %{title: "zzsavedfeed listed"})
+
+    {:ok, view, _html} = live(conn, ~p"/bookmarks")
+    form = element(view, "#search-overlay form")
+    render_submit(form, %{"query" => "  zzsavedfeed "})
+    assert_redirect(view, ~p"/?q=zzsavedfeed")
+    await_search_tracking()
+
+    # The plain list keeps repeated queries, so a second record would show
+    user_id = user.id
+
+    assert [%{query: "zzsavedfeed", results_count: 1, user_id: ^user_id}] =
+             Search.list_search_histories()
   end
 
   test "the Bookmarks page loads more notifications and receives new ones", %{
