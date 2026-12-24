@@ -1,0 +1,18 @@
+# ElixirDrops
+
+> Short, focused tips for Elixir, Phoenix and OTP, with code examples and explanations.
+
+## Pages
+
+- [Home](/): the latest Drops
+- [Archive](/archive): every published Drop
+- [Markdown index](/index.md): every published Drop with a summary, as Markdown
+- [Sitemap](/sitemap.xml): the public pages, for crawlers
+
+## Drops as Markdown
+
+Each Drop is available as Markdown at `/d/<short_id>.md`, where `<short_id>` is the
+last part of the Drop's page address.
+
+The home page, the archive and each Drop page also answer with Markdown when the
+request sends `Accept: text/markdown`.

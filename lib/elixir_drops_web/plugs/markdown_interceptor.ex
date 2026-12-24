@@ -1,16 +1,16 @@
 defmodule ElixirDropsWeb.Plugs.MarkdownInterceptor do
   @moduledoc """
-  Minimal interceptor that handles `.md` file extension requests for drops.
+  Serves the Markdown representations that routes alone cannot express.
 
-  Only intercepts requests matching `/d/:short_id.md` pattern and routes them
-  to the MarkdownController. All other requests pass through unchanged.
-
-  This is a focused solution to Phoenix's limitation of not supporting
-  file extensions in dynamic route parameters.
+  Handles the `/d/:short_id.md` extension, which Phoenix does not support in
+  dynamic route parameters, and `Accept` negotiation between HTML and Markdown on
+  `/`, `/archive` and `/d/:short_id`. All other requests pass through unchanged.
   """
 
   import Plug.Conn
 
+  alias ElixirDropsWeb.MarkdownController
+  alias Phoenix.Controller
   alias Plug.Conn
 
   @type conn :: Conn.t()
@@ -25,12 +25,39 @@ defmodule ElixirDropsWeb.Plugs.MarkdownInterceptor do
         # Binary pattern match for exactly 8 chars + ".md"
         conn
         |> put_resp_content_type("text/markdown")
-        |> ElixirDropsWeb.MarkdownController.show(%{"short_id" => short_id})
+        |> MarkdownController.show(%{"short_id" => short_id})
         |> halt()
+
+      [] ->
+        maybe_negotiate(conn, &MarkdownController.index(&1, %{}))
+
+      ["archive"] ->
+        maybe_negotiate(conn, &MarkdownController.index(&1, %{}))
+
+      ["d", short_id] ->
+        maybe_negotiate(conn, &MarkdownController.show(&1, %{"short_id" => short_id}))
 
       _path ->
         # Pass through all other requests unchanged
         conn
+    end
+  end
+
+  # HTML comes first, so it also answers `*/*` and requests without a preference.
+  defp maybe_negotiate(conn, serve_markdown) do
+    conn =
+      conn
+      |> put_resp_header("vary", "Accept")
+      |> Controller.accepts(["html", "markdown"])
+
+    case Controller.get_format(conn) do
+      "html" ->
+        conn
+
+      "markdown" ->
+        conn
+        |> serve_markdown.()
+        |> halt()
     end
   end
 end

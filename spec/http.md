@@ -5,10 +5,10 @@ CSRF, secure headers and cookie cryptography still require Phoenix/Plug tests.
 
 | Surface                                                       | Access and behavior                                                                                                                                                                                                                                                                                                                           | Representation / canonical                                        |
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `/` and `/?q=...`                                             | Public ready-state timeline/search                                                                                                                                                                                                                                                                                                            | HTML; self-canonical `/`                                          |
-| `/archive`                                                    | Every saved Drop, ordinary links and month groups                                                                                                                                                                                                                                                                                             | HTML; self-canonical `/archive`                                   |
+| `/` and `/?q=...`                                             | Public ready-state timeline/search                                                                                                                                                                                                                                                                                                            | HTML, self-canonical `/`; or negotiated Markdown (H04)            |
+| `/archive`                                                    | Every saved Drop, ordinary links and month groups                                                                                                                                                                                                                                                                                             | HTML, self-canonical `/archive`; or negotiated Markdown (H04)     |
 | `/index.md`                                                   | Full collection and summaries                                                                                                                                                                                                                                                                                                                 | Markdown; Link canonical `/archive`; public max-age=300; nosniff  |
-| `/d/:short_id`                                                | Public saved Drop with discussion; missing currently attempts navigation home                                                                                                                                                                                                                                                                 | HTML; self-canonical detail URL                                   |
+| `/d/:short_id`                                                | Public saved Drop with discussion; missing 404, no redirect                                                                                                                                                                                                                                                                                   | HTML or negotiated Markdown (H04); self-canonical detail URL      |
 | `/d/:short_id.md`                                             | Exactly eight short-ID bytes followed by `.md`; missing 404                                                                                                                                                                                                                                                                                   | Markdown; Link canonical HTML detail; public max-age=300; nosniff |
 | `/profile`                                                    | Authenticated author's Drops and search only                                                                                                                                                                                                                                                                                                  | HTML; no inherited homepage canonical                             |
 | `/bookmarks`                                                  | Authenticated account's own saved Drops only, latest saved first, infinite scroll, empty state; no count                                                                                                                                                                                                                                      | HTML; no inherited homepage canonical                             |
@@ -23,6 +23,7 @@ CSRF, secure headers and cookie cryptography still require Phoenix/Plug tests.
 | `/health`                                                     | Database connection probe; current node/host summary                                                                                                                                                                                                                                                                                          | JSON 200 on success; failure 500                                  |
 | `/dev/auth/:user_id`                                          | Mounted only with compile-time dev routes; existing test/local user                                                                                                                                                                                                                                                                           | Auth bypass redirect; unavailable in production                   |
 | `/dev/dashboard`, `/dev/mailbox`                              | Development-only utilities                                                                                                                                                                                                                                                                                                                    | Platform-owned HTML; unavailable in production                    |
+| `/llms.txt`                                                   | Static description of the site for agents, linking `/`, `/archive`, `/index.md`, `/sitemap.xml` and the `/d/<short_id>.md` pattern                                                                                                                                                                                                            | Plain text                                                        |
 | `/sitemap.xml`, `/robots.txt`, static assets                  | Endpoint static serving; existence/deployment controls availability                                                                                                                                                                                                                                                                           | XML/text/assets, not database mutations                           |
 | Other paths                                                   | Router miss                                                                                                                                                                                                                                                                                                                                   | Normal 404                                                        |
 
@@ -34,8 +35,9 @@ boundary; the domain model separately enforces ownership at command admission.
 
 **H02 (baseline intent).** Missing content, invalid IDs and malformed input should
 produce a controlled not-found/validation response, not crash before rendering.
-Current missing-detail dead render is G11. Invalid snippet `type` is proposed 400
-handling (G08); actual code can fail when comparing a line count to a missing threshold.
+A missing Drop page answers the normal 404. Invalid snippet `type` is proposed
+400 handling (G08); actual code can fail when comparing a line count to a missing
+threshold.
 The model intentionally represents that stronger contract and lists the difference.
 
 **H03 (baseline).** OAuth return-to is intended to preserve an internal app destination.
@@ -45,11 +47,16 @@ parsing; validate the real framework behavior with controller tests. No external
 user-selected return redirect is approved by this spec.
 
 **H04 (baseline).** Markdown interception is an exact route-pattern rule, not general
-content negotiation for all HTML pages. Successful Markdown bodies receive correct
-content type, nosniff and a canonical Link. Unknown `.md` patterns fall through normal
-routing rather than accidentally exposing protected pages. Utility/private pages have
-no default homepage canonical. Health behavior is availability reporting, not readiness
-of GitHub, screenshot generation, object storage or other integrations.
+content negotiation for all HTML pages. Besides the `.md` extension, only `/`,
+`/archive` and `/d/:short_id` negotiate on `Accept`: HTML is preferred when the request
+states no preference, and both answers send `Vary: Accept`. `text/markdown` on `/` or
+`/archive` returns the full Markdown index (also when `/` carries a search query) with
+canonical `/archive`; on a Drop it returns the same answer as its `.md` URL, including
+404 when missing. Successful Markdown bodies receive correct content type, nosniff and
+a canonical Link. Unknown `.md` patterns fall through normal routing rather than
+accidentally exposing protected pages. Utility/private pages have no default homepage
+canonical. Health behavior is availability reporting, not readiness of GitHub,
+screenshot generation, object storage or other integrations.
 
 OAuth endpoint details, dev utilities, static serving and error templates are documented
 and linked to source tests in coverage; they are not all executable branches of the

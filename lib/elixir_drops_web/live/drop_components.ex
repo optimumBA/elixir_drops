@@ -99,6 +99,7 @@ defmodule ElixirDropsWeb.DropComponents do
             <% else %>
               <.link
                 href={~p"/auth/github?return_to=#{@current_url}"}
+                rel="nofollow"
                 class="font-semibold text-[#eae8fd] text-xs md:text-sm bg-blue_primary hover:opacity-80 px-2 md:px-5 py-2 rounded-lg flex items-center gap-x-2"
               >
                 <span><Icons.github_icon /></span>
@@ -760,6 +761,7 @@ defmodule ElixirDropsWeb.DropComponents do
         </p>
         <.link
           href={~p"/auth/github"}
+          rel="nofollow"
           class="font-semibold text-[#eae8fd] text-sm md:text-base bg-blue_primary hover:opacity-80 w-[55%] md:w-[45%] py-2 md:py-2 mx-auto rounded-lg flex justify-center items-center gap-x-2"
         >
           <span><Icons.github_icon /></span>

@@ -449,12 +449,10 @@ defmodule ElixirDropsWeb.DropLiveTest do
       refute unauth_html =~ ~s(href="/drops/#{drop.short_id}/edit")
     end
 
-    test "user redirected to home page when drop does not exist", %{conn: conn} do
+    test "drop page responds with 404 when drop does not exist", %{conn: conn} do
       short_id = ShortIdGenerator.generate()
-      path = "/"
 
-      assert {:error, {:live_redirect, %{to: ^path}}} =
-               live(conn, ~p"/d/#{short_id}")
+      assert_error_sent 404, fn -> get(conn, ~p"/d/#{short_id}") end
     end
 
     test "javascript code inside the drop is not executed", %{conn: conn, user: user} do
@@ -514,7 +512,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
       assert html =~
                "<meta property=\"og:image\" content=\"#{url(~p"/images/seo_default_image.png")}\"/>"
 
-      assert html =~ "<meta property=\"og:title\" content=\"Elixir Drops\"/>"
+      assert html =~ "<meta property=\"og:title\" content=\"#{drop.title}\"/>"
       assert html =~ "<meta property=\"og:type\" content=\"article\"/>"
 
       assert html =~

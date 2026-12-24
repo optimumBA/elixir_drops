@@ -236,18 +236,12 @@ defmodule ElixirDropsWeb.Features.ErrorHandlingTest do
       %{user: user}
     end
 
-    test "invalid drop URLs redirect gracefully", %{conn: conn} do
+    test "invalid drop URLs show the not-found page", %{conn: conn} do
       # Try to access non-existent drop
       conn
       |> visit("/d/nonexistent123")
-
-      # Should redirect to home page when drop not found
-      |> assert_path("/")
-      |> assert_has("main")
-
-      # Should not show error message that breaks the UI
-      |> refute_has("main", text: "error")
-      |> refute_has("main", text: "not found")
+      |> assert_path("/d/nonexistent123")
+      |> assert_has("h1", text: "Page not found")
     end
 
     test "malformed URLs handle gracefully", %{conn: conn} do
@@ -283,9 +277,8 @@ defmodule ElixirDropsWeb.Features.ErrorHandlingTest do
 
       # Try invalid drop URL
       |> visit("/d/invalid123")
-
-      # Should redirect to home page when drop not found
-      |> assert_path("/")
+      |> assert_path("/d/invalid123")
+      |> assert_has("h1", text: "Page not found")
 
       # Navigation should still work
       |> visit(~p"/")

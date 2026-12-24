@@ -1,5 +1,5 @@
 {
-  "at": "2026-10-28T07:31:36.094607+00:00",
+  "at": "2026-12-24T10:18:47.068961+00:00",
   "quint": "0.33.0",
   "backend": "typescript",
   "samples_per_seed": 500,
@@ -95,11 +95,12 @@
     },
     {
       "model": "http",
-      "sha256": "404ce628b756a09d0ca320b12903eba8af2835c2c9487d2e13b3fd5a5c82c971",
+      "sha256": "b87208a3f1ec38c7446a4e7dfb1dfb5f23866f032f565e99cac296eb769f262b",
       "passed_tests": [
         "privateRoutesTest",
         "markdownCanonicalTest",
         "markdownMissingTest",
+        "missingDropTest",
         "snippetChallengeTest",
         "invalidSnippetTypeTest",
         "healthDBFailureTest",
@@ -146,7 +147,7 @@
     }
   ],
   "scope": "Model type/effect checks, scenario tests and random invariant simulation; no implementation conformance or exhaustive proof.",
-  "source_revision": "dbb6ee9c16c5a9fe45e0e8c0a8873003302ca019",
+  "source_revision": "77e4713b0edb42576b0e99b3de704271bce73f66",
   "inputs_sha256": {
     "scripts/check_quint.py": "f84f0bea5b98890534884082d12d557dd3d3ba5f9acd0250f12910df6f1b8fc9",
     "quint/package.json": "5c49f60121cfed74aae403a2901ff07aba66754cddcc40e8f27502ed69bdb663",

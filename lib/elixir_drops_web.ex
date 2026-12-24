@@ -17,7 +17,7 @@ defmodule ElixirDropsWeb do
   those modules here.
   """
 
-  def static_paths, do: ~w(assets fonts images favicon.ico robots.txt sitemap.xml)
+  def static_paths, do: ~w(assets fonts images favicon.ico llms.txt robots.txt sitemap.xml)
 
   def router do
     quote do

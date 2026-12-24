@@ -297,22 +297,13 @@ defmodule ElixirDropsWeb.DropLive.Show do
     )
   end
 
-  defp assign_drop(socket, nil, _comment_id) do
-    socket
-    |> assign(:drop, nil)
-    |> push_patch(to: ~p"/")
-  end
+  defp assign_drop(_socket, nil, _comment_id), do: raise(Ecto.NoResultsError, queryable: Drop)
 
   defp assign_drop(socket, drop, comment_id) do
-    title =
-      drop.title
-      |> Phoenix.HTML.html_escape()
-      |> Phoenix.HTML.safe_to_string()
-
     socket
     |> assign(:bookmark_count, Bookmarks.count_drop_bookmarks(drop.id))
     |> assign(:drop, drop)
-    |> assign(:page_title, title)
+    |> assign(:page_title, drop.title)
     |> assign_seo_attributes()
     |> assign_comments(drop, comment_id)
   end
@@ -347,6 +338,7 @@ defmodule ElixirDropsWeb.DropLive.Show do
     description = seo_description(drop)
 
     attributes = %{
+      title: drop.title,
       description: description,
       image_url: get_image_url(drop),
       type: "article",

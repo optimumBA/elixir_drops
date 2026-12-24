@@ -42,6 +42,7 @@ defmodule ElixirDropsWeb.CommentComponents do
         >
           <.link
             href={~p"/auth/github?return_to=#{assigns[:current_url] || "/"}"}
+            rel="nofollow"
             class="text-indigo-600 hover:opacity-80 font-medium"
           >
             Sign in with GitHub

@@ -7,6 +7,14 @@ Markdown index canonicalizes to `/archive` because both expose the same complete
 Drop collection. A Drop's `.md` representation canonicalizes to that Drop's HTML
 page. The latest-first masonry homepage remains a separate, self-canonical page.
 
+`GET /`, `GET /archive` and `GET /d/:short_id` sent with `Accept: text/markdown`
+answer with Markdown: the index for the first two, the Drop for the third, each
+with a `Link` header naming its canonical HTML page. Requests preferring HTML, or
+stating no preference, get HTML. Both answers send `Vary: Accept`.
+
+A Drop page uses the Drop's title as its page, Open Graph and X title. An unknown
+Drop answers 404 without a redirect, in every representation.
+
 The SEO metadata component owns the standard description and any explicitly
 assigned canonical. The home LiveView, Drop LiveView and archive controller assign
 their own canonical URLs; utility and authenticated pages do not inherit the home
@@ -34,6 +42,10 @@ hidden link is used.
 An `Allow: /archive` directive would control crawl permission, not request
 discovery, so it is unnecessary with the current robots rules. Sitemap discovery
 is a hint and does not guarantee crawling or indexing.
+
+`/llms.txt` is a static file (`priv/static/llms.txt`) that describes the site to
+agents and links the homepage, archive, Markdown index, sitemap and the Drop
+`.md` URL pattern. GitHub sign-in links carry `rel="nofollow"`.
 
 ## Local verification
 

@@ -154,12 +154,11 @@ defmodule ElixirDropsWeb.Features.VisitorBrowsingTest do
       |> assert_has(".drop-card")
     end
 
-    test "invalid drop URLs redirect to homepage", %{conn: conn} do
+    test "invalid drop URLs show the not-found page", %{conn: conn} do
       conn
       |> visit("/d/nonexistent123")
-      # Should redirect to homepage
-      |> assert_path("/")
-      |> assert_has("main")
+      |> assert_path("/d/nonexistent123")
+      |> assert_has("h1", text: "Page not found")
     end
   end
 

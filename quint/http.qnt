@@ -12,7 +12,7 @@ module http {
     if (r.route == "home") response(200, "html", "home", "", false)
     else if (r.route == "archive") response(200, "html", "archive", "", false)
     else if (r.route == "indexMd") response(200, "markdown", "archive", "public, max-age=300", false)
-    else if (r.route == "drop") if (r.exists) response(200, "html", "drop", "", false) else homeRedirect
+    else if (r.route == "drop") if (r.exists) response(200, "html", "drop", "", false) else missing
     else if (r.route == "dropMd") if (r.exists) response(200, "markdown", "drop", "public, max-age=300", false) else response(404, "plain", "drop", "", false)
     else if (r.route == "profile") if (r.signedIn) response(200, "html", "", "", false) else homeRedirect
     else if (r.route == "new") if (r.signedIn) response(200, "html", "", "", false) else homeRedirect
@@ -57,6 +57,7 @@ module http {
   run markdownCanonicalTest = init.then(visit({...defaultRequest, route: "indexMd"})).then(check(result.canonical == "archive" and inv))
     .then(visit({...defaultRequest, route: "dropMd"})).then(check(result.canonical == "drop" and inv))
   run markdownMissingTest = init.then(visit({...defaultRequest, route: "dropMd", exists: false})).then(check(result.status == 404 and inv))
+  run missingDropTest = init.then(visit({...defaultRequest, route: "drop", exists: false})).then(check(result.status == 404 and inv))
   run snippetChallengeTest = init.then(visit({...defaultRequest, route: "snippet"})).then(check(result.status == 401 and inv))
     .then(visit({...defaultRequest, route: "snippet", basicAuth: true})).then(check(result.status == 200 and inv))
   run invalidSnippetTypeTest = init.then(visit({...defaultRequest, route: "snippet", basicAuth: true, validType: false}))
