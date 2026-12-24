@@ -44,7 +44,7 @@ def mutation_checks(work):
         altered.write_text(source.replace(original, replacement, 1))
         execute(["typecheck", altered])
         result = work / f"{model}-mutation.json"
-        execute(["test", altered, "--backend=typescript", "--max-samples=1", f"--match={scenario}", f"--out={result}"], False)
+        execute(["test", altered, "--backend=rust", "--max-samples=1", f"--match={scenario}", f"--out={result}"], False)
         data = json.loads(result.read_text())
         if scenario not in data.get("failed", []):
             raise RuntimeError(f"Mutation was not detected by {scenario}: {data.get('stage')}, {data.get('failed')}")
@@ -67,7 +67,7 @@ def main():
         raise SystemExit("Install the pinned tool first: npm ci --prefix quint --ignore-scripts")
     models = args.model or list(MODELS)
     receipt = {"at": datetime.now(timezone.utc).isoformat(), "quint": execute(["--version"]).stdout.strip(),
-               "backend": "typescript", "samples_per_seed": args.samples, "max_steps": args.steps,
+               "backend": "rust", "samples_per_seed": args.samples, "max_steps": args.steps,
                "seeds": args.seeds, "models": [], "mutation_checks": [],
                "scope": "Model type/effect checks, scenario tests and random invariant simulation; no implementation conformance or exhaustive proof."}
     temp_root = ROOT / "tmp/quint"
@@ -79,7 +79,7 @@ def main():
             print(f"Checking {model}...", flush=True)
             execute(["typecheck", path])
             output = work / f"{model}-tests.json"
-            tests = ["test", path, "--backend=typescript", "--max-samples=1", f"--out={output}"]
+            tests = ["test", path, "--backend=rust", "--max-samples=1", f"--out={output}"]
             if model == "system":
                 tests.append(f"--match={SYSTEM_TESTS}")
             execute(tests)
@@ -88,7 +88,7 @@ def main():
                 raise RuntimeError(f"No successful tests for {model}")
             counts = {witness: 0 for witness in MODELS[model]}
             for seed in args.seeds:
-                simulation = ["run", path, "--backend=typescript", "--invariant=inv", f"--max-samples={args.samples}",
+                simulation = ["run", path, "--backend=rust", "--invariant=inv", f"--max-samples={args.samples}",
                               f"--max-steps={args.steps}", f"--seed={seed}", "--verbosity=1"]
                 simulation.extend(f"--witnesses={witness}" for witness in MODELS[model])
                 proc = execute(simulation)

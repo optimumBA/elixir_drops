@@ -26,8 +26,10 @@ the model gate.
 
 The npm package pins Quint 0.33.0; a pinned `adm-zip` 0.6.1 override removes known
 advisories in the tool dependency tree. This does not change the app's dependencies.
-Use the TypeScript simulator explicitly so ordinary checks do not automatically
-install a native simulator or model-checking runtime.
+The gate runs every scenario, simulation and deliberate-fault check with Quint's
+Rust simulator (`--backend=rust`). On a machine without its native evaluator, Quint
+downloads it once on first use into `~/.quint` (or `QUINT_HOME`), so that first run
+needs network access.
 
 For focused iteration, use
 `python3 scripts/check_quint.py --model delivery --samples 200 --steps 300 --seeds 1009`.
@@ -50,7 +52,7 @@ To inspect/export a counterexample or generate candidate replay inputs:
 
 ```sh
 quint/node_modules/.bin/quint run quint/system.qnt \
-  --backend=typescript --invariant=inv --seed=1009 \
+  --backend=rust --invariant=inv --seed=1009 \
   --max-samples=100 --max-steps=300 --mbt \
   --n-traces=10 --out-itf='tmp/quint/system_{seq}.itf.json'
 ```

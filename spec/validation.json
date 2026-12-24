@@ -1,7 +1,7 @@
 {
-  "at": "2026-12-24T10:18:47.068961+00:00",
+  "at": "2026-12-24T13:17:31.158084+00:00",
   "quint": "0.33.0",
-  "backend": "typescript",
+  "backend": "rust",
   "samples_per_seed": 500,
   "max_steps": 300,
   "seeds": [1009, 1019, 1029],
@@ -20,8 +20,8 @@
         "notificationReadIsolationTest"
       ],
       "witness_trace_counts": {
-        "hasReply": 12,
-        "hasNotification": 78,
+        "hasReply": 6,
+        "hasNotification": 60,
         "rejected": 1500
       },
       "simulation_traces": 1500,
@@ -42,8 +42,8 @@
         "retryExhaustionTest"
       ],
       "witness_trace_counts": {
-        "completedImage": 234,
-        "failedImage": 1332,
+        "completedImage": 205,
+        "failedImage": 1322,
         "staleJob": 1500
       },
       "simulation_traces": 1500,
@@ -64,7 +64,7 @@
         "newDropRefreshTest"
       ],
       "witness_trace_counts": {
-        "hasPages": 297,
+        "hasPages": 264,
         "hasSuggestions": 1500
       },
       "simulation_traces": 1500,
@@ -86,8 +86,8 @@
         "unknownPlacementTest"
       ],
       "witness_trace_counts": {
-        "hasImpression": 421,
-        "hasClick": 1333
+        "hasImpression": 396,
+        "hasClick": 1315
       },
       "simulation_traces": 1500,
       "invariant": "inv",
@@ -121,8 +121,8 @@
         "editedProjectionTest"
       ],
       "witness_trace_counts": {
-        "hasContent": 1402,
-        "hasImage": 258
+        "hasContent": 1414,
+        "hasImage": 288
       },
       "simulation_traces": 1500,
       "invariant": "inv",
@@ -147,9 +147,9 @@
     }
   ],
   "scope": "Model type/effect checks, scenario tests and random invariant simulation; no implementation conformance or exhaustive proof.",
-  "source_revision": "77e4713b0edb42576b0e99b3de704271bce73f66",
+  "source_revision": "f0c8850032a6a2e5268f08ea3d3f075bb4e8f9c9",
   "inputs_sha256": {
-    "scripts/check_quint.py": "f84f0bea5b98890534884082d12d557dd3d3ba5f9acd0250f12910df6f1b8fc9",
+    "scripts/check_quint.py": "d8944d76a4d8e9d10a21a7d11d2b9468a1db18b0662d46fd0eb55c4f839c681d",
     "quint/package.json": "5c49f60121cfed74aae403a2901ff07aba66754cddcc40e8f27502ed69bdb663",
     "quint/package-lock.json": "03a501ca3dda192a33eb456004cef18ff51a374310241e7cf9c38d993a411525"
   }
