@@ -1,0 +1,50 @@
+{
+ "correct": {
+  "files": {
+   "lib/elixir_drops_web/controllers/markdown_controller.ex": {
+    "patch": "--- a/lib/elixir_drops_web/controllers/markdown_controller.ex\n+++ b/lib/elixir_drops_web/controllers/markdown_controller.ex\n@@ -17,14 +17,14 @@ defmodule ElixirDropsWeb.MarkdownController do\n   @spec index(conn(), params()) :: conn()\n   def index(conn, _params) do\n-    conn = put_html_canonical(conn, url(~p\"/archive\"))\n+    conn = put_html_canonical(conn, url(~p\"/\"))\n \n-    # Cache-first pattern: Check cache before hitting database\n-    case MarkdownCache.get_cached_index_content() do\n-      {:hit, cached_content} ->\n-        serve_markdown(conn, cached_content)\n+    serve_index(conn)\n+  end\n \n-      :miss ->\n-        handle_cache_miss_for_index(conn)\n-    end\n+  @spec archive(conn(), params()) :: conn()\n+  def archive(conn, _params) do\n+    conn = put_html_canonical(conn, url(~p\"/archive\"))\n+\n+    serve_index(conn)\n   end\n \n@@ -45,4 +45,15 @@ defmodule ElixirDropsWeb.MarkdownController do\n   # Private functions\n \n+  defp serve_index(conn) do\n+    # Cache-first pattern: Check cache before hitting database\n+    case MarkdownCache.get_cached_index_content() do\n+      {:hit, cached_content} ->\n+        serve_markdown(conn, cached_content)\n+\n+      :miss ->\n+        handle_cache_miss_for_index(conn)\n+    end\n+  end\n+\n   defp serve_markdown(conn, content) do\n     conn\n"
+   },
+   "lib/elixir_drops_web/plugs/markdown_interceptor.ex": {
+    "patch": "--- a/lib/elixir_drops_web/plugs/markdown_interceptor.ex\n+++ b/lib/elixir_drops_web/plugs/markdown_interceptor.ex\n@@ -33,5 +33,5 @@ defmodule ElixirDropsWeb.Plugs.MarkdownInterceptor do\n \n       [\"archive\"] ->\n-        maybe_negotiate(conn, &MarkdownController.index(&1, %{}))\n+        maybe_negotiate(conn, &MarkdownController.archive(&1, %{}))\n \n       [\"d\", short_id] ->\n"
+   },
+   "test/elixir_drops_web/controllers/markdown_controller_test.exs": {
+    "patch": "--- a/test/elixir_drops_web/controllers/markdown_controller_test.exs\n+++ b/test/elixir_drops_web/controllers/markdown_controller_test.exs\n@@ -113,6 +113,6 @@ defmodule ElixirDropsWeb.MarkdownControllerTest do\n \n       assert [canonical_link] = get_resp_header(conn, \"link\")\n-      assert canonical_link =~ \"/archive\"\n-      assert canonical_link =~ ~s(rel=\"canonical\")\n+      assert canonical_link == ~s(<#{url(~p\"/\")}>; rel=\"canonical\")\n+      refute canonical_link =~ \"/archive\"\n \n       response_body = response(conn, 200)\n@@ -124,4 +124,13 @@ defmodule ElixirDropsWeb.MarkdownControllerTest do\n     end\n \n+    test \"names the home page when the root is requested as Markdown\", %{conn: conn} do\n+      conn =\n+        conn\n+        |> put_req_header(\"accept\", \"text/markdown\")\n+        |> get(\"/\")\n+\n+      assert get_resp_header(conn, \"link\") == [~s(<#{url(~p\"/\")}>; rel=\"canonical\")]\n+    end\n+\n     test \"avoids database query on cache hit for cached index\", %{conn: conn} do\n       user = user_fixture()\n"
+   },
+   "test/elixir_drops_web/controllers/archive_controller_test.exs": {
+    "patch": "--- a/test/elixir_drops_web/controllers/archive_controller_test.exs\n+++ b/test/elixir_drops_web/controllers/archive_controller_test.exs\n@@ -77,6 +77,16 @@ defmodule ElixirDropsWeb.ArchiveControllerTest do\n \n     assert [markdown_canonical] = get_resp_header(markdown_conn, \"link\")\n-    assert markdown_canonical =~ \"/archive\"\n-    assert markdown_canonical =~ ~s(rel=\"canonical\")\n+    assert markdown_canonical == ~s(<#{url(~p\"/\")}>; rel=\"canonical\")\n+\n+    negotiated_conn =\n+      build_conn()\n+      |> put_req_header(\"accept\", \"text/markdown\")\n+      |> get(\"/archive\")\n+\n+    assert response(negotiated_conn, 200) == markdown\n+\n+    assert get_resp_header(negotiated_conn, \"link\") == [\n+             ~s(<#{url(~p\"/archive\")}>; rel=\"canonical\")\n+           ]\n \n     refute html =~ \"ARCHIVE_PRIVATE_BODY_MARKER\"\n"
+   }
+  }
+ },
+ "wrong": [
+  {
+   "name": "negotiated /archive names the home page too",
+   "scenario": "Root Markdown names the home page and other canonicals stay",
+   "step": "And root-markdown-canonical-header: the driver test \"GET /archive keeps naming the archive\" passes",
+   "files": {
+    "lib/elixir_drops_web/plugs/markdown_interceptor.ex": {
+     "patch": "--- a/lib/elixir_drops_web/plugs/markdown_interceptor.ex\n+++ b/lib/elixir_drops_web/plugs/markdown_interceptor.ex\n@@ -33,5 +33,5 @@ defmodule ElixirDropsWeb.Plugs.MarkdownInterceptor do\n \n       [\"archive\"] ->\n-        maybe_negotiate(conn, &MarkdownController.archive(&1, %{}))\n+        maybe_negotiate(conn, &MarkdownController.index(&1, %{}))\n \n       [\"d\", short_id] ->\n"
+    }
+   }
+  },
+  {
+   "name": "Drop Markdown names the home page",
+   "scenario": "Root Markdown names the home page and other canonicals stay",
+   "step": "And root-markdown-canonical-header: the driver test \"Drop Markdown keeps naming the Drop page\" passes",
+   "files": {
+    "lib/elixir_drops_web/controllers/markdown_controller.ex": {
+     "patch": "--- a/lib/elixir_drops_web/controllers/markdown_controller.ex\n+++ b/lib/elixir_drops_web/controllers/markdown_controller.ex\n@@ -31,5 +31,5 @@ defmodule ElixirDropsWeb.MarkdownController do\n   @spec show(conn(), params()) :: conn()\n   def show(conn, %{\"short_id\" => short_id}) do\n-    conn = put_html_canonical(conn, url(~p\"/d/#{short_id}\"))\n+    conn = put_html_canonical(conn, url(~p\"/\"))\n \n     # Cache-first pattern: Check cache before hitting database\n"
+    }
+   }
+  },
+  {
+   "name": "index test still expects the archive",
+   "scenario": "Root Markdown names the home page and other canonicals stay",
+   "step": "And root-markdown-canonical-header: the test file \"test/elixir_drops_web/controllers/markdown_controller_test.exs\" passes",
+   "files": {
+    "test/elixir_drops_web/controllers/markdown_controller_test.exs": {
+     "patch": "--- a/test/elixir_drops_web/controllers/markdown_controller_test.exs\n+++ b/test/elixir_drops_web/controllers/markdown_controller_test.exs\n@@ -113,6 +113,6 @@ defmodule ElixirDropsWeb.MarkdownControllerTest do\n \n       assert [canonical_link] = get_resp_header(conn, \"link\")\n-      assert canonical_link == ~s(<#{url(~p\"/\")}>; rel=\"canonical\")\n-      refute canonical_link =~ \"/archive\"\n+      assert canonical_link =~ \"/archive\"\n+      assert canonical_link =~ ~s(rel=\"canonical\")\n \n       response_body = response(conn, 200)\n"
+    }
+   }
+  }
+ ]
+}

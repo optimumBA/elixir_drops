@@ -112,8 +112,8 @@ defmodule ElixirDropsWeb.MarkdownControllerTest do
              |> Enum.join() =~ "text/markdown"
 
       assert [canonical_link] = get_resp_header(conn, "link")
-      assert canonical_link =~ "/archive"
-      assert canonical_link =~ ~s(rel="canonical")
+      assert canonical_link == ~s(<#{url(~p"/")}>; rel="canonical")
+      refute canonical_link =~ "/archive"
 
       response_body = response(conn, 200)
       assert response_body =~ "# ElixirDrops"
@@ -121,6 +121,16 @@ defmodule ElixirDropsWeb.MarkdownControllerTest do
       assert response_body =~ drop2.title
       assert get_resp_header(conn, "cache-control") == ["public, max-age=300"]
       assert get_resp_header(conn, "x-content-type-options") == ["nosniff"]
+    end
+
+    test "names the home page as canonical for negotiated root markdown", %{conn: conn} do
+      conn =
+        conn
+        |> put_req_header("accept", "text/markdown")
+        |> get("/")
+
+      assert response(conn, 200) =~ "# ElixirDrops"
+      assert get_resp_header(conn, "link") == [~s(<#{url(~p"/")}>; rel="canonical")]
     end
 
     test "avoids database query on cache hit for cached index", %{conn: conn} do

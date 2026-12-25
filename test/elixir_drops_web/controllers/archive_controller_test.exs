@@ -75,9 +75,18 @@ defmodule ElixirDropsWeb.ArchiveControllerTest do
       assert markdown =~ title
     end
 
-    assert [markdown_canonical] = get_resp_header(markdown_conn, "link")
-    assert markdown_canonical =~ "/archive"
-    assert markdown_canonical =~ ~s(rel="canonical")
+    assert get_resp_header(markdown_conn, "link") == [~s(<#{url(~p"/")}>; rel="canonical")]
+
+    negotiated_conn =
+      build_conn()
+      |> put_req_header("accept", "text/markdown")
+      |> get("/archive")
+
+    assert response(negotiated_conn, 200) == markdown
+
+    assert get_resp_header(negotiated_conn, "link") == [
+             ~s(<#{url(~p"/archive")}>; rel="canonical")
+           ]
 
     refute html =~ "ARCHIVE_PRIVATE_BODY_MARKER"
     refute html =~ "internal-only.png"

@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T13:17:31.158084+00:00",
+  "at": "2026-12-25T10:21:26.417294+00:00",
   "quint": "0.33.0",
   "backend": "rust",
   "samples_per_seed": 500,
@@ -95,7 +95,7 @@
     },
     {
       "model": "http",
-      "sha256": "b87208a3f1ec38c7446a4e7dfb1dfb5f23866f032f565e99cac296eb769f262b",
+      "sha256": "a66321418776b5ca690d6c8b22889ec0a37506e3c174321b616262994543fcb0",
       "passed_tests": [
         "privateRoutesTest",
         "markdownCanonicalTest",
@@ -147,7 +147,7 @@
     }
   ],
   "scope": "Model type/effect checks, scenario tests and random invariant simulation; no implementation conformance or exhaustive proof.",
-  "source_revision": "f0c8850032a6a2e5268f08ea3d3f075bb4e8f9c9",
+  "source_revision": "cb179cddc2804060992141603707cd1a4b4c05af",
   "inputs_sha256": {
     "scripts/check_quint.py": "d8944d76a4d8e9d10a21a7d11d2b9468a1db18b0662d46fd0eb55c4f839c681d",
     "quint/package.json": "5c49f60121cfed74aae403a2901ff07aba66754cddcc40e8f27502ed69bdb663",

@@ -16,16 +16,16 @@ defmodule ElixirDropsWeb.MarkdownController do
 
   @spec index(conn(), params()) :: conn()
   def index(conn, _params) do
+    conn = put_html_canonical(conn, url(~p"/"))
+
+    serve_index(conn)
+  end
+
+  @spec archive(conn(), params()) :: conn()
+  def archive(conn, _params) do
     conn = put_html_canonical(conn, url(~p"/archive"))
 
-    # Cache-first pattern: Check cache before hitting database
-    case MarkdownCache.get_cached_index_content() do
-      {:hit, cached_content} ->
-        serve_markdown(conn, cached_content)
-
-      :miss ->
-        handle_cache_miss_for_index(conn)
-    end
+    serve_index(conn)
   end
 
   @spec show(conn(), params()) :: conn()
@@ -43,6 +43,17 @@ defmodule ElixirDropsWeb.MarkdownController do
   end
 
   # Private functions
+
+  defp serve_index(conn) do
+    # Cache-first pattern: Check cache before hitting database
+    case MarkdownCache.get_cached_index_content() do
+      {:hit, cached_content} ->
+        serve_markdown(conn, cached_content)
+
+      :miss ->
+        handle_cache_miss_for_index(conn)
+    end
+  end
 
   defp serve_markdown(conn, content) do
     conn

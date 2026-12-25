@@ -3,8 +3,9 @@
 `ElixirDrops.Drops.list_all_drops/0` is the collection source for both `/archive`
 and `/index.md`. The archive is the compact, crawler-readable HTML list of every
 public Drop; the Markdown index keeps its summaries for existing consumers. The
-Markdown index canonicalizes to `/archive` because both expose the same complete
-Drop collection. A Drop's `.md` representation canonicalizes to that Drop's HTML
+Markdown index at `/index.md`, or negotiated on `/`, canonicalizes to the home
+page `/`, matching the root HTML canonical link. Markdown negotiated on
+`/archive` keeps `/archive` as its canonical. A Drop's `.md` representation canonicalizes to that Drop's HTML
 page. The latest-first masonry homepage remains a separate, self-canonical page.
 
 `GET /`, `GET /archive` and `GET /d/:short_id` sent with `Accept: text/markdown`

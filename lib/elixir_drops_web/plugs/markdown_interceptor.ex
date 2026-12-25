@@ -32,7 +32,7 @@ defmodule ElixirDropsWeb.Plugs.MarkdownInterceptor do
         maybe_negotiate(conn, &MarkdownController.index(&1, %{}))
 
       ["archive"] ->
-        maybe_negotiate(conn, &MarkdownController.index(&1, %{}))
+        maybe_negotiate(conn, &MarkdownController.archive(&1, %{}))
 
       ["d", short_id] ->
         maybe_negotiate(conn, &MarkdownController.show(&1, %{"short_id" => short_id}))

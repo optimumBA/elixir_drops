@@ -62,7 +62,8 @@ those are G07. External HTTP caches can legitimately retain responses for the pu
 **E01 — complete discovery (baseline).** `/archive` is server-rendered HTML with normal
 links to every public Drop, grouped by publication month. It includes pending/failed
 image Drops even though the homepage hides them. No header archive link is introduced.
-`/index.md` canonicalizes to `/archive`; each Drop Markdown route canonicalizes to its
+`/index.md` and negotiated `/` Markdown canonicalize to `/`; negotiated `/archive`
+Markdown canonicalizes to `/archive`; each Drop Markdown route canonicalizes to its
 HTML page. The homepage, archive and existing Drop page self-canonicalize. Private and
 utility pages do not inherit the homepage canonical.
 

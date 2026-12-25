@@ -11,7 +11,7 @@ module http {
   pure def serve(r: Request): Response =
     if (r.route == "home") response(200, "html", "home", "", false)
     else if (r.route == "archive") response(200, "html", "archive", "", false)
-    else if (r.route == "indexMd") response(200, "markdown", "archive", "public, max-age=300", false)
+    else if (r.route == "indexMd") response(200, "markdown", "home", "public, max-age=300", false)
     else if (r.route == "drop") if (r.exists) response(200, "html", "drop", "", false) else missing
     else if (r.route == "dropMd") if (r.exists) response(200, "markdown", "drop", "public, max-age=300", false) else response(404, "plain", "drop", "", false)
     else if (r.route == "profile") if (r.signedIn) response(200, "html", "", "", false) else homeRedirect
@@ -54,7 +54,7 @@ module http {
   action check(p: bool): bool = all {assert(p), request' = request, result' = result}
   run privateRoutesTest = init.then(visit({...defaultRequest, route: "profile"})).then(check(result.status == 302 and inv))
     .then(visit({...defaultRequest, route: "edit", signedIn: true, owner: false})).then(check(result.status == 302 and inv))
-  run markdownCanonicalTest = init.then(visit({...defaultRequest, route: "indexMd"})).then(check(result.canonical == "archive" and inv))
+  run markdownCanonicalTest = init.then(visit({...defaultRequest, route: "indexMd"})).then(check(result.canonical == "home" and inv))
     .then(visit({...defaultRequest, route: "dropMd"})).then(check(result.canonical == "drop" and inv))
   run markdownMissingTest = init.then(visit({...defaultRequest, route: "dropMd", exists: false})).then(check(result.status == 404 and inv))
   run missingDropTest = init.then(visit({...defaultRequest, route: "drop", exists: false})).then(check(result.status == 404 and inv))
