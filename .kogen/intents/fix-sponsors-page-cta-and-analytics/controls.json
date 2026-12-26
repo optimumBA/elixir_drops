@@ -1,0 +1,88 @@
+{
+ "correct": {
+  "files": {
+   "lib/elixir_drops_web/controllers/sponsors_html/index.html.heex": {
+    "patch": "--- a/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n+++ b/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n@@ -13,38 +13,8 @@\n     <p class=\"mt-4 text-[#656565]\">\n       ElixirDrops shows sponsor messages in a few fixed places in the product. The diagrams\n       below show where each format appears and on which screens it is visible. They describe\n-      placement only, not current availability; ask in the inquiry conversation about anything\n-      else.\n+      placement only, not current availability; email us about anything else.\n     </p>\n-\n-    <figure class=\"mt-10\">\n-      <div\n-        role=\"img\"\n-        aria-label=\"Diagram of the homepage Latest Drops feed: a Sponsor Link card labelled Sponsored sits between two ordinary drop cards\"\n-        class=\"rounded-xl border border-[#e8e6ee] bg-[#fafafa] p-4\"\n-      >\n-        <div class=\"rounded-lg border border-[#e8e6ee] bg-white p-3\">\n-          <div class=\"h-2 w-2/3 rounded bg-[#d9d6e3]\"></div>\n-          <div class=\"mt-2 h-2 w-5/6 rounded bg-[#eceaf2]\"></div>\n-        </div>\n-        <div class=\"mt-3 rounded-lg border border-[#4F42D2] bg-white p-3\">\n-          <div class=\"flex items-center justify-between gap-2\">\n-            <img src={~p\"/images/mark.svg\"} alt=\"\" class=\"h-5 w-5\" />\n-            <span class=\"rounded bg-[#f0eff3] px-2 py-0.5 text-xs text-[#6b6b6b]\">Sponsored</span>\n-          </div>\n-          <div class=\"mt-2 h-2 w-3/4 rounded bg-[#d9d6e3]\"></div>\n-          <div class=\"mt-2 text-xs text-[#6b6b6b]\">Sponsor Link</div>\n-        </div>\n-        <div class=\"mt-3 rounded-lg border border-[#e8e6ee] bg-white p-3\">\n-          <div class=\"h-2 w-1/2 rounded bg-[#d9d6e3]\"></div>\n-          <div class=\"mt-2 h-2 w-4/5 rounded bg-[#eceaf2]\"></div>\n-        </div>\n-      </div>\n-      <figcaption class=\"mt-3 text-sm text-[#656565]\">\n-        Sponsor Link: a native card in the Latest Drops feed on the homepage, shown at every\n-        width.\n-      </figcaption>\n-    </figure>\n \n     <figure class=\"mt-10\">\n       <div\n@@ -103,6 +73,17 @@\n     </figure>\n \n     <section class=\"mt-12\">\n+      <h2 class=\"text-lg font-medium text-[#252525]\">Placement tiers</h2>\n+      <p class=\"mt-4 text-[#656565]\">\n+        Rotating Drop sidebar, shared by up to 4 sponsors.\n+      </p>\n+      <ul class=\"mt-4 list-disc space-y-2 pl-5 text-[#656565]\">\n+        <li>$200 for 30 days</li>\n+        <li>$500 for 3 months</li>\n+      </ul>\n+    </section>\n+\n+    <section class=\"mt-12\">\n       <h2 class=\"text-lg font-medium text-[#252525]\">Visitor protections</h2>\n       <ul class=\"mt-4 list-disc space-y-2 pl-5 text-[#656565]\">\n         <li>Sponsored units are labelled \"Sponsored\".</li>\n@@ -111,15 +92,11 @@\n         <li>Delivery measurement is anonymous and aggregate; no visitor profile is stored.</li>\n       </ul>\n       <p class=\"mt-6 text-[#656565]\">\n-        Pricing and audience details are left to the inquiry conversation, along with any\n-        format question not covered here.\n+        To book a placement or ask about audience and formats, email\n+        <.link href=\"mailto:almir@optimum.ba\" class=\"font-medium text-[#4F42D2] hover:underline\">\n+          almir@optimum.ba\n+        </.link>\n       </p>\n-      <.link\n-        href=\"https://x.com/optimumBA\"\n-        class=\"mt-4 inline-block font-medium text-[#4F42D2] hover:underline\"\n-      >\n-        Start an inquiry on X\n-      </.link>\n     </section>\n   </div>\n </Layouts.app>\n"
+   },
+   "lib/elixir_drops_web/controllers/sponsors_controller.ex": {
+    "patch": "--- a/lib/elixir_drops_web/controllers/sponsors_controller.ex\n+++ b/lib/elixir_drops_web/controllers/sponsors_controller.ex\n@@ -19,7 +19,6 @@\n       type: \"website\",\n       url: sponsors_url\n     })\n-    |> assign(:skip_analytics, true)\n     |> render(:index)\n   end\n end\n"
+   },
+   "lib/elixir_drops_web/components/layouts/root.html.heex": {
+    "patch": "--- a/lib/elixir_drops_web/components/layouts/root.html.heex\n+++ b/lib/elixir_drops_web/components/layouts/root.html.heex\n@@ -21,7 +21,6 @@\n     <script defer phx-track-static type=\"text/javascript\" src={~p\"/assets/js/app.js\"}>\n     </script>\n     <script\n-      :if={!assigns[:skip_analytics]}\n       defer\n       data-domain={ElixirDropsWeb.Endpoint.host()}\n       src=\"https://plausible.io/js/script.js\"\n"
+   },
+   "test/elixir_drops_web/controllers/sponsors_controller_test.exs": "defmodule ElixirDropsWeb.SponsorsControllerTest do\n  use ElixirDropsWeb.ConnCase, async: true\n\n  setup %{conn: conn} do\n    response = get(conn, ~p\"/sponsors\")\n    html = html_response(response, 200)\n\n    %{html: html, doc: Floki.parse_document!(html)}\n  end\n\n  defp text(doc, selector) do\n    found = Floki.find(doc, selector)\n\n    found\n    |> Floki.text(sep: \" \")\n    |> String.trim()\n  end\n\n  test \"GET /sponsors offers the email inquiry\", %{doc: doc} do\n    assert text(doc, ~s(main a[href=\"mailto:almir@optimum.ba\"])) == \"almir@optimum.ba\"\n  end\n\n  test \"GET /sponsors lists the placement tiers\", %{doc: doc} do\n    main = text(doc, \"main\")\n\n    assert main =~ \"$200 for 30 days\"\n    assert main =~ \"$500 for 3 months\"\n    assert main =~ \"up to 4 sponsors\"\n  end\n\n  test \"GET /sponsors drops the retired copy\", %{html: html} do\n    refute html =~ \"x.com/optimumBA\"\n    refute html =~ \"Start an inquiry on X\"\n    refute html =~ \"Sponsor Link\"\n  end\n\n  test \"GET /sponsors carries the analytics script\", %{doc: doc} do\n    assert [_script] = Floki.find(doc, ~s(script[src=\"https://plausible.io/js/script.js\"]))\n  end\n\n  test \"GET /sponsors keeps the title, canonical and footer Sponsorship link\", %{doc: doc} do\n    assert text(doc, \"title\") == \"Sponsorship | ElixirDrops\"\n    assert Floki.attribute(doc, ~s(link[rel=\"canonical\"]), \"href\") == [url(~p\"/sponsors\")]\n    assert text(doc, ~s(footer a[href=\"/sponsors\"])) == \"Sponsorship\"\n  end\nend\n"
+  }
+ },
+ "wrong": [
+  {
+   "name": "the X inquiry link stays next to the email",
+   "scenario": "The sponsors page offers email inquiry and lists the placement tiers",
+   "step": "And fix-sponsors-page-cta-and-analytics: the response contains none of \"x.com/optimumBA\", \"Start an inquiry on X\" and \"Sponsor Link\"",
+   "files": {
+    "lib/elixir_drops_web/controllers/sponsors_html/index.html.heex": {
+     "patch": "--- a/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n+++ b/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n@@ -91,6 +91,7 @@\n         <li>Sponsor links are marked as sponsored.</li>\n         <li>Delivery measurement is anonymous and aggregate; no visitor profile is stored.</li>\n       </ul>\n+      <.link href=\"https://x.com/optimumBA\">Start an inquiry on X</.link>\n       <p class=\"mt-6 text-[#656565]\">\n         To book a placement or ask about audience and formats, email\n         <.link href=\"mailto:almir@optimum.ba\" class=\"font-medium text-[#4F42D2] hover:underline\">\n"
+    }
+   }
+  },
+  {
+   "name": "the sponsors page still skips analytics",
+   "scenario": "The sponsors page runs analytics like other public pages",
+   "step": "Then fix-sponsors-page-cta-and-analytics: GET /sponsors leaves skip_analytics unset and carries the script \"https://plausible.io/js/script.js\" exactly as /archive does",
+   "files": {
+    "lib/elixir_drops_web/controllers/sponsors_controller.ex": {
+     "patch": "--- a/lib/elixir_drops_web/controllers/sponsors_controller.ex\n+++ b/lib/elixir_drops_web/controllers/sponsors_controller.ex\n@@ -19,6 +19,7 @@\n       type: \"website\",\n       url: sponsors_url\n     })\n+    |> assign(:skip_analytics, true)\n     |> render(:index)\n   end\n end\n"
+    }
+   }
+  },
+  {
+   "name": "the tier prices are swapped",
+   "scenario": "The sponsors page offers email inquiry and lists the placement tiers",
+   "step": "And fix-sponsors-page-cta-and-analytics: the page prices \"$200\" for \"30 days\" or \"$500\" for \"3 months\"",
+   "files": {
+    "lib/elixir_drops_web/controllers/sponsors_html/index.html.heex": {
+     "patch": "--- a/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n+++ b/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n@@ -78,8 +78,8 @@\n         Rotating Drop sidebar, shared by up to 4 sponsors.\n       </p>\n       <ul class=\"mt-4 list-disc space-y-2 pl-5 text-[#656565]\">\n-        <li>$200 for 30 days</li>\n-        <li>$500 for 3 months</li>\n+        <li>$500 for 30 days</li>\n+        <li>$200 for 3 months</li>\n       </ul>\n     </section>\n \n"
+    }
+   }
+  },
+  {
+   "name": "the email address is hidden behind other link text",
+   "scenario": "The sponsors page offers email inquiry and lists the placement tiers",
+   "step": "Then fix-sponsors-page-cta-and-analytics: GET /sponsors links \"mailto:almir@optimum.ba\" and shows the plain text \"almir@optimum.ba\" on that link",
+   "files": {
+    "lib/elixir_drops_web/controllers/sponsors_html/index.html.heex": {
+     "patch": "--- a/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n+++ b/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n@@ -94,7 +94,7 @@\n       <p class=\"mt-6 text-[#656565]\">\n         To book a placement or ask about audience and formats, email\n         <.link href=\"mailto:almir@optimum.ba\" class=\"font-medium text-[#4F42D2] hover:underline\">\n-          almir@optimum.ba\n+          Email us\n         </.link>\n       </p>\n     </section>\n"
+    }
+   }
+  },
+  {
+   "name": "the detail banner diagram loses its label",
+   "scenario": "The sponsors page offers email inquiry and lists the placement tiers",
+   "step": "And fix-sponsors-page-cta-and-analytics: the figures left are captioned \"Detail banner\" and \"Desktop sidebar\", each with a labelled diagram",
+   "files": {
+    "lib/elixir_drops_web/controllers/sponsors_html/index.html.heex": {
+     "patch": "--- a/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n+++ b/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n@@ -19,7 +19,6 @@\n     <figure class=\"mt-10\">\n       <div\n         role=\"img\"\n-        aria-label=\"Diagram of a Drop page: a detail banner labelled Sponsored sits above the article body\"\n         class=\"rounded-xl border border-[#e8e6ee] bg-[#fafafa] p-4\"\n       >\n         <div class=\"h-3 w-2/3 rounded bg-[#d9d6e3]\"></div>\n"
+    }
+   }
+  },
+  {
+   "name": "the canonical URL gains a trailing slash",
+   "scenario": "A visitor reaches the inquiry email and prices on the same canonical page from a Drop page",
+   "step": "Then fix-sponsors-page-cta-and-analytics: GET /sponsors keeps the title \"Sponsorship | ElixirDrops\" and its canonical URL, also with a trailing slash",
+   "files": {
+    "lib/elixir_drops_web/controllers/sponsors_controller.ex": {
+     "patch": "--- a/lib/elixir_drops_web/controllers/sponsors_controller.ex\n+++ b/lib/elixir_drops_web/controllers/sponsors_controller.ex\n@@ -8,7 +8,7 @@\n \n   @spec index(conn(), params()) :: conn()\n   def index(conn, _params) do\n-    sponsors_url = url(~p\"/sponsors\")\n+    sponsors_url = url(~p\"/sponsors\") <> \"/\"\n \n     conn\n     |> assign(:page_title, \"Sponsorship | ElixirDrops\")\n"
+    }
+   }
+  },
+  {
+   "name": "the controller tests leave out the placement tiers",
+   "scenario": "Controller tests cover the sponsors page",
+   "step": "Then fix-sponsors-page-cta-and-analytics: the controller tests in \"test/elixir_drops_web/controllers/sponsors_controller_test.exs\" pass and fail when the served page is broken in any of these ways",
+   "files": {
+    "test/elixir_drops_web/controllers/sponsors_controller_test.exs": {
+     "patch": "--- a/test/elixir_drops_web/controllers/sponsors_controller_test.exs\n+++ b/test/elixir_drops_web/controllers/sponsors_controller_test.exs\n@@ -20,14 +20,6 @@\n     assert text(doc, ~s(main a[href=\"mailto:almir@optimum.ba\"])) == \"almir@optimum.ba\"\n   end\n \n-  test \"GET /sponsors lists the placement tiers\", %{doc: doc} do\n-    main = text(doc, \"main\")\n-\n-    assert main =~ \"$200 for 30 days\"\n-    assert main =~ \"$500 for 3 months\"\n-    assert main =~ \"up to 4 sponsors\"\n-  end\n-\n   test \"GET /sponsors drops the retired copy\", %{html: html} do\n     refute html =~ \"x.com/optimumBA\"\n     refute html =~ \"Start an inquiry on X\"\n"
+    }
+   }
+  }
+ ]
+}

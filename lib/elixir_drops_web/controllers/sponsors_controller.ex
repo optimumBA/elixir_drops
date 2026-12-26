@@ -19,7 +19,6 @@ defmodule ElixirDropsWeb.SponsorsController do
       type: "website",
       url: sponsors_url
     })
-    |> assign(:skip_analytics, true)
     |> render(:index)
   end
 end
