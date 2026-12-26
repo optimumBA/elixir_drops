@@ -28,6 +28,7 @@ defmodule ElixirDrops.Drops do
   @type progress :: integer()
   @type short_id :: String.t()
   @type status :: atom()
+  @type tag :: String.t()
   @type user :: User.t()
   @type user_id :: Ecto.UUID.t()
 
@@ -195,6 +196,35 @@ defmodule ElixirDrops.Drops do
   """
   @spec fetch_drops(filters(), limit()) :: {:ok, [drop()]} | {:error, atom()}
   def fetch_drops(filters, limit), do: safe_list_drops(filters, limit)
+
+  @doc """
+  Lists the published Drops carrying a tag, newest first, with their authors.
+  """
+  @spec list_published_drops_by_tag(tag()) :: [drop()]
+  def list_published_drops_by_tag(tag) do
+    published_query()
+    |> where([drop: drop], fragment("? @> ARRAY[?]::varchar[]", drop.tags, ^tag))
+    |> order_by([drop: drop], desc: drop.inserted_at, desc: drop.id)
+    |> preload([:user])
+    |> Repo.all()
+  end
+
+  @doc """
+  Lists each tag carried by at least one published Drop once, in alphabetical order.
+  """
+  @spec list_published_tags() :: [tag()]
+  def list_published_tags do
+    published_query()
+    |> select([drop: drop], fragment("unnest(?)", drop.tags))
+    |> distinct(true)
+    |> Repo.all()
+    |> Enum.sort()
+  end
+
+  # Published means the screenshot is done or the Drop needs none.
+  defp published_query do
+    where(drop_query(), ^apply_filters().(%{screenshot_status: [:completed, :skipped]}))
+  end
 
   @doc """
   Counts the stored Drops of an author.

@@ -30,10 +30,22 @@ an appended or stale entry. Writes are serialized in the application and replace
 the sitemap atomically. Ordering follows `inserted_at` newest first for a stable
 collection view; it is a consistency choice and makes no search-ranking claim.
 
+## Topic pages
+
+`/tags/:tag` is a server-rendered list of the published Drops (screenshot status
+completed or skipped) carrying that tag, newest first, with ordinary links to each
+Drop. It has its own canonical URL, and its title and meta description name the
+tag. A tag without a published Drop answers 404. Drop pages link their tags as
+followed links.
+
+The sitemap lists each tag of the published Drops once and no other. Publication,
+including publication through screenshot completion, already queues sitemap
+generation, so topic entries need no job of their own.
+
 ## Discovery
 
-`robots.txt` advertises `/sitemap.xml`, which includes `/archive` and every
-public Drop. The archive exposes ordinary HTML links to those Drops. The homepage
+`robots.txt` advertises `/sitemap.xml`, which includes `/archive`, every
+public Drop and every active `/tags/:tag` page. The archive exposes ordinary HTML links to those Drops. The homepage
 body links to the archive with a visible "Browse all Drops" link just above the
 Latest Drops feed, so the archive is reachable from the initial HTML without
 JavaScript. The shared app footer renders a visible "Sponsorship" link to

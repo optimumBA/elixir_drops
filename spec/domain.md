@@ -53,6 +53,14 @@ include the author's pending/failed Drops. Creating a Drop broadcasts a creation
 message; image progress/completion uses separate messages. Broadcasts are transient;
 reconnect reloads persistent state and must not rely on replay of past PubSub events.
 
+**D04 — topic tags (intent).** A Drop has an ordered list of zero to five tags chosen
+by its author; nothing classifies Drops automatically. Before validation each tag is
+trimmed and lowercased and its runs of spaces and underscores become `-`; blank entries
+are dropped and duplicates removed, keeping the first. A tag is at most 40 characters of
+`a-z`, `0-9` and `-`. An invalid tag or a sixth distinct one rejects the whole command
+with an error on `tags`; nothing is silently discarded. The column is a non-null array,
+empty by default.
+
 ## Comments and replies
 
 **C01 — creation (baseline plus access intent).** Signed-in users can write comments

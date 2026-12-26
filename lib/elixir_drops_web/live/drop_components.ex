@@ -344,6 +344,17 @@ defmodule ElixirDropsWeb.DropComponents do
             </p>
           </div>
         </div>
+
+        <ul :if={@drop.tags != []} class="flex flex-wrap gap-2 pt-4" aria-label="Topics">
+          <li :for={tag <- @drop.tags}>
+            <.link
+              href={~p"/tags/#{tag}"}
+              class="inline-block rounded-full bg-[#eae8fd] px-3 py-1 text-xs font-medium text-[#4F42D2] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5947F1] focus-visible:ring-offset-2"
+            >
+              {tag}
+            </.link>
+          </li>
+        </ul>
         <!-- Action row below author's name -->
         <div class="flex items-center justify-between py-4 border-b border-gray-200">
           <div class="flex items-center gap-4 text-[#6b6b6b]">

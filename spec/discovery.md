@@ -39,11 +39,20 @@ destroying layout releases pending visibility; reconnect rebuilds it. Slow image
 must not permanently block scrolling. The model tracks pending/positioned membership,
 not pixel geometry, `requestAnimationFrame`, image timers or accessibility rendering.
 
+## Topics
+
+**T01 — topic pages (intent).** A Drop page links each of its tags to `/tags/:tag`. A
+topic page lists the published Drops carrying that tag, published meaning screenshot
+status completed or skipped, ordered by creation time then ID, both descending. A tag
+with no published Drop has no page (404). The editor's tag suggestions and the sitemap's
+topic entries use the same published set.
+
 ## Search
 
 **S01 — interpretation (baseline).** Trim search submission; blank input clears the
 filter and does not count as a search. Current full-text semantics are PostgreSQL
-English `websearch_to_tsquery`: phrases/operators and descending `ts_rank`. Preserve
+English `websearch_to_tsquery`: phrases/operators and descending `ts_rank`. The search
+input is the title (weight A), then the body and the tags (weight B). Preserve
 that user-visible contract when changing the engine, or authorize a changed contract.
 The model treats matching Drop IDs and ranks as supplied inputs; it does not implement
 English stemming, phrase parsing or floating-point ranking. Profile search remains

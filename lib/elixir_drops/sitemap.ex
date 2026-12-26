@@ -10,6 +10,7 @@ defmodule ElixirDrops.Sitemap do
 
   alias ElixirDrops.Drops
   alias ElixirDrops.Drops.Drop
+  alias ElixirDrops.SitemapTags
 
   @type drop :: Drop.t()
   @type error_reason :: String.t()
@@ -49,7 +50,8 @@ defmodule ElixirDrops.Sitemap do
 
   defp generate_full_sitemap(sitemap_path) do
     drops = Drops.list_all_drops()
-    sitemap_content = generate_sitemap_content(drops)
+    topic_urls = SitemapTags.topic_urls()
+    sitemap_content = generate_sitemap_content(drops, topic_urls)
 
     case atomic_write(sitemap_path, sitemap_content) do
       :ok ->
@@ -73,7 +75,7 @@ defmodule ElixirDrops.Sitemap do
     end
   end
 
-  defp generate_sitemap_content(drops) do
+  defp generate_sitemap_content(drops, topic_urls) do
     """
     <?xml version="1.0" encoding="UTF-8"?>
     <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -92,8 +94,23 @@ defmodule ElixirDrops.Sitemap do
       <changefreq>monthly</changefreq>
       <priority>0.5</priority>
     </url>
+    #{topic_elements(topic_urls)}
     #{drops_elements(drops)}
     </urlset>
+    """
+  end
+
+  defp topic_elements(topic_urls) do
+    Enum.map_join(topic_urls, "\n", &topic_element/1)
+  end
+
+  defp topic_element(topic_url) do
+    """
+    <url>
+      <loc>#{escape_xml(topic_url)}</loc>
+      <changefreq>weekly</changefreq>
+      <priority>0.6</priority>
+    </url>
     """
   end
 

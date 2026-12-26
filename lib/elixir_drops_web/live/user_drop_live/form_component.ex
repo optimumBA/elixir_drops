@@ -11,6 +11,7 @@ defmodule ElixirDropsWeb.UserDropLive.FormComponent do
   alias ElixirDropsWeb.CodeBlockHelper
   alias ElixirDropsWeb.DropComponents
   alias ElixirDropsWeb.Icons
+  alias ElixirDropsWeb.UserDropLive.Tags
 
   # The form shows progress only for the Drop last saved from it.
   @impl Phoenix.LiveComponent
@@ -46,7 +47,9 @@ defmodule ElixirDropsWeb.UserDropLive.FormComponent do
 
     {:ok,
      socket
+     |> maybe_assign_drop_tags(assigns.drop)
      |> assign(assigns)
+     |> assign_new(:tag_suggestions, fn -> Drops.list_published_tags() end)
      |> assign_new(:saved_drop_short_id, fn -> nil end)
      |> assign_new(:screenshot, fn ->
        %{
@@ -89,9 +92,28 @@ defmodule ElixirDropsWeb.UserDropLive.FormComponent do
     {:noreply, assign_form(socket, changeset)}
   end
 
+  # Sent instead of "validate" when the form is recovered after a reconnect: the
+  # new process knows only the stored tags, the form still holds the edited ones.
+  def handle_event("recover", %{"drop" => drop_params}, socket) do
+    socket = Tags.assign_tags(socket, Map.get(drop_params, "tags", []))
+
+    handle_event("validate", %{"drop" => drop_params}, socket)
+  end
+
+  def handle_event("add_tags", %{"tags" => text}, socket) do
+    {:noreply, Tags.add_tags(socket, text)}
+  end
+
+  def handle_event("remove_tag", %{"tag" => tag}, socket) do
+    {:noreply, Tags.assign_tags(socket, List.delete(socket.assigns.tags, tag))}
+  end
+
   def handle_event("save", %{"drop" => drop_params}, socket) do
+    socket = maybe_commit_typed_tags(socket, Map.get(drop_params, "tag_input", ""))
     screenshot = get_screenshot(socket.assigns.live_action, drop_params, socket.assigns.drop)
-    updated_params = Map.put(drop_params, "screenshot", screenshot)
+
+    updated_params =
+      Map.merge(drop_params, %{"screenshot" => screenshot, "tags" => socket.assigns.tags})
 
     case create_or_update_drop(socket, socket.assigns.live_action, updated_params) do
       {:ok, drop} -> handle_save_success(socket, drop)
@@ -146,6 +168,19 @@ defmodule ElixirDropsWeb.UserDropLive.FormComponent do
       user,
       drop_params
     )
+  end
+
+  # A re-render for the same Drop keeps the tags the author has edited so far.
+  defp maybe_assign_drop_tags(%{assigns: %{drop: %{id: id}}} = socket, %{id: id}), do: socket
+  defp maybe_assign_drop_tags(socket, drop), do: Tags.assign_tags(socket, drop.tags)
+
+  # Text still in the tags field when the author saves counts as typed tags.
+  defp maybe_commit_typed_tags(socket, ""), do: socket
+
+  defp maybe_commit_typed_tags(socket, text) do
+    socket
+    |> Tags.add_tags(text)
+    |> push_event("tag_input_committed", %{})
   end
 
   defp assign_form(socket, changeset) do

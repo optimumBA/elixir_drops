@@ -7,6 +7,7 @@ defmodule ElixirDrops.Drops.Drop do
 
   alias ElixirDrops.Accounts.User
   alias ElixirDrops.Drops.Screenshot
+  alias ElixirDrops.DropTags
 
   @type attrs :: map()
   @type changeset :: Ecto.Changeset.t()
@@ -24,6 +25,7 @@ defmodule ElixirDrops.Drops.Drop do
     embeds_one :screenshot, Screenshot, on_replace: :update
     field :search_vector, :string, load_in_query: false
     field :short_id, :string
+    field :tags, {:array, :string}, default: []
     field :title, :string
 
     belongs_to :user, User
@@ -34,7 +36,8 @@ defmodule ElixirDrops.Drops.Drop do
   @spec changeset(t(), attrs()) :: changeset()
   def changeset(%__MODULE__{} = drop, attrs \\ %{}) do
     drop
-    |> cast(attrs, [:body, :short_id, :title, :user_id])
+    |> cast(attrs, [:body, :short_id, :tags, :title, :user_id])
+    |> DropTags.validate_tags()
     |> cast_embed(:screenshot)
     |> validate_required([:body, :short_id, :title])
     |> validate_length(:title, max: 255)

@@ -60,6 +60,7 @@ defmodule ElixirDropsWeb.Router do
 
     get "/archive", ArchiveController, :index
     get "/sponsors", SponsorsController, :index
+    get "/tags/:tag", TopicController, :show
     post "/subscribe", NewsletterController, :create
     get "/subscribe/confirm/:token", NewsletterController, :show_confirm
     post "/subscribe/confirm/:token", NewsletterController, :confirm

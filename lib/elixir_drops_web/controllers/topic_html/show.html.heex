@@ -1,0 +1,34 @@
+<Layouts.app flash={@flash}>
+  <div class="mx-auto max-w-3xl px-6 py-8 sm:px-8">
+    <header class="mb-10 flex items-center justify-between gap-4">
+      <.link href={~p"/"} aria-label="ElixirDrops home">
+        <Icons.elixir_drops_logo class="w-32 md:w-48" />
+      </.link>
+      <.link href={~p"/archive"} class="text-sm font-medium text-[#656565] hover:text-[#5947F1]">
+        All drops
+      </.link>
+    </header>
+
+    <section>
+      <h1 class="text-3xl font-semibold text-[#252525]">Drops about {@tag}</h1>
+      <ul class="mt-6 divide-y divide-[#f0eff3]">
+        <li
+          :for={drop <- @drops}
+          class="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:gap-3"
+        >
+          <.link href={~p"/d/#{drop.short_id}"} class="font-medium text-[#4F42D2] hover:underline">
+            {drop.title}
+          </.link>
+          <div class="flex flex-wrap gap-x-2 text-xs text-[#6b6b6b]">
+            <time datetime={NaiveDateTime.to_iso8601(drop.inserted_at)}>
+              {Calendar.strftime(drop.inserted_at, "%b %d, %Y")}
+            </time>
+            <span :if={drop.user && drop.user.github_username}>
+              · {drop.user.github_username}
+            </span>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </div>
+</Layouts.app>

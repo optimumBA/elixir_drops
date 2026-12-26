@@ -9,6 +9,7 @@
     :let={f}
     for={@form}
     phx-change="validate"
+    phx-auto-recover="recover"
     phx-submit="save"
     phx-target={@myself}
     id="drops-editor-form"
@@ -27,6 +28,13 @@
           placeholder="Please provide a Drop summary for the title"
           input_field_class="drop-title-input text-sm md:text-md placeholder:text-inherit border-t-0 border-x-0 border-b-2 border-b-[#cfcfcf] focus:border-b-[#7d6ff4] pt-8 pb-4 w-full mb-8"
           phx-debounce="blur"
+        />
+
+        <Tags.tag_editor
+          errors={@tag_errors}
+          suggestions={@tag_suggestions}
+          tags={@tags}
+          target={@myself}
         />
 
         <.custom_input
