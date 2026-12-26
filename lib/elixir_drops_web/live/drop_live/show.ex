@@ -7,6 +7,7 @@ defmodule ElixirDropsWeb.DropLive.Show do
   alias ElixirDrops.Comments.Comment
   alias ElixirDrops.Drops
   alias ElixirDrops.Drops.Drop
+  alias ElixirDrops.MarkdownPlainText
   alias ElixirDrops.Notifications
   alias ElixirDrops.Sponsors
   alias ElixirDrops.StructuredData
@@ -17,9 +18,6 @@ defmodule ElixirDropsWeb.DropLive.Show do
   alias ElixirDropsWeb.NewsletterComponents
   alias ElixirDropsWeb.NotificationHelpers
 
-  @images_regex ~r/!\[([^\]]*)\]\([^\)]+\)/
-  @links_regex ~r/\[([^\]]+)\]\(([^\)]+)\)/
-  @code_blocks_regex ~r/```[\s\S]*?```/
   @html_tags_regex ~r/<[^>]*>/
   @description_max_length 160
   @desktop_sidebar_capacity 4
@@ -376,29 +374,11 @@ defmodule ElixirDropsWeb.DropLive.Show do
 
   defp plain_text(markdown) do
     markdown
-    |> remove_code_blocks()
-    |> remove_images()
-    |> replace_links()
+    |> MarkdownPlainText.strip()
     |> remove_html_tags()
-    |> String.replace(~r/`([^`]+)`/, "\\1")
-    |> String.replace(~r/(\*\*|__)(.*?)\1/, "\\2")
-    |> String.replace(~r/(?<!\w)\*([^\*]+)\*(?!\w)/, "\\1")
-    |> String.replace(~r/(?<!\w)_([^_]+)_(?!\w)/, "\\1")
-    |> String.replace("~~", "")
-    |> String.replace(~r/^\s{0,3}#+\s+/m, "")
     |> String.replace(~r/\s+/, " ")
     |> String.trim()
   end
-
-  defp replace_links(markdown) do
-    Regex.replace(@links_regex, markdown, fn _match, description, _url -> description end)
-  end
-
-  defp remove_images(markdown) do
-    Regex.replace(@images_regex, markdown, "")
-  end
-
-  defp remove_code_blocks(markdown), do: Regex.replace(@code_blocks_regex, markdown, " ")
 
   defp remove_html_tags(markdown), do: Regex.replace(@html_tags_regex, markdown, " ")
 end

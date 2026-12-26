@@ -2,6 +2,7 @@ defmodule ElixirDropsWeb.FeedController do
   use ElixirDropsWeb, :controller
 
   alias ElixirDrops.Drops
+  alias ElixirDrops.MarkdownPlainText
 
   @channel_title "ElixirDrops"
   @channel_description "Short, focused tips for Elixir, Phoenix and OTP, with code examples and explanations."
@@ -61,30 +62,13 @@ defmodule ElixirDropsWeb.FeedController do
   end
 
   defp excerpt(body) do
-    plain = strip_markdown(body)
+    plain = MarkdownPlainText.strip(body)
 
     if String.length(plain) > @excerpt_max_length do
       String.slice(plain, 0, @excerpt_max_length - 3) <> "..."
     else
       plain
     end
-  end
-
-  defp strip_markdown(nil), do: ""
-
-  defp strip_markdown(markdown) do
-    markdown
-    |> String.replace(~r/```[\s\S]*?```/, " ")
-    |> String.replace(~r/!\[([^\]]*)\]\([^\)]+\)/, "")
-    |> String.replace(~r/\[([^\]]+)\]\([^\)]+\)/, "\\1")
-    |> String.replace(~r/`([^`]+)`/, "\\1")
-    |> String.replace(~r/(\*\*|__)(.*?)\1/, "\\2")
-    |> String.replace(~r/(?<!\w)\*([^\*]+)\*(?!\w)/, "\\1")
-    |> String.replace(~r/(?<!\w)_([^_]+)_(?!\w)/, "\\1")
-    |> String.replace("~~", "")
-    |> String.replace(~r/^\s{0,3}#+\s+/m, "")
-    |> String.replace(~r/\s+/, " ")
-    |> String.trim()
   end
 
   defp format_rfc822_utc(datetime) do

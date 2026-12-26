@@ -4,6 +4,7 @@ defmodule ElixirDrops.StructuredData do
   """
 
   alias ElixirDrops.Drops.Drop
+  alias ElixirDrops.StructuredDataDescription
 
   @dangerous_patterns ~r/(script|javascript|vbscript|alert)/i
   @skipped_words ~w(
@@ -26,12 +27,14 @@ defmodule ElixirDrops.StructuredData do
     user_avatar = drop.user.avatar
     user_name = drop.user.name || "Anonymous"
 
-    safe_title = escape_script_tags(drop.title)
+    safe_title = StructuredDataDescription.escape_script_tags(drop.title)
 
-    safe_description =
+    safe_article_body =
       drop.body
-      |> escape_script_tags()
+      |> StructuredDataDescription.escape_script_tags()
       |> String.slice(0..160)
+
+    safe_description = StructuredDataDescription.from_body(drop.body)
 
     Jason.encode!(%{
       "@context" => "https://schema.org",
@@ -61,7 +64,7 @@ defmodule ElixirDrops.StructuredData do
       },
       "datePublished" => NaiveDateTime.to_iso8601(drop.inserted_at),
       "dateModified" => NaiveDateTime.to_iso8601(drop.updated_at),
-      "articleBody" => safe_description,
+      "articleBody" => safe_article_body,
       "url" => "https://elixirdrops.net/d/#{drop.short_id}",
       "mainEntityOfPage" => %{
         "@type" => "WebPage",
@@ -71,18 +74,6 @@ defmodule ElixirDrops.StructuredData do
       "keywords" => extract_keywords(drop.body)
     })
   end
-
-  defp escape_script_tags(text) when is_binary(text) do
-    text
-    |> String.replace(~r/<\/script>/i, "<\\/script>", global: true)
-    |> String.replace(~r/<script/i, "<\\u0073cript", global: true)
-    |> String.replace(~r/javascript:/i, "javascript\\u003a", global: true)
-    |> String.replace(~r/vbscript:/i, "vbscript\\u003a", global: true)
-    |> String.replace(~r/data:/i, "data\\u003a", global: true)
-    |> String.replace(~r/&lt;\/script&gt;/i, "&lt;\\/script&gt;", global: true)
-  end
-
-  defp escape_script_tags(_text), do: ""
 
   defp extract_keywords(text) when is_binary(text) do
     text_without_code = Regex.replace(~r/```[\s\S]*?```/, text, " ")

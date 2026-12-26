@@ -9,11 +9,8 @@ defmodule ElixirDropsWeb.SeoMetaTagsComponent do
   @type assigns :: map()
   @type rendered :: rendered()
 
-  @default_description """
-  Share Elixir tips and tricks with the community...
-  """
-
-  @default_title "Elixir Drops"
+  @default_description "Short, focused tips for Elixir, Phoenix and OTP, with code examples and explanations."
+  @default_title "ElixirDrops"
   @default_type "website"
 
   attr :attributes, :map
@@ -51,7 +48,7 @@ defmodule ElixirDropsWeb.SeoMetaTagsComponent do
   defp assign_description(assigns) do
     assign_new(assigns, :description, fn
       %{attributes: %{description: description}} -> description
-      _assigns -> String.trim(@default_description)
+      _assigns -> @default_description
     end)
   end
 

@@ -1,0 +1,75 @@
+{
+  "correct": {
+    "files": {
+      "lib/elixir_drops/plain_text.ex": "defmodule ElixirDrops.PlainText do\n  @moduledoc \"\"\"\n  Strips Markdown syntax into plain text for summaries and metadata.\n  \"\"\"\n\n  @spec from_markdown(String.t() | nil) :: String.t()\n  def from_markdown(nil), do: \"\"\n\n  def from_markdown(markdown) when is_binary(markdown) do\n    markdown\n    |> String.replace(~r/```[\\s\\S]*?```/, \" \")\n    |> String.replace(~r/!\\[([^\\]]*)\\]\\([^\\)]+\\)/, \"\")\n    |> String.replace(~r/\\[([^\\]]+)\\]\\([^\\)]+\\)/, \"\\\\1\")\n    |> String.replace(~r/`([^`]+)`/, \"\\\\1\")\n    |> String.replace(~r/(\\*\\*|__)(.*?)\\1/, \"\\\\2\")\n    |> String.replace(~r/(?<!\\w)\\*([^\\*]+)\\*(?!\\w)/, \"\\\\1\")\n    |> String.replace(~r/(?<!\\w)_([^_]+)_(?!\\w)/, \"\\\\1\")\n    |> String.replace(\"~~\", \"\")\n    |> String.replace(~r/^\\s{0,3}#+\\s+/m, \"\")\n    |> String.replace(~r/\\s+/, \" \")\n    |> String.trim()\n  end\nend\n",
+      "lib/elixir_drops/structured_data.ex": {
+        "patch": "--- a/lib/elixir_drops/structured_data.ex\n+++ b/lib/elixir_drops/structured_data.ex\n@@ -4,6 +4,7 @@\n   \"\"\"\n \n   alias ElixirDrops.Drops.Drop\n+  alias ElixirDrops.PlainText\n \n   @dangerous_patterns ~r/(script|javascript|vbscript|alert)/i\n   @skipped_words ~w(\n@@ -28,10 +29,16 @@\n \n     safe_title = escape_script_tags(drop.title)\n \n-    safe_description =\n+    safe_article_body =\n       drop.body\n       |> escape_script_tags()\n       |> String.slice(0..160)\n+\n+    safe_description =\n+      drop.body\n+      |> PlainText.from_markdown()\n+      |> escape_script_tags()\n+      |> String.slice(0, 160)\n \n     Jason.encode!(%{\n       \"@context\" => \"https://schema.org\",\n@@ -61,7 +68,7 @@\n       },\n       \"datePublished\" => NaiveDateTime.to_iso8601(drop.inserted_at),\n       \"dateModified\" => NaiveDateTime.to_iso8601(drop.updated_at),\n-      \"articleBody\" => safe_description,\n+      \"articleBody\" => safe_article_body,\n       \"url\" => \"https://elixirdrops.net/d/#{drop.short_id}\",\n       \"mainEntityOfPage\" => %{\n         \"@type\" => \"WebPage\",\n"
+      },
+      "lib/elixir_drops_web/components/seo_meta_tags_component.ex": {
+        "patch": "--- a/lib/elixir_drops_web/components/seo_meta_tags_component.ex\n+++ b/lib/elixir_drops_web/components/seo_meta_tags_component.ex\n@@ -9,11 +9,9 @@\n   @type assigns :: map()\n   @type rendered :: rendered()\n \n-  @default_description \"\"\"\n-  Share Elixir tips and tricks with the community...\n-  \"\"\"\n+  @default_description \"Short, focused tips for Elixir, Phoenix and OTP, with code examples and explanations.\"\n \n-  @default_title \"Elixir Drops\"\n+  @default_title \"ElixirDrops\"\n   @default_type \"website\"\n \n   attr :attributes, :map\n"
+      }
+    }
+  },
+  "wrong": [
+    {
+      "name": "raw-markdown-in-description",
+      "scenario": "Drop JSON-LD description strips Markdown and preserves articleBody",
+      "step": "Then clean-drop-json-ld-and-home-seo: the JSON-LD description is plain text \"Heading Use Enum.chunk_by/2 with docs.\" without Markdown syntax or URLs",
+      "files": {
+        "lib/elixir_drops/structured_data.ex": {
+          "patch": "--- a/lib/elixir_drops/structured_data.ex\n+++ b/lib/elixir_drops/structured_data.ex\n@@ -36,7 +36,6 @@\n \n     safe_description =\n       drop.body\n-      |> PlainText.from_markdown()\n       |> escape_script_tags()\n       |> String.slice(0, 160)\n \n"
+        }
+      }
+    },
+    {
+      "name": "article-body-stripped",
+      "scenario": "Drop JSON-LD description strips Markdown and preserves articleBody",
+      "step": "And clean-drop-json-ld-and-home-seo: the JSON-LD articleBody preserves the drop body",
+      "files": {
+        "lib/elixir_drops/structured_data.ex": {
+          "patch": "--- a/lib/elixir_drops/structured_data.ex\n+++ b/lib/elixir_drops/structured_data.ex\n@@ -68,7 +68,7 @@\n       },\n       \"datePublished\" => NaiveDateTime.to_iso8601(drop.inserted_at),\n       \"dateModified\" => NaiveDateTime.to_iso8601(drop.updated_at),\n-      \"articleBody\" => safe_article_body,\n+      \"articleBody\" => safe_description,\n       \"url\" => \"https://elixirdrops.net/d/#{drop.short_id}\",\n       \"mainEntityOfPage\" => %{\n         \"@type\" => \"WebPage\",\n"
+        }
+      }
+    },
+    {
+      "name": "unescaped-script-in-description",
+      "scenario": "Drop JSON-LD description escapes script tags and stays within 160 characters",
+      "step": "Then clean-drop-json-ld-and-home-seo: the JSON-LD description is at most 160 characters long and contains no unescaped script or scheme tokens",
+      "files": {
+        "lib/elixir_drops/structured_data.ex": {
+          "patch": "--- a/lib/elixir_drops/structured_data.ex\n+++ b/lib/elixir_drops/structured_data.ex\n@@ -37,7 +37,6 @@\n     safe_description =\n       drop.body\n       |> PlainText.from_markdown()\n-      |> escape_script_tags()\n       |> String.slice(0, 160)\n \n     Jason.encode!(%{\n"
+        }
+      }
+    },
+    {
+      "name": "description-exceeds-160-chars",
+      "scenario": "Drop JSON-LD description escapes script tags and stays within 160 characters",
+      "step": "Then clean-drop-json-ld-and-home-seo: the JSON-LD description is at most 160 characters long and contains no unescaped script or scheme tokens",
+      "files": {
+        "lib/elixir_drops/structured_data.ex": {
+          "patch": "--- a/lib/elixir_drops/structured_data.ex\n+++ b/lib/elixir_drops/structured_data.ex\n@@ -38,7 +38,7 @@\n       drop.body\n       |> PlainText.from_markdown()\n       |> escape_script_tags()\n-      |> String.slice(0, 160)\n+      |> String.slice(0..160)\n \n     Jason.encode!(%{\n       \"@context\" => \"https://schema.org\",\n"
+        }
+      }
+    },
+    {
+      "name": "old-default-title",
+      "scenario": "SeoMetaTagsComponent renders canonical ElixirDrops defaults",
+      "step": "Then clean-drop-json-ld-and-home-seo: og:title and twitter:title default to \"ElixirDrops\"",
+      "files": {
+        "lib/elixir_drops_web/components/seo_meta_tags_component.ex": {
+          "patch": "--- a/lib/elixir_drops_web/components/seo_meta_tags_component.ex\n+++ b/lib/elixir_drops_web/components/seo_meta_tags_component.ex\n@@ -11,7 +11,7 @@\n \n   @default_description \"Short, focused tips for Elixir, Phoenix and OTP, with code examples and explanations.\"\n \n-  @default_title \"ElixirDrops\"\n+  @default_title \"Elixir Drops\"\n   @default_type \"website\"\n \n   attr :attributes, :map\n"
+        }
+      }
+    },
+    {
+      "name": "old-default-description",
+      "scenario": "SeoMetaTagsComponent renders canonical ElixirDrops defaults",
+      "step": "And clean-drop-json-ld-and-home-seo: description, og:description, and twitter:description default to \"Short, focused tips for Elixir, Phoenix and OTP, with code examples and explanations.\"",
+      "files": {
+        "lib/elixir_drops_web/components/seo_meta_tags_component.ex": {
+          "patch": "--- a/lib/elixir_drops_web/components/seo_meta_tags_component.ex\n+++ b/lib/elixir_drops_web/components/seo_meta_tags_component.ex\n@@ -9,7 +9,7 @@\n   @type assigns :: map()\n   @type rendered :: rendered()\n \n-  @default_description \"Short, focused tips for Elixir, Phoenix and OTP, with code examples and explanations.\"\n+  @default_description \"Share Elixir tips and tricks with the community...\"\n \n   @default_title \"ElixirDrops\"\n   @default_type \"website\"\n"
+        }
+      }
+    }
+  ]
+}

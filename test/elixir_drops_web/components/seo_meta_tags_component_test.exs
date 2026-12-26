@@ -32,38 +32,46 @@ defmodule ElixirDropsWeb.SeoMetaTagsComponentTest do
     end
 
     test "renders meta tags with default values if no attributes are given" do
-      assert render_component(&SeoMetaTagsComponent.seo_meta_tags/1, attributes: nil) =~
-               "<meta name=\"twitter:card\" content=\"summary_large_image\">"
+      expected_description =
+        "Short, focused tips for Elixir, Phoenix and OTP, with code examples and explanations."
 
-      assert render_component(&SeoMetaTagsComponent.seo_meta_tags/1, attributes: nil) =~
-               "<meta name=\"twitter:description\" content=\"Share Elixir tips and tricks with the community...\">"
+      html = render_component(&SeoMetaTagsComponent.seo_meta_tags/1, attributes: nil)
 
-      assert render_component(&SeoMetaTagsComponent.seo_meta_tags/1, attributes: nil) =~
+      assert html =~ "<meta name=\"twitter:card\" content=\"summary_large_image\">"
+      assert html =~ "<meta name=\"twitter:description\" content=\"#{expected_description}\">"
+      assert html =~ "<meta name=\"twitter:title\" content=\"ElixirDrops\">"
+
+      assert html =~
                "<meta name=\"twitter:image\" content=\"#{url(~p"/images/seo_default_image.png")}\">"
 
-      assert render_component(&SeoMetaTagsComponent.seo_meta_tags/1, attributes: nil) =~
-               "<meta name=\"twitter:site\" content=\"@optimumBA\">"
+      assert html =~ "<meta name=\"twitter:site\" content=\"@optimumBA\">"
+      assert html =~ "<meta name=\"twitter:url\" content=\"#{url(~p"/")}\">"
+      assert html =~ "<meta name=\"description\" content=\"#{expected_description}\">"
+      assert html =~ "<meta property=\"og:description\" content=\"#{expected_description}\">"
 
-      assert render_component(&SeoMetaTagsComponent.seo_meta_tags/1, attributes: nil) =~
-               "<meta name=\"twitter:url\" content=\"#{url(~p"/")}\">"
-
-      assert render_component(&SeoMetaTagsComponent.seo_meta_tags/1, attributes: nil) =~
-               "<meta name=\"description\" content=\"Share Elixir tips and tricks with the community...\">"
-
-      assert render_component(&SeoMetaTagsComponent.seo_meta_tags/1, attributes: nil) =~
-               "<meta property=\"og:description\" content=\"Share Elixir tips and tricks with the community...\">"
-
-      assert render_component(&SeoMetaTagsComponent.seo_meta_tags/1, attributes: nil) =~
+      assert html =~
                "<meta property=\"og:image\" content=\"#{url(~p"/images/seo_default_image.png")}\">"
 
-      assert render_component(&SeoMetaTagsComponent.seo_meta_tags/1, attributes: nil) =~
-               "<meta property=\"og:title\" content=\"Elixir Drops\">"
+      assert html =~ "<meta property=\"og:title\" content=\"ElixirDrops\">"
+      assert html =~ "<meta property=\"og:type\" content=\"website\">"
+      assert html =~ "<meta property=\"og:url\" content=\"#{url(~p"/")}\">"
+    end
 
-      assert render_component(&SeoMetaTagsComponent.seo_meta_tags/1, attributes: nil) =~
-               "<meta property=\"og:type\" content=\"website\">"
+    test "renders canonical defaults when only canonical_url is provided" do
+      expected_description =
+        "Short, focused tips for Elixir, Phoenix and OTP, with code examples and explanations."
 
-      assert render_component(&SeoMetaTagsComponent.seo_meta_tags/1, attributes: nil) =~
-               "<meta property=\"og:url\" content=\"#{url(~p"/")}\">"
+      html =
+        render_component(&SeoMetaTagsComponent.seo_meta_tags/1,
+          attributes: %{canonical_url: url(~p"/")}
+        )
+
+      assert html =~ "<meta property=\"og:title\" content=\"ElixirDrops\">"
+      assert html =~ "<meta name=\"twitter:title\" content=\"ElixirDrops\">"
+      assert html =~ "<meta name=\"description\" content=\"#{expected_description}\">"
+      assert html =~ "<meta property=\"og:description\" content=\"#{expected_description}\">"
+      assert html =~ "<meta name=\"twitter:description\" content=\"#{expected_description}\">"
+      assert html =~ "<link rel=\"canonical\" href=\"#{url(~p"/")}\">"
     end
   end
 end
