@@ -49,6 +49,12 @@ defmodule ElixirDropsWeb.Router do
     get "/index.md", MarkdownController, :index
   end
 
+  # RSS feed routes outside :browser so no session cookie is set and any Accept header works
+  scope "/", ElixirDropsWeb do
+    get "/feed.xml", FeedController, :index
+    get "/rss.xml", FeedController, :redirect_to_feed
+  end
+
   scope "/", ElixirDropsWeb do
     pipe_through :browser
 

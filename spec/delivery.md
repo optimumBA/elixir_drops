@@ -65,7 +65,9 @@ image Drops even though the homepage hides them. No header archive link is intro
 `/index.md` and negotiated `/` Markdown canonicalize to `/`; negotiated `/archive`
 Markdown canonicalizes to `/archive`; each Drop Markdown route canonicalizes to its
 HTML page. The homepage, archive and existing Drop page self-canonicalize. Private and
-utility pages do not inherit the homepage canonical.
+utility pages do not inherit the homepage canonical. `/feed.xml` publishes the latest
+50 Drops as RSS 2.0 (with `/rss.xml` permanently redirecting to `/feed.xml`) and is
+advertised via an autodiscovery link in the root HTML `<head>`.
 
 **E02 — sitemap lifecycle (baseline).** The sitemap contains the homepage, `/archive`
 and every saved Drop once, in complete newest-first collection order, with `lastmod`

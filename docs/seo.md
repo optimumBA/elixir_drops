@@ -48,6 +48,11 @@ is a hint and does not guarantee crawling or indexing.
 agents and links the homepage, archive, Markdown index, sitemap and the Drop
 `.md` URL pattern. GitHub sign-in links carry `rel="nofollow"`.
 
+`/feed.xml` serves an RSS 2.0 feed of the latest 50 Drops (`application/rss+xml`,
+UTF-8) outside the browser pipeline, and `/rss.xml` permanently redirects (`301`)
+to `/feed.xml`. The root HTML layout advertises `/feed.xml` with an
+`alternate` RSS autodiscovery `<link>` inside `<head>`.
+
 ## Local verification
 
 From the repository root:
