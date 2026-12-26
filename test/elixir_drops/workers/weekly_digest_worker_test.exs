@@ -96,6 +96,7 @@ defmodule ElixirDrops.Workers.WeeklyDigestWorkerTest do
       assert email_one.subject == @digest_subject
       assert email_one.text_body =~ @digest_intro
       assert email_one.text_body =~ recent_drop.title
+      assert email_one.text_body =~ "/d/#{recent_drop.short_id}/#{recent_drop.slug}\n"
       refute email_one.text_body =~ old_drop.title
       assert email_one.text_body =~ "Unsubscribe: "
       assert email_one.text_body =~ "/unsubscribe/#{active_one.unsubscribe_token}"

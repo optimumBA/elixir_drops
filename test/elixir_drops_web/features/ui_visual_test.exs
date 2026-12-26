@@ -241,7 +241,7 @@ defmodule ElixirDropsWeb.Features.UiVisualTest do
         drop: drop
       } do
         conn
-        |> visit("/d/#{drop.short_id}")
+        |> visit("/d/#{drop.short_id}/#{drop.slug}")
         |> resize(unquote(Macro.escape(size)))
         |> wait_for_element("#drop-body pre")
         |> assert_page("drop structure", """
@@ -281,7 +281,7 @@ defmodule ElixirDropsWeb.Features.UiVisualTest do
         drop: drop
       } do
         conn
-        |> visit("/d/#{drop.short_id}")
+        |> visit("/d/#{drop.short_id}/#{drop.slug}")
         |> resize(unquote(Macro.escape(size)))
         |> wait_for_element("#action-row-menu-btn-#{drop.id}")
         |> click_selector("#action-row-menu-btn-#{drop.id}")
@@ -329,7 +329,7 @@ defmodule ElixirDropsWeb.Features.UiVisualTest do
       } do
         conn
         |> emulate_reduced_motion()
-        |> visit("/d/#{drop.short_id}")
+        |> visit("/d/#{drop.short_id}/#{drop.slug}")
         |> resize(unquote(Macro.escape(size)))
         |> wait_for_element("#drop-menu-#{drop.id}")
         |> assert_page("reduced motion", """

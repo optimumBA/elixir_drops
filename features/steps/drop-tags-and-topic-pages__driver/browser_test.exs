@@ -76,7 +76,7 @@ defmodule DropTagsAndTopicPages.BrowserTest do
     |> then(fn session ->
       drop = Repo.get_by!(Drop, title: "Journey tagged drop")
       assert Map.get(drop, :tags) == ["oban", "genserver", "phoenix-liveview"]
-      path = "/d/#{drop.short_id}"
+      path = "/d/#{drop.short_id}/#{drop.slug}"
 
       session
       |> await(
@@ -106,7 +106,7 @@ defmodule DropTagsAndTopicPages.BrowserTest do
     drop =
       drop_fixture(%Drop{}, me, %{title: "Editable drop", body: @body, tags: ["oban", "ecto"]})
 
-    path = "/d/#{drop.short_id}"
+    path = "/d/#{drop.short_id}/#{drop.slug}"
 
     conn
     |> sign_in_user(me)
@@ -198,7 +198,7 @@ defmodule DropTagsAndTopicPages.BrowserTest do
     edit = "#edit-drop-page-#{drop.id}"
 
     session
-    |> await("the Drop page", "location.pathname === '/d/#{drop.short_id}' && live() && visible('#{menu}')")
+    |> await("the Drop page", "location.pathname === '/d/#{drop.short_id}/#{drop.slug}' && live() && visible('#{menu}')")
     |> activate(menu)
     |> await("the Edit Drop link", "visible('#{edit}')")
     |> activate(edit)

@@ -124,7 +124,7 @@ defmodule ElixirDropsWeb.Features.UserSearchTest do
       |> assert_has(".drop-card", text: elixir_drop.title)
 
       # Navigate to the drop
-      |> visit("/d/#{elixir_drop.short_id}")
+      |> visit("/d/#{elixir_drop.short_id}/#{elixir_drop.slug}")
       |> assert_has("h1", text: elixir_drop.title)
     end
   end
@@ -382,7 +382,7 @@ defmodule ElixirDropsWeb.Features.UserSearchTest do
 
       conn
       |> sign_in_user(user)
-      |> visit("/d/#{first_drop.short_id}")
+      |> visit("/d/#{first_drop.short_id}/#{first_drop.slug}")
 
       # Should be on drop page
       |> assert_has("h1", text: first_drop.title)

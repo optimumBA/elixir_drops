@@ -38,7 +38,7 @@ defmodule ElixirDrops.MarkdownFormatterTest do
 
       markdown = MarkdownFormatter.format_drop(drop)
 
-      assert markdown =~ "URL: #{Endpoint.url()}/d/#{drop.short_id}"
+      assert markdown =~ "URL: #{Endpoint.url()}/d/#{drop.short_id}/#{drop.slug}"
     end
 
     test "formats date correctly" do

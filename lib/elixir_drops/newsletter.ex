@@ -404,7 +404,7 @@ defmodule ElixirDrops.Newsletter do
 
   defp send_digest_email(subscriber, drops, iso_week) do
     unsubscribe_url = url(~p"/unsubscribe/#{subscriber.unsubscribe_token}")
-    drop_url_fun = fn short_id -> url(~p"/d/#{short_id}") end
+    drop_url_fun = fn drop -> url(~p"/d/#{drop.short_id}/#{drop.slug}") end
     email = Email.weekly_digest_email(subscriber.email, drops, unsubscribe_url, drop_url_fun)
 
     case Mailer.deliver(email) do

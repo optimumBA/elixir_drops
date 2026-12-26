@@ -25,7 +25,7 @@ defmodule ElixirDropsWeb.Features.SponsorTrackingTest do
         conn
         |> visit("/")
         |> viewport(@width)
-        |> visit("/d/#{drop.short_id}")
+        |> visit("/d/#{drop.short_id}/#{drop.slug}")
 
       assert_event_count(@expected)
 
@@ -40,7 +40,7 @@ defmodule ElixirDropsWeb.Features.SponsorTrackingTest do
       conn
       |> visit("/")
       |> viewport(1440)
-      |> visit("/d/#{drop.short_id}")
+      |> visit("/d/#{drop.short_id}/#{drop.slug}")
 
     assert_event_count(2)
 
@@ -52,7 +52,7 @@ defmodule ElixirDropsWeb.Features.SponsorTrackingTest do
                    new Promise(resolve => {
                      window.addEventListener('phx:page-loading-stop', () => resolve(true), {once: true});
                      const link = document.createElement('a');
-                     link.href = '/d/#{drop.short_id}?variant=native';
+                     link.href = '/d/#{drop.short_id}/#{drop.slug}?variant=native';
                      link.setAttribute('data-phx-link', 'patch');
                      link.setAttribute('data-phx-link-state', 'push');
                      document.body.appendChild(link);
@@ -111,7 +111,7 @@ defmodule ElixirDropsWeb.Features.SponsorTrackingTest do
       conn
       |> visit("/")
       |> viewport(390)
-      |> visit("/d/#{drop.short_id}")
+      |> visit("/d/#{drop.short_id}/#{drop.slug}")
 
     assert_event_count(1)
     viewport(session, 1440)

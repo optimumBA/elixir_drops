@@ -119,7 +119,7 @@ defmodule ElixirDropsWeb.Features.AccessibleControlsTest do
       |> assert_page("card link", """
       const link = document.querySelector('.drop-card h2 a');
       const item = link.closest('.masonry-item');
-      if (link.getAttribute('href') !== '/d/#{drop.short_id}') return 'wrong href ' + link.getAttribute('href');
+      if (link.getAttribute('href') !== '/d/#{drop.short_id}/#{drop.slug}') return 'wrong href ' + link.getAttribute('href');
       if (link.textContent.trim() !== 'Native link drop') return 'link is not named by the title';
       if (item.getAttribute('role') === 'link') return 'item still has role=link';
       if (item.hasAttribute('phx-click')) return 'item still has a scripted click target';
@@ -145,7 +145,7 @@ defmodule ElixirDropsWeb.Features.AccessibleControlsTest do
       # The card body is covered by the link's stretched hit area, so a pointer
       # click on it (forced, as the target is the link overlay) opens the Drop.
       |> click_with(".drop-card:has(.drop-title a) .drop-body", force: true)
-      |> assert_path("/d/#{drop.short_id}")
+      |> assert_path("/d/#{drop.short_id}/#{drop.slug}")
     end
 
     @tag viewport: {1280, 800}
@@ -159,7 +159,7 @@ defmodule ElixirDropsWeb.Features.AccessibleControlsTest do
       return document.activeElement === link ? 'ok' : 'link is not focusable';
       """)
       |> press_focused("Enter")
-      |> assert_path("/d/#{drop.short_id}")
+      |> assert_path("/d/#{drop.short_id}/#{drop.slug}")
     end
 
     @tag viewport: {1280, 800}
@@ -208,7 +208,7 @@ defmodule ElixirDropsWeb.Features.AccessibleControlsTest do
       |> visit("/")
       |> wait_for_element(".drop-card h2 a")
       |> assert_page("home names", @names_check)
-      |> visit("/d/#{drop.short_id}")
+      |> visit("/d/#{drop.short_id}/#{drop.slug}")
       |> wait_for_element("#drop-body")
       |> assert_page("drop page names", @names_check)
     end
@@ -229,7 +229,7 @@ defmodule ElixirDropsWeb.Features.AccessibleControlsTest do
       button = "#single-drop-copy-link-#{drop.id}"
 
       conn
-      |> visit("/d/#{drop.short_id}")
+      |> visit("/d/#{drop.short_id}/#{drop.slug}")
       |> wait_for_element(button)
       |> assert_page("copy button + live region", """
       const b = document.querySelector('#{button}');
@@ -272,7 +272,7 @@ defmodule ElixirDropsWeb.Features.AccessibleControlsTest do
         button = "#single-drop-copy-link-#{drop.id}"
 
         conn
-        |> visit("/d/#{drop.short_id}")
+        |> visit("/d/#{drop.short_id}/#{drop.slug}")
         |> wait_for_element(button)
         |> assert_page("status is an empty polite live region before any event", """
         if (!window.liveSocket || !window.liveSocket.isConnected() || !document.querySelector('[data-phx-main].phx-connected')) return 'LiveView not connected yet';

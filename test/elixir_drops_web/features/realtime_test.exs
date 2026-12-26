@@ -134,7 +134,7 @@ defmodule ElixirDropsWeb.Features.RealtimeUpdatesTest do
 
       conn
       |> sign_in_user(user)
-      |> visit("/d/#{drop.short_id}")
+      |> visit("/d/#{drop.short_id}/#{drop.slug}")
 
       # Drop should display correctly
       |> assert_has("h1", text: drop.title)
@@ -207,7 +207,7 @@ defmodule ElixirDropsWeb.Features.RealtimeUpdatesTest do
       |> visit(~p"/")
 
       # Navigate through different pages
-      |> visit("/d/#{drop.short_id}")
+      |> visit("/d/#{drop.short_id}/#{drop.slug}")
       |> assert_has("h1", text: drop.title)
 
       # Navigate back to homepage
@@ -361,7 +361,7 @@ defmodule ElixirDropsWeb.Features.RealtimeUpdatesTest do
       # User2 can view the drop
       conn
       |> sign_in_user(user2)
-      |> visit("/d/#{shared_drop.short_id}")
+      |> visit("/d/#{shared_drop.short_id}/#{shared_drop.slug}")
 
       # Should see the drop content
       |> assert_has("h1", text: shared_drop.title)

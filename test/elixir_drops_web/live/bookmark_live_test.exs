@@ -34,7 +34,7 @@ defmodule ElixirDropsWeb.BookmarkLiveTest do
     conn: conn,
     drop: drop
   } do
-    {:ok, view, html} = live(conn, ~p"/d/#{drop.short_id}")
+    {:ok, view, html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
     button = "#single-drop-bookmark-#{drop.id}"
 
     assert html =~ ~s(aria-pressed="false")

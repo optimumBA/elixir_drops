@@ -46,7 +46,7 @@ defmodule ElixirDropsWeb.FeedController do
   end
 
   defp build_item(drop) do
-    item_url = url(~p"/d/#{drop.short_id}")
+    item_url = url(~p"/d/#{drop.short_id}/#{drop.slug}")
     description = excerpt(drop.body)
     pub_date = format_rfc822_utc(drop.inserted_at)
 

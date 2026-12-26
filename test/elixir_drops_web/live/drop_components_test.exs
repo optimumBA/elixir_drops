@@ -28,7 +28,11 @@ defmodule ElixirDropsWeb.DropComponentsTest do
   test "the card title is a native link to the Drop", %{conn: conn, drop: drop} do
     {:ok, live, _html} = live(conn, ~p"/")
 
-    assert has_element?(live, "#drop-#{drop.id} h2.drop-title a[href='/d/#{drop.short_id}']")
+    assert has_element?(
+             live,
+             "#drop-#{drop.id} h2.drop-title a[href='/d/#{drop.short_id}/#{drop.slug}']"
+           )
+
     refute has_element?(live, "#drop-#{drop.id}[role='link']")
     refute has_element?(live, "#drop-#{drop.id} a.hidden")
   end
@@ -79,7 +83,7 @@ defmodule ElixirDropsWeb.DropComponentsTest do
   end
 
   test "the drop page copy action and menu button are accessible", %{conn: conn, drop: drop} do
-    {:ok, live, _html} = live(conn, ~p"/d/#{drop.short_id}")
+    {:ok, live, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
     assert has_element?(live, "button#single-drop-copy-link-#{drop.id}[type=button][aria-label]")
 

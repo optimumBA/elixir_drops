@@ -139,7 +139,7 @@ defmodule ElixirDropsWeb.UserDropLive.FormComponent do
 
   defp handle_save_success(socket, drop) do
     enqueue_sitemap_generation(drop)
-    {:noreply, push_navigate(socket, to: ~p"/d/#{drop.short_id}")}
+    {:noreply, push_navigate(socket, to: ~p"/d/#{drop.short_id}/#{drop.slug}")}
   end
 
   defp handle_save_error(socket, %Ecto.Changeset{} = changeset) do

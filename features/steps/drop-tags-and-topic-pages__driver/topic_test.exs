@@ -80,7 +80,7 @@ defmodule DropTagsAndTopicPages.TopicTest do
     locs = sitemap_locs()
 
     assert locs |> topics() |> Enum.sort() == [site <> "/tags/elixir", site <> "/tags/otp"]
-    assert site <> "/d/" <> published.short_id in locs
+    assert site <> "/d/" <> published.short_id <> "/" <> published.slug in locs
   end
 
   test "topic page and sitemap queries do not grow with the number of Drops", %{
@@ -125,7 +125,7 @@ defmodule DropTagsAndTopicPages.TopicTest do
     |> Floki.find("a[href]")
     |> Floki.attribute("href")
     |> Enum.flat_map(fn href ->
-      case Regex.run(~r{\A/d/([^/.]+)\z}, URI.parse(href).path || "") do
+      case Regex.run(~r{\A/d/([^/.]+)/[^/]+\z}, URI.parse(href).path || "") do
         [_match, short_id] -> [short_id]
         nil -> []
       end

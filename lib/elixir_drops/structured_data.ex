@@ -65,10 +65,10 @@ defmodule ElixirDrops.StructuredData do
       "datePublished" => NaiveDateTime.to_iso8601(drop.inserted_at),
       "dateModified" => NaiveDateTime.to_iso8601(drop.updated_at),
       "articleBody" => safe_article_body,
-      "url" => "https://elixirdrops.net/d/#{drop.short_id}",
+      "url" => "https://elixirdrops.net/d/#{drop.short_id}/#{drop.slug}",
       "mainEntityOfPage" => %{
         "@type" => "WebPage",
-        "@id" => "https://elixirdrops.net/d/#{drop.short_id}"
+        "@id" => "https://elixirdrops.net/d/#{drop.short_id}/#{drop.slug}"
       },
       "description" => safe_description,
       "keywords" => extract_keywords(drop.body)

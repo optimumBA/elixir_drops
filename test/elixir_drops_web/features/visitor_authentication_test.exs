@@ -121,7 +121,7 @@ defmodule ElixirDropsWeb.Features.VisitorAuthenticationTest do
 
       # Should be able to view individual drops
       |> click_element_with_text(".drop-card h2 a", public_drop.title)
-      |> assert_path("/d/#{public_drop.short_id}")
+      |> assert_path("/d/#{public_drop.short_id}/#{public_drop.slug}")
       |> assert_has("h1", text: public_drop.title)
       |> assert_has("main", text: "public_content")
     end
@@ -334,14 +334,14 @@ defmodule ElixirDropsWeb.Features.VisitorAuthenticationTest do
       # Owner opens the options menu and sees the exact Edit Drop action
       conn
       |> sign_in_user(owner)
-      |> visit("/d/#{owned_drop.short_id}")
+      |> visit("/d/#{owned_drop.short_id}/#{owned_drop.slug}")
       |> click("#action-row-menu-btn-#{owned_drop.id}")
       |> assert_has("#edit-drop-page-#{owned_drop.id}", text: "Edit Drop", exact: true)
 
       # Other user opens the same menu and gets no Edit Drop action
       conn
       |> sign_in_user(other_user)
-      |> visit("/d/#{owned_drop.short_id}")
+      |> visit("/d/#{owned_drop.short_id}/#{owned_drop.slug}")
       |> click("#action-row-menu-btn-#{owned_drop.id}")
       |> refute_has("a", text: "Edit Drop")
     end

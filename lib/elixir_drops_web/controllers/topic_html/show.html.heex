@@ -16,7 +16,10 @@
           :for={drop <- @drops}
           class="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:gap-3"
         >
-          <.link href={~p"/d/#{drop.short_id}"} class="font-medium text-[#4F42D2] hover:underline">
+          <.link
+            href={~p"/d/#{drop.short_id}/#{drop.slug}"}
+            class="font-medium text-[#4F42D2] hover:underline"
+          >
             {drop.title}
           </.link>
           <div class="flex flex-wrap gap-x-2 text-xs text-[#6b6b6b]">

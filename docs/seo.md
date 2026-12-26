@@ -8,10 +8,15 @@ page `/`, matching the root HTML canonical link. Markdown negotiated on
 `/archive` keeps `/archive` as its canonical. A Drop's `.md` representation canonicalizes to that Drop's HTML
 page. The latest-first masonry homepage remains a separate, self-canonical page.
 
-`GET /`, `GET /archive` and `GET /d/:short_id` sent with `Accept: text/markdown`
+`GET /`, `GET /archive` and `GET /d/:short_id/:slug` sent with `Accept: text/markdown`
 answer with Markdown: the index for the first two, the Drop for the third, each
 with a `Link` header naming its canonical HTML page. Requests preferring HTML, or
 stating no preference, get HTML. Both answers send `Vary: Accept`.
+
+A Drop page lives at `/d/:short_id/:slug`. The short ID alone identifies the Drop;
+the slug follows its title. `/d/:short_id` and any other slug answer 301 to the
+current address, keeping the query string. Sitemap, feed, structured data, weekly
+digest and internal links all name the slug URL.
 
 A Drop page uses the Drop's title as its page, Open Graph and X title. An unknown
 Drop answers 404 without a redirect, in every representation.

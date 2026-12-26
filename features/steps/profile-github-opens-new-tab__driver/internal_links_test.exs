@@ -48,7 +48,7 @@ defmodule ProfileGithubOpensNewTab.InternalLinksTest do
             "/u/#{owner.id}/drops",
             "/u/#{owner.id}/comments",
             "/",
-            "/d/#{drop.short_id}"
+            "/d/#{drop.short_id}/#{drop.slug}"
           ] do
         assert expected in hrefs, "#{who}: link #{expected} missing or rewritten: #{inspect(hrefs)}"
       end

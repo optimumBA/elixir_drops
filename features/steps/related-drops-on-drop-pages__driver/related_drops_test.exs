@@ -152,7 +152,7 @@ defmodule RelatedDropsOnDropPages.RelatedDropsTest do
         body: "Completely isolated topic."
       )
 
-    {resp, queries} = record_queries(fn -> get(conn, "/d/#{source.short_id}") end)
+    {resp, queries} = record_queries(fn -> get(conn, "/d/#{source.short_id}/#{source.slug}") end)
     html = html_response(resp, 200)
     doc = Floki.parse_document!(html)
 
@@ -162,7 +162,7 @@ defmodule RelatedDropsOnDropPages.RelatedDropsTest do
     section_text = Floki.text(section)
     assert section_text =~ "Related Drops"
 
-    assert [link] = Floki.find(section, ~s(a[href="/d/#{related.short_id}"]))
+    assert [link] = Floki.find(section, ~s(a[href="/d/#{related.short_id}/#{related.slug}"]))
     assert String.trim(Floki.text(link)) == related.title
     assert section_text =~ "Use temporary restarts for workers."
     refute section_text =~ "**"
@@ -176,7 +176,7 @@ defmodule RelatedDropsOnDropPages.RelatedDropsTest do
     assert body_pos < related_pos and related_pos < newsletter_pos,
            "#related-drops must appear between #drop-body and #drop-newsletter-form"
 
-    lonely_html = conn |> get("/d/#{lonely.short_id}") |> html_response(200)
+    lonely_html = conn |> get("/d/#{lonely.short_id}/#{lonely.slug}") |> html_response(200)
     lonely_doc = Floki.parse_document!(lonely_html)
     assert Floki.find(lonely_doc, "#related-drops") == []
     refute lonely_html =~ ~s(id="related-drops")
@@ -193,7 +193,7 @@ defmodule RelatedDropsOnDropPages.RelatedDropsTest do
       record_queries(fn -> apply(Drops, :list_related_drops, [source, 3]) end)
 
     {small_conn, small_page_queries} =
-      record_queries(fn -> get(conn, "/d/#{source.short_id}") end)
+      record_queries(fn -> get(conn, "/d/#{source.short_id}/#{source.slug}") end)
 
     seed_scale(peer, 6..50)
 
@@ -201,7 +201,7 @@ defmodule RelatedDropsOnDropPages.RelatedDropsTest do
       record_queries(fn -> apply(Drops, :list_related_drops, [source, 3]) end)
 
     {large_conn, large_page_queries} =
-      record_queries(fn -> get(conn, "/d/#{source.short_id}") end)
+      record_queries(fn -> get(conn, "/d/#{source.short_id}/#{source.slug}") end)
 
     assert length(small_list) == 3
     assert length(large_list) == 3

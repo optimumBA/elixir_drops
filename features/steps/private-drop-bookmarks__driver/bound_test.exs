@@ -19,7 +19,7 @@ defmodule PrivateDropBookmarks.BoundTest do
 
     for i <- 1..size do
       drop = drop_fixture(%Drop{}, author, %{title: "BMB #{size} #{S.pad(i)} drop"})
-      {:ok, page, html} = live(me_conn, "/d/#{drop.short_id}")
+      {:ok, page, html} = live(me_conn, "/d/#{drop.short_id}/#{drop.slug}")
       S.click_page(page, html)
     end
 

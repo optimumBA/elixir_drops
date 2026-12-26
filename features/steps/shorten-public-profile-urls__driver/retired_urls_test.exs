@@ -43,7 +43,7 @@ defmodule ShortenPublicProfileUrls.RetiredUrlsTest do
     assert_404_no_redirect!(conn, "/u/#{unknown_short_id}/comments")
 
     # Existing /d/<short-id> Drop URL still resolves with HTTP 200 to its Drop.
-    {drop_status, _headers, drop_body} = http_get(conn, "/d/#{drop.short_id}")
+    {drop_status, _headers, drop_body} = http_get(conn, "/d/#{drop.short_id}/#{drop.slug}")
     assert drop_status == 200, "expected /d/#{drop.short_id} to return 200, got #{drop_status}"
     assert drop_body =~ "Still Resolving Drop"
   end

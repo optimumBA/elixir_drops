@@ -21,7 +21,7 @@ defmodule ElixirDropsWeb.TopicControllerTest do
       document = topic_document(conn, "elixir")
 
       links = Floki.attribute(document, "li a", "href")
-      assert links == ["/d/#{newer.short_id}", "/d/#{older.short_id}"]
+      assert links == ["/d/#{newer.short_id}/#{newer.slug}", "/d/#{older.short_id}/#{older.slug}"]
 
       for hidden <- [pending, failed, other] do
         refute Floki.text(document) =~ hidden.title

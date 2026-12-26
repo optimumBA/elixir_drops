@@ -46,7 +46,7 @@ defmodule PrivateDropBookmarks.StateTest do
     assert S.bookmark_count(html) == nil, "the homepage shows no aggregate count"
 
     # The Drop page shows it saved, in the action row (not in the three-dot menu), with a count of 1.
-    {:ok, _page, page_html} = live(me_conn, "/d/#{alpha.short_id}")
+    {:ok, _page, page_html} = live(me_conn, "/d/#{alpha.short_id}/#{alpha.slug}")
     assert S.page_state(page_html) == "saved"
     assert S.buttons(Floki.find(S.doc(page_html), ".menu-panel")) == []
     assert S.bookmark_count(page_html) == 1
@@ -77,23 +77,23 @@ defmodule PrivateDropBookmarks.StateTest do
     assert S.titles(list) == [@mine]
 
     # Count reflects saves by different accounts and removals; nothing at zero.
-    {:ok, other_page, other_html} = live(other_conn, "/d/#{alpha.short_id}")
+    {:ok, other_page, other_html} = live(other_conn, "/d/#{alpha.short_id}/#{alpha.slug}")
     assert S.bookmark_count(other_html) == nil
     assert S.page_state(other_html) == "unsaved"
     S.click_page(other_page, other_html)
-    {:ok, page, page_html} = live(me_conn, "/d/#{alpha.short_id}")
+    {:ok, page, page_html} = live(me_conn, "/d/#{alpha.short_id}/#{alpha.slug}")
     S.click_page(page, page_html)
-    {:ok, _, guest_html} = live(build_conn(), "/d/#{alpha.short_id}")
+    {:ok, _, guest_html} = live(build_conn(), "/d/#{alpha.short_id}/#{alpha.slug}")
     assert S.bookmark_count(guest_html) == 2
     assert S.page_state(guest_html) == "unsaved"
-    {:ok, page, page_html} = live(me_conn, "/d/#{alpha.short_id}")
+    {:ok, page, page_html} = live(me_conn, "/d/#{alpha.short_id}/#{alpha.slug}")
     assert S.page_state(page_html) == "saved"
     html = S.click_page(page, page_html)
     assert S.page_state(html) == "unsaved"
-    {:ok, other_page, other_html} = live(other_conn, "/d/#{alpha.short_id}")
+    {:ok, other_page, other_html} = live(other_conn, "/d/#{alpha.short_id}/#{alpha.slug}")
     assert S.bookmark_count(other_html) == 1
     S.click_page(other_page, other_html)
-    {:ok, _, guest_html} = live(build_conn(), "/d/#{alpha.short_id}")
+    {:ok, _, guest_html} = live(build_conn(), "/d/#{alpha.short_id}/#{alpha.slug}")
     assert S.bookmark_count(guest_html) == nil
 
     # Remove from Bookmarks itself: the card leaves the list and the homepage agrees.

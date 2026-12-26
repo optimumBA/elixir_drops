@@ -85,7 +85,7 @@ defmodule ElixirDropsWeb.Features.MobileUserExperienceTest do
       |> resize_window(375, 667)
 
       # Navigate to the drop (drop cards aren't directly clickable)
-      |> visit("/d/#{mobile_drop.short_id}")
+      |> visit("/d/#{mobile_drop.short_id}/#{mobile_drop.slug}")
 
       # Full content should be readable on mobile
       |> assert_has("h1", text: mobile_drop.title)
@@ -225,7 +225,7 @@ defmodule ElixirDropsWeb.Features.MobileUserExperienceTest do
 
       conn
       |> sign_in_user(user)
-      |> visit("/d/#{drop.short_id}")
+      |> visit("/d/#{drop.short_id}/#{drop.slug}")
       |> resize_window(375, 667)
 
       # Edit button should be touch-friendly
@@ -237,7 +237,7 @@ defmodule ElixirDropsWeb.Features.MobileUserExperienceTest do
       |> fill_in("Title", with: "Mobile Edited Drop")
       |> fill_in("Body", with: "def mobile_edit, do: :after")
       |> click("button[type='submit']")
-      |> assert_path("/d/#{drop.short_id}")
+      |> assert_path("/d/#{drop.short_id}/mobile-edited-drop")
       |> assert_has("h1", text: "Mobile Edited Drop")
     end
   end
@@ -289,7 +289,7 @@ defmodule ElixirDropsWeb.Features.MobileUserExperienceTest do
       |> assert_has(".drop-card", text: search_drop.title)
 
       # Navigate to the drop directly (drop cards aren't clickable)
-      |> visit("/d/#{search_drop.short_id}")
+      |> visit("/d/#{search_drop.short_id}/#{search_drop.slug}")
       |> assert_has("h1", text: search_drop.title)
     end
 

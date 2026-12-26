@@ -13,7 +13,7 @@ defmodule PrivateDropBookmarks.ListTest do
   defp title(i), do: "BML #{S.pad(i)} drop"
 
   defp save(conn, drop) do
-    {:ok, page, html} = live(conn, "/d/#{drop.short_id}")
+    {:ok, page, html} = live(conn, "/d/#{drop.short_id}/#{drop.slug}")
     assert S.page_state(html) == "unsaved"
     html = S.click_page(page, html)
     assert S.page_state(html) == "saved"
@@ -21,7 +21,7 @@ defmodule PrivateDropBookmarks.ListTest do
   end
 
   defp unsave(conn, drop) do
-    {:ok, page, html} = live(conn, "/d/#{drop.short_id}")
+    {:ok, page, html} = live(conn, "/d/#{drop.short_id}/#{drop.slug}")
     assert S.page_state(html) == "saved"
     S.click_page(page, html)
     Process.sleep(25)

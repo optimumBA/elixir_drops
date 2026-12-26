@@ -52,12 +52,12 @@ defmodule CrawlableArchiveEntry20261121.ArchiveReachTest do
     archive_links = anchors(archive_html)
 
     for drop <- drops do
-      assert {drop.title, "/d/#{drop.short_id}"} in archive_links,
+      assert {drop.title, "/d/#{drop.short_id}/#{drop.slug}"} in archive_links,
              "archive does not link #{drop.title}"
     end
 
     # The older article's URL still serves its article.
-    article_html = html_response(get(conn, ~p"/d/#{oldest.short_id}"), 200)
+    article_html = html_response(get(conn, ~p"/d/#{oldest.short_id}/#{oldest.slug}"), 200)
     assert article_html =~ oldest.title
   end
 end

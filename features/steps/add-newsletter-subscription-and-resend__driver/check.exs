@@ -317,9 +317,9 @@ defmodule NewsletterAcceptanceDriver do
       assert(arch_st == 200, "Expected 200 on /archive")
       assert_subscribe_form!(arch_body, "/archive")
 
-      {drop_st, drop_body} = dispatch_and_follow(:get, "/d/#{drop.short_id}", %{})
+      {drop_st, drop_body} = dispatch_and_follow(:get, "/d/#{drop.short_id}/#{drop.slug}", %{})
       assert(drop_st == 200, "Expected 200 on /d/#{drop.short_id}")
-      assert_subscribe_form!(drop_body, "/d/#{drop.short_id}")
+      assert_subscribe_form!(drop_body, "/d/#{drop.short_id}/#{drop.slug}")
 
       # 2. /privacy route is NOT added
       priv_conn = get(build_conn(), "/privacy")
@@ -384,7 +384,7 @@ defmodule NewsletterAcceptanceDriver do
           assert(d_arch_st == 200, "Expected /archive 200 when disabled (#{label})")
           assert(not has_subscribe_form?(d_arch_body), "Expected no subscribe form on /archive when disabled (#{label})")
 
-          {d_drop_st, d_drop_body} = dispatch_and_follow(:get, "/d/#{drop.short_id}", %{})
+          {d_drop_st, d_drop_body} = dispatch_and_follow(:get, "/d/#{drop.short_id}/#{drop.slug}", %{})
           assert(d_drop_st == 200, "Expected /d/:short_id 200 when disabled (#{label})")
           assert(not has_subscribe_form?(d_drop_body), "Expected no subscribe form on /d/:short_id when disabled (#{label})")
 

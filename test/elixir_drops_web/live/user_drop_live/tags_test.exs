@@ -40,7 +40,7 @@ defmodule ElixirDropsWeb.UserDropLive.TagsTest do
 
       drop = Repo.get_by!(Drop, title: "Tagged")
       assert drop.tags == ["phoenix-liveview", "ecto"]
-      assert_redirect(live, ~p"/d/#{drop.short_id}")
+      assert_redirect(live, ~p"/d/#{drop.short_id}/#{drop.slug}")
     end
 
     test "shows the error of a refused tag and saves nothing", %{conn: conn} do
@@ -108,11 +108,11 @@ defmodule ElixirDropsWeb.UserDropLive.TagsTest do
     end
   end
 
-  describe "/d/:short_id" do
+  describe "/d/:short_id/:slug" do
     test "links each tag", %{conn: conn, user: user} do
       drop = drop_fixture(%Drop{}, user, %{tags: ["oban", "ecto"]})
 
-      {:ok, live, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, live, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       assert has_element?(live, ~s|a[href="/tags/oban"]|, "oban")
       assert has_element?(live, ~s|a[href="/tags/ecto"]|, "ecto")
@@ -121,7 +121,7 @@ defmodule ElixirDropsWeb.UserDropLive.TagsTest do
     test "does not show topics without tags", %{conn: conn, user: user} do
       drop = drop_fixture(user)
 
-      {:ok, live, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, live, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       refute has_element?(live, ~s|a[href^="/tags/"]|)
       refute has_element?(live, ~s|ul[aria-label="Topics"]|)

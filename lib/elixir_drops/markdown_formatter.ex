@@ -31,7 +31,7 @@ defmodule ElixirDrops.MarkdownFormatter do
       format_date(drop.inserted_at),
       "\n",
       "URL: ",
-      url(~p"/d/#{drop.short_id}"),
+      url(~p"/d/#{drop.short_id}/#{drop.slug}"),
       "\n"
     ])
   end

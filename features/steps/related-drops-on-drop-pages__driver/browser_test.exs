@@ -34,8 +34,8 @@ defmodule RelatedDropsOnDropPages.BrowserTest do
         screenshot: %{status: :completed}
       })
 
-    source_path = "/d/#{source.short_id}"
-    related_path = "/d/#{related.short_id}"
+    source_path = "/d/#{source.short_id}/#{source.slug}"
+    related_path = "/d/#{related.short_id}/#{related.slug}"
     related_link_selector = ~s(#related-drops a[href="#{related_path}"])
 
     conn

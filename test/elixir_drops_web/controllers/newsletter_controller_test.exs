@@ -77,7 +77,7 @@ defmodule ElixirDropsWeb.NewsletterControllerTest do
 
       drop_html =
         build_conn()
-        |> get(~p"/d/#{drop.short_id}")
+        |> get(~p"/d/#{drop.short_id}/#{drop.slug}")
         |> html_response(200)
 
       refute drop_html =~ ~s(action="/subscribe")

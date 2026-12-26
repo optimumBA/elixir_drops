@@ -39,7 +39,7 @@ defmodule SearchWorksOnEveryPageThatShowsItTest do
   defp pages(%{author: author, drop: drop}) do
     %{
       home: ~p"/",
-      drop: ~p"/d/#{drop.short_id}",
+      drop: ~p"/d/#{drop.short_id}/#{drop.slug}",
       bookmarks: ~p"/bookmarks",
       profile: ~p"/u/#{author.short_id}/drops"
     }
@@ -86,7 +86,7 @@ defmodule SearchWorksOnEveryPageThatShowsItTest do
   end
 
   defp survives_every_event(conn, drop, extra) do
-    view = open(conn, ~p"/d/#{drop.short_id}")
+    view = open(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
     pid = view.pid
 
     events =
@@ -342,7 +342,7 @@ defmodule SearchWorksOnEveryPageThatShowsItTest do
     end
 
     conn = sign_in_user(context.conn, context.reader)
-    view = open(conn, ~p"/d/#{context.drop.short_id}")
+    view = open(conn, ~p"/d/#{context.drop.short_id}/#{context.drop.slug}")
     submit(view, "zzmany")
     await_tracking()
 

@@ -30,12 +30,10 @@ defmodule ElixirDropsWeb.MarkdownController do
 
   @spec show(conn(), params()) :: conn()
   def show(conn, %{"short_id" => short_id}) do
-    conn = put_html_canonical(conn, url(~p"/d/#{short_id}"))
-
     # Cache-first pattern: Check cache before hitting database
     case MarkdownCache.get_cached_drop_content(short_id) do
-      {:hit, cached_content} ->
-        serve_markdown(conn, cached_content)
+      {:hit, {slug, content}} ->
+        serve_drop_markdown(conn, short_id, slug, content)
 
       :miss ->
         handle_cache_miss_for_drop(conn, short_id)
@@ -63,6 +61,12 @@ defmodule ElixirDropsWeb.MarkdownController do
     |> text(content)
   end
 
+  defp serve_drop_markdown(conn, short_id, slug, content) do
+    conn
+    |> put_html_canonical(url(~p"/d/#{short_id}/#{slug}"))
+    |> serve_markdown(content)
+  end
+
   defp put_html_canonical(conn, canonical_url) do
     put_resp_header(conn, "link", "<#{canonical_url}>; rel=\"canonical\"")
   end
@@ -70,15 +74,18 @@ defmodule ElixirDropsWeb.MarkdownController do
   defp handle_cache_miss_for_drop(conn, short_id) do
     case Drops.get_drop_by_short_id(short_id) do
       nil ->
-        serve_not_found(conn)
+        # There is no slug to name, so a missing Drop keeps the bare address.
+        conn
+        |> put_html_canonical(url(~p"/d/#{short_id}"))
+        |> serve_not_found()
 
       drop ->
-        markdown_content =
+        {slug, content} =
           MarkdownCache.get_or_generate(:drop, drop, fn ->
-            MarkdownFormatter.format_drop(drop)
+            {drop.slug, MarkdownFormatter.format_drop(drop)}
           end)
 
-        serve_markdown(conn, markdown_content)
+        serve_drop_markdown(conn, short_id, slug, content)
     end
   end
 

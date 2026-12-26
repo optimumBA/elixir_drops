@@ -100,7 +100,7 @@ defmodule ScopeCommentEditsAndRepliesToDropTest do
     before_a = stored(comment_a)
     before_b = stored(comment_b)
 
-    {:ok, view, _html} = live(sign_in_user(conn, user_b), "/d/#{drop.short_id}")
+    {:ok, view, _html} = live(sign_in_user(conn, user_b), "/d/#{drop.short_id}/#{drop.slug}")
 
     view
     |> with_target("#edit-comment-form-#{comment_b.id}")
@@ -117,7 +117,7 @@ defmodule ScopeCommentEditsAndRepliesToDropTest do
     refute html =~ "hijacked text"
     assert html =~ "That comment could not be edited."
 
-    {:ok, view_a, _html} = live(sign_in_user(conn, user_a), "/d/#{drop.short_id}")
+    {:ok, view_a, _html} = live(sign_in_user(conn, user_a), "/d/#{drop.short_id}/#{drop.slug}")
 
     view_a
     |> form("#edit-comment-form-#{comment_a.id}", comment: %{body: "alpha revised"})

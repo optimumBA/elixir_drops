@@ -116,7 +116,7 @@ defmodule ElixirDropsWeb.Features.VisitorBrowsingTest do
       |> click_element_with_text(".drop-card h2 a", elixir_drop.title)
       |> wait_for(time: 1)
       # Should navigate to drop view page
-      |> assert_path("/d/#{elixir_drop.short_id}")
+      |> assert_path("/d/#{elixir_drop.short_id}/#{elixir_drop.slug}")
       |> assert_has("h1", text: elixir_drop.title)
 
       # Verify full code is displayed (syntax highlighting not implemented yet)
@@ -130,7 +130,7 @@ defmodule ElixirDropsWeb.Features.VisitorBrowsingTest do
       user: user
     } do
       conn
-      |> visit("/d/#{elixir_drop.short_id}")
+      |> visit("/d/#{elixir_drop.short_id}/#{elixir_drop.slug}")
       # Verify author information is displayed
       |> assert_has("main", text: user.github_username)
       |> assert_has("main", text: "creator")
@@ -144,7 +144,7 @@ defmodule ElixirDropsWeb.Features.VisitorBrowsingTest do
       elixir_drop: elixir_drop
     } do
       conn
-      |> visit("/d/#{elixir_drop.short_id}")
+      |> visit("/d/#{elixir_drop.short_id}/#{elixir_drop.slug}")
       |> assert_has("h1", text: elixir_drop.title)
 
       # Click logo or home link to return
@@ -346,7 +346,7 @@ defmodule ElixirDropsWeb.Features.VisitorBrowsingTest do
       |> assert_has(".drop-card")
       # Navigate to first drop
       |> click_element_with_text(".drop-card h2 a", drop1.title)
-      |> assert_path("/d/#{drop1.short_id}")
+      |> assert_path("/d/#{drop1.short_id}/#{drop1.slug}")
       |> assert_has("h1", text: drop1.title)
 
       # Go back to homepage - click the logo link (first svg in a link)
@@ -357,7 +357,7 @@ defmodule ElixirDropsWeb.Features.VisitorBrowsingTest do
       # Navigate to second drop
       |> click_element_with_text(".drop-card h2 a", drop2.title)
       |> wait_for(time: 1)
-      |> assert_path("/d/#{drop2.short_id}")
+      |> assert_path("/d/#{drop2.short_id}/#{drop2.slug}")
       |> assert_has("h1", text: drop2.title)
 
       # Navigate back to homepage using logo
@@ -371,7 +371,7 @@ defmodule ElixirDropsWeb.Features.VisitorBrowsingTest do
       |> visit(~p"/")
       # Logo should be clickable from homepage
       |> assert_has("a[href='/']")
-      |> visit("/d/#{drop1.short_id}")
+      |> visit("/d/#{drop1.short_id}/#{drop1.slug}")
       # Logo should still be clickable from drop page
       |> assert_has("a[href='/']")
 

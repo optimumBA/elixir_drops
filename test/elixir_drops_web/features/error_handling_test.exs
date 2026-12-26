@@ -120,7 +120,7 @@ defmodule ElixirDropsWeb.Features.ErrorHandlingTest do
       # Fix and submit successfully
       |> fill_in("Title", with: "Edit Error Fixed")
       |> click("button[type='submit']")
-      |> assert_path("/d/#{drop.short_id}")
+      |> assert_path("/d/#{drop.short_id}/edit-error-fixed")
       |> assert_has("h1", text: "Edit Error Fixed")
       |> assert_has(".drop-full-content", text: ":updated_content")
     end
@@ -217,10 +217,10 @@ defmodule ElixirDropsWeb.Features.ErrorHandlingTest do
       |> click("button[type='submit']")
       |> assert_has("h1", text: "Auth Persistence Test")
       |> then(fn session ->
-        # Assert we're on a drop page (any drop page with short_id format)
+        # Assert we're on a drop page (any short_id, with the slug of the title)
         current_path = PhoenixTest.Driver.current_path(session)
 
-        assert String.match?(current_path, ~r/^\/d\/[A-Za-z0-9]+$/),
+        assert String.match?(current_path, ~r/^\/d\/[A-Za-z0-9]+\/auth-persistence-test$/),
                "Expected to be on a drop page, but was on: #{current_path}"
 
         session
@@ -298,7 +298,7 @@ defmodule ElixirDropsWeb.Features.ErrorHandlingTest do
         new_drop = get_latest_drop_by_user(user)
 
         session
-        |> assert_path("/d/#{new_drop.short_id}")
+        |> assert_path("/d/#{new_drop.short_id}/navigation-recovery-test")
         |> assert_has("h1", text: "Navigation Recovery Test")
       end)
     end
@@ -366,7 +366,7 @@ defmodule ElixirDropsWeb.Features.ErrorHandlingTest do
       new_drop = get_latest_drop_by_user(user)
 
       conn
-      |> assert_path("/d/#{new_drop.short_id}")
+      |> assert_path("/d/#{new_drop.short_id}/network-recovery-test-fixed")
       |> assert_has("h1", text: "Network Recovery Test Fixed")
     end
 
@@ -406,7 +406,7 @@ defmodule ElixirDropsWeb.Features.ErrorHandlingTest do
 
       conn
       |> sign_in_user(user)
-      |> visit("/d/#{drop.short_id}")
+      |> visit("/d/#{drop.short_id}/#{drop.slug}")
       |> assert_has("h1", text: drop.title)
 
       # Navigate to edit form
@@ -428,8 +428,8 @@ defmodule ElixirDropsWeb.Features.ErrorHandlingTest do
       |> assert_has("nav", text: user.github_username)
 
       # Navigation should still work
-      |> visit("/d/#{drop.short_id}")
-      |> assert_path("/d/#{drop.short_id}")
+      |> visit("/d/#{drop.short_id}/#{drop.slug}")
+      |> assert_path("/d/#{drop.short_id}/#{drop.slug}")
       |> assert_has("h1", text: drop.title)
     end
   end
@@ -460,7 +460,7 @@ defmodule ElixirDropsWeb.Features.ErrorHandlingTest do
 
       # Submit should work (no actual concurrency conflict in test)
       |> click("button[type='submit']")
-      |> assert_path("/d/#{drop.short_id}")
+      |> assert_path("/d/#{drop.short_id}/concurrent-edit-updated")
       |> assert_has("h1", text: "Concurrent Edit Updated")
       |> assert_has(".drop-full-content", text: ":updated")
     end
@@ -479,8 +479,8 @@ defmodule ElixirDropsWeb.Features.ErrorHandlingTest do
 
       conn
       |> sign_in_user(user)
-      |> visit("/d/#{existing_drop.short_id}")
-      |> assert_path("/d/#{existing_drop.short_id}")
+      |> visit("/d/#{existing_drop.short_id}/#{existing_drop.slug}")
+      |> assert_path("/d/#{existing_drop.short_id}/#{existing_drop.slug}")
       |> assert_has("h1", text: "Integrity Test Drop")
 
       # Get the latest drop for navigation tests
@@ -488,8 +488,8 @@ defmodule ElixirDropsWeb.Features.ErrorHandlingTest do
 
       # Drop should be viewable
       conn
-      |> visit("/d/#{new_drop.short_id}")
-      |> assert_path("/d/#{new_drop.short_id}")
+      |> visit("/d/#{new_drop.short_id}/#{new_drop.slug}")
+      |> assert_path("/d/#{new_drop.short_id}/#{new_drop.slug}")
       |> assert_has("h1", text: "Integrity Test Drop")
       |> assert_has(".drop-full-content", text: "def integrity_test")
 
@@ -521,8 +521,8 @@ defmodule ElixirDropsWeb.Features.ErrorHandlingTest do
 
         conn
         |> sign_in_user(user)
-        |> visit("/d/#{drop.short_id}")
-        |> assert_path("/d/#{drop.short_id}")
+        |> visit("/d/#{drop.short_id}/#{drop.slug}")
+        |> assert_path("/d/#{drop.short_id}/#{drop.slug}")
         # Content should be safely displayed - verify basic elements exist
         |> assert_has("h1", text: "XSS Test:")
         |> assert_has(".drop-full-content")
@@ -547,7 +547,7 @@ defmodule ElixirDropsWeb.Features.ErrorHandlingTest do
       new_drop = get_latest_drop_by_user(user)
 
       conn
-      |> assert_path("/d/#{new_drop.short_id}")
+      |> assert_path("/d/#{new_drop.short_id}/csrf-protection-test")
       |> assert_has("h1", text: "CSRF Protection Test")
     end
   end
@@ -633,7 +633,7 @@ defmodule ElixirDropsWeb.Features.ErrorHandlingTest do
       new_drop = get_latest_drop_by_user(user)
 
       conn
-      |> assert_path("/d/#{new_drop.short_id}")
+      |> assert_path("/d/#{new_drop.short_id}/complex-code-example")
       |> assert_has("h1", text: "Complex Code Example")
     end
 
@@ -651,8 +651,8 @@ defmodule ElixirDropsWeb.Features.ErrorHandlingTest do
 
       conn
       |> sign_in_user(user)
-      |> visit("/d/#{existing_drop.short_id}")
-      |> assert_path("/d/#{existing_drop.short_id}")
+      |> visit("/d/#{existing_drop.short_id}/#{existing_drop.slug}")
+      |> assert_path("/d/#{existing_drop.short_id}/#{existing_drop.slug}")
       |> assert_has("h1", text: "Loading Feedback Test")
     end
 

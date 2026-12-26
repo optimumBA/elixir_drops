@@ -32,7 +32,7 @@ defmodule ElixirDropsWeb.DropLive.RelatedDrops do
           <div>
             <h3 class="text-base font-medium leading-snug text-[#252525]">
               <a
-                href={~p"/d/#{related.short_id}"}
+                href={~p"/d/#{related.short_id}/#{related.slug}"}
                 class="text-[#252525] hover:text-[#5947F1] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5947F1] focus-visible:ring-offset-2 rounded"
               >
                 {related.title}

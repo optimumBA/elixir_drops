@@ -19,7 +19,7 @@ defmodule ElixirDropsWeb.SponsorImpressionTest do
     conn: conn,
     drop: drop
   } do
-    {:ok, view, _html} = live(conn, "/d/#{drop.short_id}")
+    {:ok, view, _html} = live(conn, "/d/#{drop.short_id}/#{drop.slug}")
     assert has_element?(view, "[phx-hook='SponsorImpression'][data-drop-id='#{drop.short_id}']")
 
     payload = %{
@@ -29,7 +29,7 @@ defmodule ElixirDropsWeb.SponsorImpressionTest do
 
     render_hook(view, "sponsor_impression", payload)
     assert Repo.aggregate(SponsorEvent, :count) == 2
-    render_patch(view, "/d/#{drop.short_id}?variant=native")
+    render_patch(view, "/d/#{drop.short_id}/#{drop.slug}?variant=native")
     render_hook(view, "sponsor_impression", payload)
     assert Repo.aggregate(SponsorEvent, :count) == 2
   end
@@ -38,7 +38,7 @@ defmodule ElixirDropsWeb.SponsorImpressionTest do
     conn: conn,
     drop: drop
   } do
-    {:ok, view, _html} = live(conn, "/d/#{drop.short_id}")
+    {:ok, view, _html} = live(conn, "/d/#{drop.short_id}/#{drop.slug}")
 
     for payload <- [
           %{},
@@ -63,7 +63,7 @@ defmodule ElixirDropsWeb.SponsorImpressionTest do
     conn: conn,
     drop: drop
   } do
-    {:ok, view, _html} = live(conn, "/d/#{drop.short_id}")
+    {:ok, view, _html} = live(conn, "/d/#{drop.short_id}/#{drop.slug}")
 
     render_hook(view, "sponsor_impression", %{
       "drop_id" => drop.short_id,
@@ -87,7 +87,7 @@ defmodule ElixirDropsWeb.SponsorImpressionTest do
     Application.put_env(:elixir_drops, :sponsor_qa_github_usernames, [user.github_username])
     on_exit(fn -> Application.put_env(:elixir_drops, :sponsor_qa_github_usernames, old) end)
     signed_in = sign_in_user(conn, user)
-    {:ok, view, _html} = live(signed_in, "/d/#{drop.short_id}")
+    {:ok, view, _html} = live(signed_in, "/d/#{drop.short_id}/#{drop.slug}")
 
     render_hook(view, "sponsor_impression", %{
       "drop_id" => drop.short_id,

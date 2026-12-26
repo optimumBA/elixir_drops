@@ -12,7 +12,9 @@ defmodule ElixirDrops.MarkdownCache do
   @ttl_ms @ttl_minutes * 60 * 1000
 
   @type cache_kind :: atom()
-  @type content :: String.t()
+  @type content :: text() | drop_content()
+  @type drop_content :: {text(), text()}
+  @type text :: String.t()
 
   @doc """
   Gets cached formatted markdown content or generates and caches it.
@@ -47,7 +49,7 @@ defmodule ElixirDrops.MarkdownCache do
 
   This enables cache-first lookup pattern where we check cache before hitting database.
   """
-  @spec get_cached_drop_content(String.t()) :: {:hit, content()} | :miss
+  @spec get_cached_drop_content(text()) :: {:hit, content()} | :miss
   def get_cached_drop_content(short_id) do
     lookup_cached_entries([{{{:drop, short_id, :_}, :"$1", :"$2"}, [], [{{:"$1", :"$2"}}]}])
   end
@@ -79,7 +81,7 @@ defmodule ElixirDrops.MarkdownCache do
   @doc """
   Clears cached content for a specific drop.
   """
-  @spec clear_drop(String.t()) :: :ok
+  @spec clear_drop(text()) :: :ok
   def clear_drop(short_id) do
     case :ets.info(@cache_table) do
       :undefined ->

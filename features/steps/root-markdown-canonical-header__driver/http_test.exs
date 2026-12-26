@@ -63,11 +63,11 @@ defmodule RootMarkdownCanonicalHeader.HttpTest do
   end
 
   test "Drop Markdown keeps naming the Drop page", %{drop: drop} do
-    page = url(~p"/d/#{drop.short_id}")
+    page = url(~p"/d/#{drop.short_id}/#{drop.slug}")
     markdown_path = "/d/#{drop.short_id}.md"
 
     assert_markdown_canonical(get(build_conn(), markdown_path), markdown_path, page)
-    assert_markdown_canonical(get_markdown("/d/#{drop.short_id}"), "negotiated Drop", page)
+    assert_markdown_canonical(get_markdown("/d/#{drop.short_id}/#{drop.slug}"), "negotiated Drop", page)
   end
 
   test "the root HTML page keeps its canonical link" do

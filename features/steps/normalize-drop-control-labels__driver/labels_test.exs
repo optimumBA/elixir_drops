@@ -25,7 +25,7 @@ defmodule NormalizeDropControlLabels.LabelsTest do
   end
 
   test "owner edit action in the Drop page menu reads Edit Drop", %{owner: conn, drop: drop} do
-    html = page(conn, ~p"/d/#{drop.short_id}")
+    html = page(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
     assert edit_texts(html, drop) != [], "no edit action rendered in the Drop page menu"
     assert Enum.uniq(edit_texts(html, drop)) == ["Edit Drop"]
@@ -55,7 +55,7 @@ defmodule NormalizeDropControlLabels.LabelsTest do
     other: other,
     drop: drop
   } do
-    for conn <- [guest, other], path <- [~p"/", ~p"/d/#{drop.short_id}"] do
+    for conn <- [guest, other], path <- [~p"/", ~p"/d/#{drop.short_id}/#{drop.slug}"] do
       html = page(conn, path)
 
       assert texts(html, "a[href$='/edit']") == [], "edit action offered on #{path}"
@@ -100,8 +100,8 @@ defmodule NormalizeDropControlLabels.LabelsTest do
       {"signed-in home", page(owner, ~p"/"), [:desktop, :overlay]},
       {"signed-in Bookmarks", page(owner, ~p"/bookmarks"), [:desktop, :overlay]},
       {"signed-in profile", page(owner, ~p"/profile"), [:desktop, :overlay, :header]},
-      {"guest Drop page", page(guest, ~p"/d/#{drop.short_id}"), [:overlay]},
-      {"signed-in Drop page", page(owner, ~p"/d/#{drop.short_id}"), [:overlay]}
+      {"guest Drop page", page(guest, ~p"/d/#{drop.short_id}/#{drop.slug}"), [:overlay]},
+      {"signed-in Drop page", page(owner, ~p"/d/#{drop.short_id}/#{drop.slug}"), [:overlay]}
     ]
   end
 

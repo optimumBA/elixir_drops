@@ -70,7 +70,7 @@ defmodule ElixirDropsWeb.Features.UserDropManagementTest do
     } do
       conn
       |> sign_in_user(user)
-      |> visit("/d/#{existing_drop.short_id}")
+      |> visit("/d/#{existing_drop.short_id}/#{existing_drop.slug}")
 
       # Should see edit button for own drop
       |> assert_has("a[href='/drops/#{existing_drop.short_id}/edit']", text: "Edit")
@@ -87,7 +87,7 @@ defmodule ElixirDropsWeb.Features.UserDropManagementTest do
       # Test basic navigation and click functionality
       conn
       |> sign_in_user(user)
-      |> visit("/d/#{existing_drop.short_id}")
+      |> visit("/d/#{existing_drop.short_id}/#{existing_drop.slug}")
       # Basic element check
       |> assert_has("html")
     end
@@ -139,7 +139,7 @@ defmodule ElixirDropsWeb.Features.UserDropManagementTest do
       |> click("button[type='submit']")
 
       # Should redirect to drop view page
-      |> assert_path("/d/#{editable_drop.short_id}")
+      |> assert_path("/d/#{editable_drop.short_id}/updated-title-pattern-matching")
 
       # Should show updated content
       |> assert_has("h1", text: "Updated Title - Pattern Matching")
@@ -161,7 +161,7 @@ defmodule ElixirDropsWeb.Features.UserDropManagementTest do
       # Leave code unchanged
 
       |> click("button[type='submit']")
-      |> assert_path("/d/#{editable_drop.short_id}")
+      |> assert_path("/d/#{editable_drop.short_id}/new-title-only")
       |> assert_has("h1", text: "New Title Only")
 
       # Original code should be preserved
@@ -191,7 +191,7 @@ defmodule ElixirDropsWeb.Features.UserDropManagementTest do
       # Leave title unchanged
 
       |> click("button[type='submit']")
-      |> assert_path("/d/#{editable_drop.short_id}")
+      |> assert_path("/d/#{editable_drop.short_id}/#{editable_drop.slug}")
 
       # Original title should be preserved
       |> assert_has("h1", text: "Original Title")
@@ -246,13 +246,13 @@ defmodule ElixirDropsWeb.Features.UserDropManagementTest do
       # Owner should see edit button
       conn
       |> sign_in_user(owner)
-      |> visit("/d/#{owned_drop.short_id}")
+      |> visit("/d/#{owned_drop.short_id}/#{owned_drop.slug}")
       |> assert_has("a", text: "Edit")
 
       # Other user should NOT see edit button
       conn
       |> sign_in_user(other_user)
-      |> visit("/d/#{owned_drop.short_id}")
+      |> visit("/d/#{owned_drop.short_id}/#{owned_drop.slug}")
       |> refute_has("a", text: "Edit")
     end
 
@@ -292,7 +292,7 @@ defmodule ElixirDropsWeb.Features.UserDropManagementTest do
       # Should be able to update successfully
       |> fill_in("Title", with: "Updated by Owner")
       |> click("button[type='submit']")
-      |> assert_path("/d/#{owned_drop.short_id}")
+      |> assert_path("/d/#{owned_drop.short_id}/updated-by-owner")
       |> assert_has("h1", text: "Updated by Owner")
     end
   end
@@ -358,8 +358,8 @@ defmodule ElixirDropsWeb.Features.UserDropManagementTest do
       |> visit(~p"/profile")
 
       # Navigate directly to the drop
-      |> visit("/d/#{drop2.short_id}")
-      |> assert_path("/d/#{drop2.short_id}")
+      |> visit("/d/#{drop2.short_id}/#{drop2.slug}")
+      |> assert_path("/d/#{drop2.short_id}/#{drop2.slug}")
       |> assert_has("h1", text: drop2.title)
       |> assert_has(".drop-full-content", text: "def second")
     end
@@ -374,8 +374,8 @@ defmodule ElixirDropsWeb.Features.UserDropManagementTest do
       |> visit(~p"/profile")
 
       # Navigate directly to drop view
-      |> visit("/d/#{drop1.short_id}")
-      |> assert_path("/d/#{drop1.short_id}")
+      |> visit("/d/#{drop1.short_id}/#{drop1.slug}")
+      |> assert_path("/d/#{drop1.short_id}/#{drop1.slug}")
 
       # Then to edit form
       |> click("a[href*=\"/edit\"]")
@@ -425,7 +425,7 @@ defmodule ElixirDropsWeb.Features.UserDropManagementTest do
       |> click("button[type='submit']")
 
       # Should show success message
-      |> assert_path("/d/#{test_drop.short_id}")
+      |> assert_path("/d/#{test_drop.short_id}/successfully-updated-drop")
 
       # Content should be updated
       |> assert_has("h1", text: "Successfully Updated Drop")
@@ -478,8 +478,8 @@ defmodule ElixirDropsWeb.Features.UserDropManagementTest do
       |> assert_path("/profile")
 
       # Navigate back to the drop directly
-      |> visit("/d/#{test_drop.short_id}")
-      |> assert_path("/d/#{test_drop.short_id}")
+      |> visit("/d/#{test_drop.short_id}/#{test_drop.slug}")
+      |> assert_path("/d/#{test_drop.short_id}/#{test_drop.slug}")
 
       # Should show original content (not changed)
       |> assert_has("h1", text: test_drop.title)
@@ -533,8 +533,8 @@ defmodule ElixirDropsWeb.Features.UserDropManagementTest do
       |> assert_has(".drop-card", text: nav_drop.title)
 
       # Go to drop view directly
-      |> visit("/d/#{nav_drop.short_id}")
-      |> assert_path("/d/#{nav_drop.short_id}")
+      |> visit("/d/#{nav_drop.short_id}/#{nav_drop.slug}")
+      |> assert_path("/d/#{nav_drop.short_id}/#{nav_drop.slug}")
       |> assert_has("h1", text: nav_drop.title)
 
       # Go to edit form
@@ -552,8 +552,8 @@ defmodule ElixirDropsWeb.Features.UserDropManagementTest do
       |> assert_has("a", text: "My drops")
 
       # Navigate to drop view again directly
-      |> visit("/d/#{nav_drop.short_id}")
-      |> assert_path("/d/#{nav_drop.short_id}")
+      |> visit("/d/#{nav_drop.short_id}/#{nav_drop.slug}")
+      |> assert_path("/d/#{nav_drop.short_id}/#{nav_drop.slug}")
       |> assert_has("h1", text: nav_drop.title)
     end
 
@@ -573,7 +573,7 @@ defmodule ElixirDropsWeb.Features.UserDropManagementTest do
       |> click("button[type='submit']")
 
       # Should still be authenticated after update
-      |> assert_path("/d/#{nav_drop.short_id}")
+      |> assert_path("/d/#{nav_drop.short_id}/session-test-update")
       # Navigation contains user info when logged in
       |> assert_has("nav")
       |> visit(~p"/profile")
@@ -636,7 +636,7 @@ defmodule ElixirDropsWeb.Features.UserDropManagementTest do
       |> click("button[type='submit']")
 
       # Complex formatting should be preserved in the updated drop
-      |> assert_path("/d/#{formatted_drop.short_id}")
+      |> assert_path("/d/#{formatted_drop.short_id}/updated-formatting-test-drop")
       |> assert_has(".drop-full-content", text: "defmodule FormattingTest")
       |> assert_has(".drop-full-content", text: "@doc")
       |> assert_has(".drop-full-content", text: "Multi-line documentation")
@@ -670,7 +670,7 @@ defmodule ElixirDropsWeb.Features.UserDropManagementTest do
       |> click("button[type='submit']")
 
       # Special characters should be properly encoded and displayed
-      |> assert_path("/d/#{formatted_drop.short_id}")
+      |> assert_path("/d/#{formatted_drop.short_id}/special-aou-script-alert-test-script")
       |> assert_has("h1", text: "Special: äöü")
       |> assert_has(".drop-full-content", text: "äöü ñ çğş")
       |> assert_has(".drop-full-content", text: "String.replace")

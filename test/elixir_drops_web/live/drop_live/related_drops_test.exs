@@ -14,7 +14,7 @@ defmodule ElixirDropsWeb.DropLive.RelatedDropsTest do
     }
   end
 
-  describe "/d/:short_id related drops" do
+  describe "/d/:short_id/:slug related drops" do
     test "renders section between body and newsletter with links, plain summaries and author", %{
       conn: conn,
       author: author,
@@ -38,7 +38,7 @@ defmodule ElixirDropsWeb.DropLive.RelatedDropsTest do
 
       html =
         conn
-        |> get(~p"/d/#{source.short_id}")
+        |> get(~p"/d/#{source.short_id}/#{source.slug}")
         |> html_response(200)
 
       doc = Floki.parse_document!(html)
@@ -47,7 +47,7 @@ defmodule ElixirDropsWeb.DropLive.RelatedDropsTest do
       section_text = Floki.text(section)
       assert section_text =~ "Related Drops"
 
-      assert [link] = Floki.find(section, ~s(a[href="/d/#{related.short_id}"]))
+      assert [link] = Floki.find(section, ~s(a[href="/d/#{related.short_id}/#{related.slug}"]))
 
       assert link
              |> Floki.text()
@@ -65,11 +65,11 @@ defmodule ElixirDropsWeb.DropLive.RelatedDropsTest do
 
       assert body_pos < related_pos and related_pos < newsletter_pos
 
-      {:ok, view, _live_html} = live(conn, ~p"/d/#{source.short_id}")
+      {:ok, view, _live_html} = live(conn, ~p"/d/#{source.short_id}/#{source.slug}")
 
       assert has_element?(
                view,
-               ~s(section#related-drops a[href="/d/#{related.short_id}"]),
+               ~s(section#related-drops a[href="/d/#{related.short_id}/#{related.slug}"]),
                related.title
              )
     end
@@ -82,7 +82,7 @@ defmodule ElixirDropsWeb.DropLive.RelatedDropsTest do
 
       html =
         conn
-        |> get(~p"/d/#{lonely.short_id}")
+        |> get(~p"/d/#{lonely.short_id}/#{lonely.slug}")
         |> html_response(200)
 
       doc = Floki.parse_document!(html)
@@ -90,7 +90,7 @@ defmodule ElixirDropsWeb.DropLive.RelatedDropsTest do
       assert Floki.find(doc, "#related-drops") == []
       refute html =~ ~s(id="related-drops")
 
-      {:ok, view, _live_html} = live(conn, ~p"/d/#{lonely.short_id}")
+      {:ok, view, _live_html} = live(conn, ~p"/d/#{lonely.short_id}/#{lonely.slug}")
       refute has_element?(view, "#related-drops")
     end
   end

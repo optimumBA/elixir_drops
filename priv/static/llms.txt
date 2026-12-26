@@ -12,7 +12,7 @@
 ## Drops as Markdown
 
 Each Drop is available as Markdown at `/d/<short_id>.md`, where `<short_id>` is the
-last part of the Drop's page address.
+segment after `/d/` in the Drop's page address, `/d/<short_id>/<slug>`.
 
 The home page, the archive and each Drop page also answer with Markdown when the
 request sends `Accept: text/markdown`.

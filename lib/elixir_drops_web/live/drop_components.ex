@@ -221,7 +221,7 @@ defmodule ElixirDropsWeb.DropComponents do
       <div class="drop-content">
         <h2 class="drop-title">
           <.link
-            navigate={~p"/d/#{@drop.short_id}"}
+            navigate={~p"/d/#{@drop.short_id}/#{@drop.slug}"}
             class="after:absolute after:inset-0 after:content-['']"
           >
             {@drop.title}
@@ -283,11 +283,16 @@ defmodule ElixirDropsWeb.DropComponents do
                 bookmarked={@drop.bookmarked}
                 id={@drop.id}
                 short_id={@drop.short_id}
+                slug={@drop.slug}
                 signed_in?={@user_id != nil}
               />
             </div>
           <% else %>
-            <.drop_card_action_default id={"#{@drop.id}-main"} short_id={@drop.short_id} />
+            <.drop_card_action_default
+              id={"#{@drop.id}-main"}
+              short_id={@drop.short_id}
+              slug={@drop.slug}
+            />
           <% end %>
         </div>
       </div>
@@ -379,7 +384,7 @@ defmodule ElixirDropsWeb.DropComponents do
               class="flex items-center gap-2 text-[#6b6b6b] hover:text-[#5947F1] cursor-pointer"
               id={"single-drop-copy-link-#{@drop.id}"}
               aria-label="Copy link"
-              data-clipboard-text={url(~p"/d/#{@drop.short_id}")}
+              data-clipboard-text={url(~p"/d/#{@drop.short_id}/#{@drop.slug}")}
               phx-hook="CopyToClipboard"
             >
               <.icon name="hero-link" class="h-5 w-5" />
@@ -1371,6 +1376,7 @@ defmodule ElixirDropsWeb.DropComponents do
   attr :id, :string, required: true
   attr :short_id, :string, required: true
   attr :signed_in?, :boolean, default: false
+  attr :slug, :string, required: true
 
   defp drop_card_menu(assigns) do
     ~H"""
@@ -1390,7 +1396,7 @@ defmodule ElixirDropsWeb.DropComponents do
       <button
         type="button"
         id={"card-copy-link-menu-#{@id}"}
-        data-clipboard-text={url(~p"/d/#{@short_id}")}
+        data-clipboard-text={url(~p"/d/#{@short_id}/#{@slug}")}
         phx-hook="CopyToClipboard"
         class="menu-row"
       >
@@ -1423,10 +1429,11 @@ defmodule ElixirDropsWeb.DropComponents do
   end
 
   defp navigate_to_comment_page(comment, nil),
-    do: ~p"/d/#{comment.drop.short_id}/?comment_id=#{comment.id}"
+    do: ~p"/d/#{comment.drop.short_id}/#{comment.drop.slug}?comment_id=#{comment.id}"
 
   defp navigate_to_comment_page(comment, parent_id),
-    do: ~p"/d/#{comment.drop.short_id}/?comment_parent_id=#{parent_id}&comment_id=#{comment.id}"
+    do:
+      ~p"/d/#{comment.drop.short_id}/#{comment.drop.slug}?comment_parent_id=#{parent_id}&comment_id=#{comment.id}"
 
   defp add_body(:comment_on_post), do: "commented on your post"
   defp add_body(:reply_to_comment), do: "replied to your comment on"
@@ -1479,6 +1486,7 @@ defmodule ElixirDropsWeb.DropComponents do
 
   attr :id, :string, required: true
   attr :short_id, :string, required: true
+  attr :slug, :string, required: true
 
   slot :inner_text
 
@@ -1488,7 +1496,7 @@ defmodule ElixirDropsWeb.DropComponents do
       type="button"
       id={"card-copy-link-#{@id}"}
       aria-label="Copy Drop link"
-      data-clipboard-text={url(~p"/d/#{@short_id}")}
+      data-clipboard-text={url(~p"/d/#{@short_id}/#{@slug}")}
       phx-hook="CopyToClipboard"
       class={[
         "relative z-10 text-[#6b6b6b] hover:text-[#5947F1]",

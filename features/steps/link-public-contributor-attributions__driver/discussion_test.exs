@@ -42,7 +42,7 @@ defmodule LinkPublicContributorAttributions.DiscussionTest do
     comment = comment_fixture(drop, commenter, nil, %{body: "top level body"})
     reply = comment_fixture(drop, replier, comment, %{body: "reply body"})
 
-    {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+    {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
     doc = view |> render_async() |> Floki.parse_document!()
 
     comment_node =

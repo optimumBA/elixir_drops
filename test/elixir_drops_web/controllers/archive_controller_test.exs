@@ -58,8 +58,8 @@ defmodule ElixirDropsWeb.ArchiveControllerTest do
     assert html =~ "Subscribe"
     assert html =~ "September 2026"
     assert html =~ "August 2026"
-    assert html =~ "href=\"/d/#{newer_drop.short_id}\""
-    assert html =~ "href=\"/d/#{older_drop.short_id}\""
+    assert html =~ "href=\"/d/#{newer_drop.short_id}/#{newer_drop.slug}\""
+    assert html =~ "href=\"/d/#{older_drop.short_id}/#{older_drop.slug}\""
     assert html =~ user.github_username
     assert html =~ "<time datetime=\"#{NaiveDateTime.to_iso8601(newer_drop.inserted_at)}\">"
 

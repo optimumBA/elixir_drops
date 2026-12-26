@@ -50,7 +50,7 @@ defmodule ElixirDropsWeb.Features.SponsorVisibilityTest do
       conn
       |> visit("/")
       |> viewport(1280, 200)
-      |> visit("/d/#{drop.short_id}")
+      |> visit("/d/#{drop.short_id}/#{drop.slug}")
 
     pause(session, 1200)
     assert count_visible() == 0

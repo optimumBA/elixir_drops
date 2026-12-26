@@ -19,7 +19,7 @@ defmodule PrivateDropBookmarks.PrivacyTest do
     drop = drop_fixture(%Drop{}, author, %{title: @secret})
     saver_conn = sign_in_user(conn, saver)
 
-    {:ok, page, html} = live(saver_conn, "/d/#{drop.short_id}")
+    {:ok, page, html} = live(saver_conn, "/d/#{drop.short_id}/#{drop.slug}")
     S.click_page(page, html)
     {:ok, _, profile} = live(saver_conn, "/profile")
     href = S.bookmarks_href(profile)
@@ -46,7 +46,7 @@ defmodule PrivateDropBookmarks.PrivacyTest do
 
     # Drop page for guests, other accounts and the author: count only, no identity.
     for conn <- [build_conn(), sign_in_user(build_conn(), snoop), sign_in_user(build_conn(), author)] do
-      {:ok, _, shown} = live(conn, "/d/#{drop.short_id}")
+      {:ok, _, shown} = live(conn, "/d/#{drop.short_id}/#{drop.slug}")
       assert S.bookmark_count(shown) == 1
       refute shown =~ "zedsaver"
       refute shown =~ "Zed Saver"

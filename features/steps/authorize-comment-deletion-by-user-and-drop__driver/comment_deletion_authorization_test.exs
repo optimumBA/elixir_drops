@@ -33,7 +33,7 @@ defmodule AuthorizeCommentDeletionByUserAndDropTest do
     before_rows = rows(ids)
     before_counts = counts(drops)
 
-    {:ok, view, _html} = live(conn, "/d/#{viewed_drop.short_id}")
+    {:ok, view, _html} = live(conn, "/d/#{viewed_drop.short_id}/#{viewed_drop.slug}")
     before_html = render(view)
     assert before_html =~ target.body
 
@@ -77,7 +77,7 @@ defmodule AuthorizeCommentDeletionByUserAndDropTest do
     before_rows = rows([drop_x.id, drop_y.id])
     before_counts = counts([drop_x, drop_y])
 
-    {:ok, view, _html} = live(conn, "/d/#{drop_x.short_id}")
+    {:ok, view, _html} = live(conn, "/d/#{drop_x.short_id}/#{drop_x.slug}")
     forge_delete(view, comment_y)
 
     assert Repo.get(Comment, comment_y.id)
@@ -96,7 +96,7 @@ defmodule AuthorizeCommentDeletionByUserAndDropTest do
     _keep = comment_fixture(drop, user_a, nil, %{body: "keep top body"})
     other = comment_fixture(other_drop, user_a, nil, %{body: "other drop body"})
 
-    {:ok, view, _html} = live(sign_in_user(conn, user_a), "/d/#{drop.short_id}")
+    {:ok, view, _html} = live(sign_in_user(conn, user_a), "/d/#{drop.short_id}/#{drop.slug}")
     assert render(view) =~ "delete top body"
 
     send_event(view, comment)
@@ -119,7 +119,7 @@ defmodule AuthorizeCommentDeletionByUserAndDropTest do
     reply = comment_fixture(drop, user_a, parent, %{body: "reply goes body"})
     sibling = comment_fixture(drop, user_b, parent, %{body: "sibling stays body"})
 
-    {:ok, view, _html} = live(sign_in_user(conn, user_a), "/d/#{drop.short_id}")
+    {:ok, view, _html} = live(sign_in_user(conn, user_a), "/d/#{drop.short_id}/#{drop.slug}")
     assert render(view) =~ "reply goes body"
 
     send_event(view, reply)

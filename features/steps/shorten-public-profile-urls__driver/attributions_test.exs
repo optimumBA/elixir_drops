@@ -41,7 +41,7 @@ defmodule ShortenPublicProfileUrls.AttributionsTest do
     parent = comment_fixture(drop, commenter, nil, %{body: "Top-level comment body"})
     reply = comment_fixture(drop, replier, parent, %{body: "Nested reply body"})
 
-    {:ok, _view, html} = live(conn, "/d/#{drop.short_id}")
+    {:ok, _view, html} = live(conn, "/d/#{drop.short_id}/#{drop.slug}")
     doc = Floki.parse_document!(html)
 
     # Comment attribution links point to commenter's short URL, never UUID or another contributor.

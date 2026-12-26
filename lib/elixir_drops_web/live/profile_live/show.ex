@@ -440,9 +440,9 @@ defmodule ElixirDropsWeb.ProfileLive.Show do
   defp comment_date(inserted_at), do: Calendar.strftime(inserted_at, "%b %-d, %Y")
 
   defp discussion_path(%{parent_id: nil} = comment),
-    do: ~p"/d/#{comment.drop.short_id}?comment_id=#{comment.id}"
+    do: ~p"/d/#{comment.drop.short_id}/#{comment.drop.slug}?comment_id=#{comment.id}"
 
   defp discussion_path(comment),
     do:
-      ~p"/d/#{comment.drop.short_id}?comment_parent_id=#{comment.parent_id}&comment_id=#{comment.id}"
+      ~p"/d/#{comment.drop.short_id}/#{comment.drop.slug}?comment_parent_id=#{comment.parent_id}&comment_id=#{comment.id}"
 end

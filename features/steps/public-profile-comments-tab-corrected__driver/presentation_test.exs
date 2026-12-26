@@ -55,7 +55,7 @@ defmodule PublicProfileCommentsTabCorrected.PresentationTest do
     assert Enum.any?(anchors(html), fn {_t, href, _} -> href == "https://example.com/docs" end)
 
     # Drop destination, absolute date, reply context with a short parent excerpt.
-    drop_path = "/d/#{drop.short_id}"
+    drop_path = "/d/#{drop.short_id}/#{drop.slug}"
     titles = Enum.filter(anchors(html), fn {t, _h, _} -> t == "Presentation Drop" end)
     assert length(titles) >= 2
     assert Enum.all?(titles, fn {_t, href, _} -> URI.parse(href).path == drop_path end)

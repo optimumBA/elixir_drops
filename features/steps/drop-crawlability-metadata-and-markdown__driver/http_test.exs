@@ -99,7 +99,7 @@ defmodule DropCrawlabilityMetadataAndMarkdown.HttpTest do
          conn: conn,
          drop: drop
        } do
-    html = conn |> get("/d/#{drop.short_id}") |> html_response(200)
+    html = conn |> get("/d/#{drop.short_id}/#{drop.slug}") |> html_response(200)
 
     refute html =~ "&amp;#39;", "the page double escapes the title"
 
@@ -158,10 +158,10 @@ defmodule DropCrawlabilityMetadataAndMarkdown.HttpTest do
     conn: conn,
     drop: drop
   } do
-    path = "/d/#{drop.short_id}"
+    path = "/d/#{drop.short_id}/#{drop.slug}"
     response = get_as(conn, path, "text/markdown")
 
-    assert_markdown(response, path, url(~p"/d/#{drop.short_id}"))
+    assert_markdown(response, path, url(~p"/d/#{drop.short_id}/#{drop.slug}"))
     assert_varies_on_accept(response, path)
     assert response.resp_body =~ "# #{@title}"
     assert response.resp_body =~ @body
@@ -183,7 +183,7 @@ defmodule DropCrawlabilityMetadataAndMarkdown.HttpTest do
     conn: conn,
     drop: drop
   } do
-    for path <- ["/", "/archive", "/d/#{drop.short_id}"] do
+    for path <- ["/", "/archive", "/d/#{drop.short_id}/#{drop.slug}"] do
       response = get_as(conn, path, "text/html")
 
       assert html_response(response, 200) =~ "<html"
@@ -198,7 +198,7 @@ defmodule DropCrawlabilityMetadataAndMarkdown.HttpTest do
     assert_markdown(get(conn, "/index.md"), "/index.md", url(~p"/archive"))
 
     path = "/d/#{drop.short_id}.md"
-    assert_markdown(get(conn, path), path, url(~p"/d/#{drop.short_id}"))
+    assert_markdown(get(conn, path), path, url(~p"/d/#{drop.short_id}/#{drop.slug}"))
   end
 
   test "every GitHub sign-in link on GET / and on a Drop page has rel nofollow", %{
@@ -207,7 +207,7 @@ defmodule DropCrawlabilityMetadataAndMarkdown.HttpTest do
   } do
     # Guest pages: the navbar and the sign-in dialog; a Drop page adds the comment prompt.
     assert_sign_in_links_nofollow(conn, "/", 2)
-    assert_sign_in_links_nofollow(conn, "/d/#{drop.short_id}", 3)
+    assert_sign_in_links_nofollow(conn, "/d/#{drop.short_id}/#{drop.slug}", 3)
   end
 
   test "GET / asking for text/markdown runs no more queries for 100 Drops than for 10", %{

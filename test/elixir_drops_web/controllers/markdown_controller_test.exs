@@ -20,7 +20,7 @@ defmodule ElixirDropsWeb.MarkdownControllerTest do
              |> Enum.join() =~ "text/markdown"
 
       assert [canonical_link] = get_resp_header(conn, "link")
-      assert canonical_link =~ "/d/#{drop.short_id}"
+      assert canonical_link =~ "/d/#{drop.short_id}/#{drop.slug}"
       assert canonical_link =~ ~s(rel="canonical")
 
       assert response(conn, 200) =~ "# #{drop.title}"
@@ -55,6 +55,10 @@ defmodule ElixirDropsWeb.MarkdownControllerTest do
              |> Enum.join() =~ "text/plain"
 
       assert response(conn, 404) =~ "Drop Not Found"
+
+      assert get_resp_header(conn, "link") == [
+               ~s(<#{ElixirDropsWeb.Endpoint.url()}/d/12345678>; rel="canonical")
+             ]
     end
 
     test "uses cache for subsequent requests", %{conn: conn} do

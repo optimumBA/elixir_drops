@@ -60,7 +60,7 @@ defmodule ElixirDropsWeb.FeedControllerTest do
       assert length(items) == 50
 
       for {item, drop} <- Enum.zip(items, expected_drops) do
-        expected_url = url(~p"/d/#{drop.short_id}")
+        expected_url = url(~p"/d/#{drop.short_id}/#{drop.slug}")
         description = xpath_text(item, ~c"./description")
 
         assert xpath_text(item, ~c"./title") == drop.title

@@ -26,7 +26,7 @@ defmodule ElixirDrops.StructuredDataTest do
       assert decoded["@type"] == "Article"
       assert decoded["headline"] == drop.title
       assert decoded["articleBody"] == drop.body
-      assert decoded["url"] == "https://elixirdrops.net/d/#{drop.short_id}"
+      assert decoded["url"] == "https://elixirdrops.net/d/#{drop.short_id}/#{drop.slug}"
 
       assert decoded["author"]["@type"] == "Person"
       assert decoded["author"]["name"] == drop.user.name
@@ -42,7 +42,9 @@ defmodule ElixirDrops.StructuredDataTest do
       assert decoded["dateModified"] == NaiveDateTime.to_iso8601(drop.updated_at)
 
       assert decoded["mainEntityOfPage"]["@type"] == "WebPage"
-      assert decoded["mainEntityOfPage"]["@id"] == "https://elixirdrops.net/d/#{drop.short_id}"
+
+      assert decoded["mainEntityOfPage"]["@id"] ==
+               "https://elixirdrops.net/d/#{drop.short_id}/#{drop.slug}"
 
       assert is_binary(decoded["description"])
       assert String.length(decoded["description"]) <= 160

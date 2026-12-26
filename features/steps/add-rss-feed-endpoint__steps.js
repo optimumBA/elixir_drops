@@ -216,7 +216,7 @@ Then(
     for (let i = 0; i < expectedDrops.length; i += 1) {
       const item = items[i];
       const drop = expectedDrops[i];
-      const expectedUrl = `${endpointUrl}/d/${drop.short_id}`;
+      const expectedUrl = `${endpointUrl}/d/${drop.short_id}/${drop.slug}`;
 
       assert.equal(item.title, drop.title);
       assert.equal(

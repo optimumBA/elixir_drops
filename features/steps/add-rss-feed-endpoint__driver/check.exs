@@ -55,6 +55,7 @@ defmodule KogenRssDriver do
         Enum.map(expected_drops, fn drop ->
           %{
             short_id: drop.short_id,
+            slug: drop.slug,
             title: drop.title,
             inserted_at_iso: NaiveDateTime.to_iso8601(drop.inserted_at) <> "Z"
           }

@@ -13,6 +13,8 @@ defmodule ElixirDrops.DropsTest do
 
   @moduletag serial: :pubsub
 
+  doctest ElixirDrops.Drops.Drop
+
   @invalid_attrs %{title: nil, body: nil}
   @valid_attrs %{title: "some title", body: "some body"}
 
@@ -313,6 +315,19 @@ defmodule ElixirDrops.DropsTest do
   end
 
   describe "update_drop/3" do
+    test "sets the slug on create, follows the title and fills a blank slug" do
+      user = user_fixture()
+      drop = drop_fixture(%Drop{}, user, %{title: "  --Phoenix 1.8: LiveView & OTP--  "})
+
+      assert drop.slug == "phoenix-1-8-liveview-otp"
+
+      assert {:ok, renamed} = Drops.update_drop(drop, user, %{title: "Łódź ⚡ tips"})
+      assert renamed.slug == "odz-tips"
+
+      changeset = Drop.changeset(%{renamed | slug: ""}, %{body: "Another body"})
+      assert Ecto.Changeset.get_field(changeset, :slug) == "odz-tips"
+    end
+
     setup [:create_drops_setup]
 
     test "updates an existing drop", %{drop: drop, user: user} do

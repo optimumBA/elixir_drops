@@ -118,7 +118,7 @@ defmodule ElixirDrops.Sitemap do
     Enum.map_join(drops, "\n", &drop_element/1)
   end
 
-  defp drop_element(%Drop{short_id: short_id, updated_at: updated_at}) do
+  defp drop_element(%Drop{short_id: short_id, slug: slug, updated_at: updated_at}) do
     last_modified =
       updated_at
       |> NaiveDateTime.to_date()
@@ -126,7 +126,7 @@ defmodule ElixirDrops.Sitemap do
 
     """
     <url>
-      <loc>#{escape_xml(url(~p"/d/#{short_id}"))}</loc>
+      <loc>#{escape_xml(url(~p"/d/#{short_id}/#{slug}"))}</loc>
       <lastmod>#{last_modified}</lastmod>
       <changefreq>monthly</changefreq>
       <priority>0.8</priority>

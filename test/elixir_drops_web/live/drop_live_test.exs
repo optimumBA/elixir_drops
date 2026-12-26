@@ -135,12 +135,12 @@ defmodule ElixirDropsWeb.DropLiveTest do
       refute card_html =~ ~s(role="link")
 
       live
-      |> element("#drop-#{drop.id} h2 a[href='/d/#{drop.short_id}']")
+      |> element("#drop-#{drop.id} h2 a[href='/d/#{drop.short_id}/#{drop.slug}']")
       |> render_click()
 
       {path, _flash} = assert_redirect(live)
 
-      assert path == ~p"/d/#{drop.short_id}"
+      assert path == ~p"/d/#{drop.short_id}/#{drop.slug}"
     end
 
     test "unathorized users cannot edit drops", %{conn: conn} do
@@ -397,7 +397,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
     end
   end
 
-  describe "/d/:short_id" do
+  describe "/d/:short_id/:slug" do
     setup [:create_drops_setup]
 
     test "user can view a drop", %{conn: conn, user: user} do
@@ -411,7 +411,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
           }
         })
 
-      {:ok, _live, html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, _live, html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       {:ok, _time} =
         Timex.format(drop.inserted_at, "{relative}", :relative)
@@ -432,19 +432,19 @@ defmodule ElixirDropsWeb.DropLiveTest do
 
       # Test with drop owner
       conn_owner = sign_in_user(conn, user)
-      {:ok, _live, owner_html} = live(conn_owner, ~p"/d/#{drop.short_id}")
+      {:ok, _live, owner_html} = live(conn_owner, ~p"/d/#{drop.short_id}/#{drop.slug}")
       assert owner_html =~ "Edit"
       assert owner_html =~ ~s(href="/drops/#{drop.short_id}/edit")
 
       # Test with different user
       other_user = user_fixture(%{github_id: 99_999, github_username: "other_user"})
       conn_other = sign_in_user(conn, other_user)
-      {:ok, _live, other_html} = live(conn_other, ~p"/d/#{drop.short_id}")
+      {:ok, _live, other_html} = live(conn_other, ~p"/d/#{drop.short_id}/#{drop.slug}")
       refute other_html =~ "Edit"
       refute other_html =~ ~s(href="/drops/#{drop.short_id}/edit")
 
       # Test with unauthenticated user
-      {:ok, _live, unauth_html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, _live, unauth_html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
       refute unauth_html =~ "Edit"
       refute unauth_html =~ ~s(href="/drops/#{drop.short_id}/edit")
     end
@@ -475,7 +475,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
           }
         })
 
-      {:ok, _live, html} = live(conn, ~p"/d/#{updated_drop.short_id}")
+      {:ok, _live, html} = live(conn, ~p"/d/#{updated_drop.short_id}/#{updated_drop.slug}")
 
       refute html =~ ~r|<div>"Some malicious code"</div>|
       assert html =~ "Drop with script"
@@ -487,7 +487,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
       drop: drop,
       user: user
     } do
-      {:ok, _live, html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, _live, html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
       description = "#{drop.title} — Drop body text ..."
 
       assert html =~ "<meta name=\"twitter:card\" content=\"summary_large_image\"/>"
@@ -499,7 +499,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
       assert html =~ "<meta name=\"twitter:site\" content=\"@optimumBA\"/>"
 
       assert html =~
-               "<meta name=\"twitter:url\" content=\"#{url(~p"/d/#{drop.short_id}")}\"/>"
+               "<meta name=\"twitter:url\" content=\"#{url(~p"/d/#{drop.short_id}/#{drop.slug}")}\"/>"
 
       assert html =~
                "<meta name=\"description\" content=\"#{description}\"/>"
@@ -516,10 +516,10 @@ defmodule ElixirDropsWeb.DropLiveTest do
       assert html =~ "<meta property=\"og:type\" content=\"article\"/>"
 
       assert html =~
-               "<meta property=\"og:url\" content=\"#{url(~p"/d/#{drop.short_id}")}\"/>"
+               "<meta property=\"og:url\" content=\"#{url(~p"/d/#{drop.short_id}/#{drop.slug}")}\"/>"
 
       assert html =~
-               "<link rel=\"canonical\" href=\"#{url(~p"/d/#{drop.short_id}")}\"/>"
+               "<link rel=\"canonical\" href=\"#{url(~p"/d/#{drop.short_id}/#{drop.slug}")}\"/>"
 
       {:ok, _updated_drop} =
         Drops.update_drop(drop, user, %{
@@ -530,7 +530,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
           }
         })
 
-      {:ok, _live, updated_html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, _live, updated_html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       assert updated_html =~
                "<meta property=\"og:image\" content=\"http://image.com/drop-meta-image-latest-#{drop.id}.png\"/>"
@@ -558,7 +558,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
           }
         })
 
-      {:ok, _live, html} = live(conn, ~p"/d/#{updated_drop.short_id}")
+      {:ok, _live, html} = live(conn, ~p"/d/#{updated_drop.short_id}/#{updated_drop.slug}")
 
       assert html =~
                "<meta name=\"description\" content=\"In this drop we discussed stuff — This safe summary uses updated_at and docs.\"/>"
@@ -580,7 +580,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
           title: "Use `File.cd!/1` with `updated_at`"
         })
 
-      {:ok, _live, html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, _live, html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       assert html =~
                "<meta name=\"description\" content=\"Use File.cd!/1 with updated_at — Call File.cd! to change folders &amp; keep Repo.update_all/3 names intact.\"/>"
@@ -590,7 +590,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
       conn: conn,
       drop: drop
     } do
-      {:ok, _live, html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, _live, html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       assert html =~ ~s(<script type="application/ld+json">)
       assert html =~ ~s(</script>)
@@ -608,7 +608,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
       assert decoded["@type"] == "Article"
       assert decoded["headline"] == drop.title
       assert decoded["articleBody"] == drop.body
-      assert decoded["url"] == "https://elixirdrops.net/d/#{drop.short_id}"
+      assert decoded["url"] == "https://elixirdrops.net/d/#{drop.short_id}/#{drop.slug}"
       assert decoded["author"]["@type"] == "Person"
       assert decoded["author"]["name"] == drop.user.name
       assert decoded["author"]["url"] == "https://github.com/#{drop.user.github_username}"
@@ -620,7 +620,10 @@ defmodule ElixirDropsWeb.DropLiveTest do
       assert decoded["datePublished"] == NaiveDateTime.to_iso8601(drop.inserted_at)
       assert decoded["dateModified"] == NaiveDateTime.to_iso8601(drop.updated_at)
       assert decoded["mainEntityOfPage"]["@type"] == "WebPage"
-      assert decoded["mainEntityOfPage"]["@id"] == "https://elixirdrops.net/d/#{drop.short_id}"
+
+      assert decoded["mainEntityOfPage"]["@id"] ==
+               "https://elixirdrops.net/d/#{drop.short_id}/#{drop.slug}"
+
       assert is_binary(decoded["description"])
       assert String.length(decoded["description"]) <= 160
       assert is_list(decoded["keywords"])
@@ -640,7 +643,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
           }
         })
 
-      {:ok, _live, html} = live(conn, ~p"/d/#{updated_drop.short_id}")
+      {:ok, _live, html} = live(conn, ~p"/d/#{updated_drop.short_id}/#{updated_drop.slug}")
 
       json_ld =
         html
@@ -673,7 +676,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
           body: malicious_content
         })
 
-      {:ok, _live, html} = live(conn, ~p"/d/#{malicious_drop.short_id}")
+      {:ok, _live, html} = live(conn, ~p"/d/#{malicious_drop.short_id}/#{malicious_drop.slug}")
 
       # Ensure the malicious scripts are properly escaped
       refute html =~ ~r/<script>alert\('XSS.*?'\);<\/script>/
@@ -702,7 +705,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
     end
 
     test "displays markdown section in desktop view", %{conn: conn, drop: drop} do
-      {:ok, _live, html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, _live, html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       # Check for Markdown section header
       assert html =~ "Markdown"
@@ -723,7 +726,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
     end
 
     test "markdown menu opens in new tab", %{conn: conn, drop: drop} do
-      {:ok, _live, html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, _live, html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       # Check that markdown link has target="_blank"
       assert html =~ ~s(target="_blank")
@@ -731,7 +734,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
     end
 
     test "copy markdown URL has proper clipboard integration", %{conn: conn, drop: drop} do
-      {:ok, _live, html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, _live, html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       # Check that copy markdown URL has proper clipboard setup
       assert html =~ ~s(id="copy-markdown-#{drop.short_id}")
@@ -1330,7 +1333,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
 
     test "focus_navbar_search event works on drop show page", %{conn: conn, user: user} do
       drop = drop_fixture(user)
-      {:ok, live, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, live, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       # This should not crash the LiveView - testing the exact error from logs
       # Should return HTML and not crash
@@ -1348,7 +1351,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
 
       drop = drop_fixture(user)
       conn = sign_in_user(conn, user)
-      {:ok, live, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, live, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       # Test that load_navbar_suggestions works with a query
       # Should return HTML without crashing
@@ -1369,7 +1372,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
     } do
       drop = drop_fixture(user)
       conn = sign_in_user(conn, user)
-      {:ok, live, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, live, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       # Test navbar search submit with query
       render_hook(live, "navbar_search_submit", %{"query" => "test search"})
@@ -1378,7 +1381,7 @@ defmodule ElixirDropsWeb.DropLiveTest do
       assert_redirected(live, "/?q=test+search")
 
       # Test navbar search submit with empty query
-      {:ok, live2, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, live2, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
       render_hook(live2, "navbar_search_submit", %{"query" => ""})
 
       # Should redirect to homepage without search query

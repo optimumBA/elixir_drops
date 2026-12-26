@@ -8,7 +8,7 @@ defmodule ElixirDrops.Newsletter.Email do
   alias ElixirDrops.Drops.Drop
 
   @type drop :: Drop.t()
-  @type drop_url_fun :: (String.t() -> String.t())
+  @type drop_url_fun :: (drop() -> String.t())
   @type email :: Swoosh.Email.t()
   @type text :: String.t()
 
@@ -51,8 +51,8 @@ defmodule ElixirDrops.Newsletter.Email do
 
   defp build_digest_body(drops, unsubscribe_url, drop_url_fun) do
     drop_lines =
-      Enum.map_join(drops, "\n", fn %Drop{short_id: short_id, title: title} ->
-        "- #{title}: #{drop_url_fun.(short_id)}"
+      Enum.map_join(drops, "\n", fn %Drop{title: title} = drop ->
+        "- #{title}: #{drop_url_fun.(drop)}"
       end)
 
     String.trim_trailing("""

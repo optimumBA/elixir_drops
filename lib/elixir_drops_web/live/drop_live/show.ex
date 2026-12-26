@@ -39,7 +39,24 @@ defmodule ElixirDropsWeb.DropLive.Show do
   end
 
   @impl Phoenix.LiveView
-  def handle_params(%{"short_id" => short_id} = params, _url, socket) do
+  def handle_params(%{"short_id" => short_id, "slug" => slug} = params, _url, socket) do
+    case Drops.get_drop_by_short_id(short_id) do
+      nil ->
+        raise(Ecto.NoResultsError, queryable: Drop)
+
+      %Drop{slug: ^slug} = drop ->
+        {:noreply, show_drop(socket, drop, params)}
+
+      drop ->
+        # Live navigation skips the router plugs that redirect a stale slug.
+        query = Map.drop(params, ["short_id", "slug"])
+        to = ~p"/d/#{drop.short_id}/#{drop.slug}?#{query}"
+
+        {:noreply, push_navigate(socket, to: to, replace: true)}
+    end
+  end
+
+  defp show_drop(socket, drop, params) do
     comment_id = params["comment_id"]
     parent_id = params["comment_parent_id"] || ""
 
@@ -55,21 +72,17 @@ defmodule ElixirDropsWeb.DropLive.Show do
 
     user = socket.assigns.current_user
 
-    drop =
-      short_id
-      |> Drops.get_drop_by_short_id()
-      |> Bookmarks.mark_bookmarked_drop(user && user.id)
+    drop = Bookmarks.mark_bookmarked_drop(drop, user && user.id)
 
-    {:noreply,
-     socket
-     |> assign(:end_of_notifications_timeline?, false)
-     |> assign(:show_user_drops?, false)
-     |> assign_new(:sidebar_sponsors, fn ->
-       @desktop_sidebar_sponsors
-       |> Enum.take(@desktop_sidebar_capacity)
-       |> Enum.shuffle()
-     end)
-     |> assign_drop(drop, comment_id)}
+    socket
+    |> assign(:end_of_notifications_timeline?, false)
+    |> assign(:show_user_drops?, false)
+    |> assign_new(:sidebar_sponsors, fn ->
+      @desktop_sidebar_sponsors
+      |> Enum.take(@desktop_sidebar_capacity)
+      |> Enum.shuffle()
+    end)
+    |> assign_drop(drop, comment_id)
   end
 
   @impl Phoenix.LiveView
@@ -297,8 +310,6 @@ defmodule ElixirDropsWeb.DropLive.Show do
     )
   end
 
-  defp assign_drop(_socket, nil, _comment_id), do: raise(Ecto.NoResultsError, queryable: Drop)
-
   defp assign_drop(socket, drop, comment_id) do
     socket
     |> assign(:bookmark_count, Bookmarks.count_drop_bookmarks(drop.id))
@@ -343,8 +354,8 @@ defmodule ElixirDropsWeb.DropLive.Show do
       description: description,
       image_url: get_image_url(drop),
       type: "article",
-      canonical_url: url(~p"/d/#{drop.short_id}"),
-      url: url(~p"/d/#{drop.short_id}")
+      canonical_url: url(~p"/d/#{drop.short_id}/#{drop.slug}"),
+      url: url(~p"/d/#{drop.short_id}/#{drop.slug}")
     }
 
     assign(socket, :seo_attributes, attributes)

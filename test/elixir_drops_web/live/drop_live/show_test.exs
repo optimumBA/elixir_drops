@@ -22,7 +22,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
     %{conn: conn, drop: drop, user: user}
   end
 
-  describe "/d/short_id" do
+  describe "/d/:short_id/:slug" do
     setup [:create_drop_setup]
 
     test "every search event leaves the page up, signed out and signed in", %{
@@ -43,7 +43,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       ]
 
       for visitor <- [build_conn(), conn] do
-        {:ok, view, _html} = live(visitor, ~p"/d/#{drop.short_id}")
+        {:ok, view, _html} = live(visitor, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
         for {event, params} <- events do
           assert render_hook(view, event, params) =~ drop.title
@@ -59,7 +59,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       search_history_fixture(%{user_id: user.id, query: "zzdrop history"})
       popular_search_fixture(%{query: "zzdrop popular"})
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
       input = element(view, "#mobile-search-input input[name='query']")
       options = "#mobile-search-dropdown [role='option']"
 
@@ -101,7 +101,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
         screenshot: %{internal_url: nil, meta_url: nil, status: :pending}
       })
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
       form = element(view, "#search-overlay form")
       render_submit(form, %{"query" => "  zzdropfeed "})
       assert_redirect(view, ~p"/?q=zzdropfeed")
@@ -118,7 +118,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       conn: conn,
       drop: drop
     } do
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       banner_url =
         "/go/appsignal/drop-banner"
@@ -155,7 +155,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       conn: conn,
       drop: drop
     } do
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       assert has_element?(
                view,
@@ -186,7 +186,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       conn: conn,
       drop: drop
     } do
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}?variant=native")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}?variant=native")
 
       assert has_element?(
                view,
@@ -202,7 +202,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
     end
 
     test "a user who has logged in can add comments", %{conn: conn, drop: drop, user: user} do
-      {:ok, view, html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       assert html =~ "Comments (0)"
 
@@ -226,7 +226,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       drop_author = user_fixture()
       drop = drop_fixture(%Drop{}, drop_author)
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       view
       |> form("#new-comment-form",
@@ -239,7 +239,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
 
       conn = sign_in_user(conn, drop_author)
 
-      {:ok, view_2, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view_2, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       assert view_2
              |> element("#notifications-count")
@@ -251,7 +251,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       drop: drop,
       user: user
     } do
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       # No notifications yet — the count badge only renders when > 0.
       refute has_element?(view, "#notifications-count")
@@ -279,7 +279,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       {:ok, parent_comment} =
         Comments.create_comment(drop, parent_comment_author, nil, %{body: "Top level"})
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       view
       |> form("#reply-form-#{parent_comment.id}",
@@ -292,7 +292,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
 
       conn_2 = sign_in_user(conn, drop_author)
 
-      {:ok, view_2, _html} = live(conn_2, ~p"/d/#{drop.short_id}")
+      {:ok, view_2, _html} = live(conn_2, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       assert view_2
              |> element("#notifications-container")
@@ -300,7 +300,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
 
       conn_3 = sign_in_user(conn, parent_comment_author)
 
-      {:ok, view_3, _html} = live(conn_3, ~p"/d/#{drop.short_id}")
+      {:ok, view_3, _html} = live(conn_3, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       assert view_3
              |> element("#notifications-container")
@@ -317,7 +317,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       {:ok, parent_comment} =
         Comments.create_comment(drop, drop_author, nil, %{body: "Top level"})
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       # The reply form is a LiveComponent that sends {:new_comment, ...} to the
       # parent LiveView, which creates the comment and notifications in handle_info.
@@ -336,7 +336,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
 
       conn = sign_in_user(conn, drop_author)
 
-      {:ok, view_2, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view_2, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       assert view_2
              |> element("#notifications-count")
@@ -358,7 +358,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       drop_author = user_fixture()
       drop = drop_fixture(%Drop{}, drop_author)
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       view
       |> form("#new-comment-form",
@@ -372,7 +372,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
 
       conn = sign_in_user(conn, drop_author)
 
-      {:ok, view_2, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view_2, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       assert view_2
              |> element("#notifications-count")
@@ -389,7 +389,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
 
     test "a user who has not logged in cannot add comments", %{drop: drop} do
       conn = build_conn()
-      {:ok, view, html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       refute view
              |> element("#new-comment-form")
@@ -413,7 +413,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
         )
 
       conn = build_conn()
-      {:ok, _view, html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, _view, html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       assert html =~ "Comments (1)"
       assert html =~ user.name
@@ -423,14 +423,14 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
     test "sign in link in comment section uses encoded return_to value matching navbar link format",
          %{drop: drop} do
       conn = build_conn()
-      {:ok, _view, html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, _view, html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       # The ~p sigil encodes path values, so /d/short_id becomes %2Fd%2Fshort_id.
       # All sign-in links should consistently encode the return_to value.
       # The comment section uses string concatenation which skips encoding, producing an
       # unencoded href="/auth/github?return_to=/d/..." instead.
-      encoded_link = ~s(href="/auth/github?return_to=%2Fd%2F#{drop.short_id}")
-      unencoded_link = ~s(href="/auth/github?return_to=/d/#{drop.short_id}")
+      encoded_link = ~s(href="/auth/github?return_to=%2Fd%2F#{drop.short_id}%2F#{drop.slug}")
+      unencoded_link = ~s(href="/auth/github?return_to=/d/#{drop.short_id}/#{drop.slug}")
 
       assert html =~ encoded_link
       refute html =~ unencoded_link
@@ -440,7 +440,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       {:ok, comment} =
         Comments.create_comment(drop, user, nil, %{body: "Initial body"})
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       view
       |> form("#edit-comment-form-#{comment.id}",
@@ -462,7 +462,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       {:ok, comment} = Comments.create_comment(drop, other, nil, %{body: "Not yours"})
       {:ok, own} = Comments.create_comment(drop, user, nil, %{body: "Mine"})
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       view
       |> with_target("#edit-comment-form-#{own.id}")
@@ -490,7 +490,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       {:ok, comment} = Comments.create_comment(other_drop, user, nil, %{body: "Elsewhere"})
       {:ok, own} = Comments.create_comment(drop, user, nil, %{body: "Mine"})
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       view
       |> with_target("#edit-comment-form-#{own.id}")
@@ -507,7 +507,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
     test "invalid edit keeps the not-saved flash", %{conn: conn, drop: drop, user: user} do
       {:ok, comment} = Comments.create_comment(drop, user, nil, %{body: "Some content"})
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       view
       |> with_target("#edit-comment-form-#{comment.id}")
@@ -529,7 +529,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       {:ok, comment} =
         Comments.create_comment(drop, user, nil, %{body: "Some content"})
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       view
       |> form("#edit-comment-form-#{comment.id}",
@@ -548,7 +548,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       {:ok, comment} =
         Comments.create_comment(drop, user, nil, %{body: "Some content"})
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       form_id = "reply-form-#{comment.id}"
 
@@ -572,7 +572,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       {:ok, comment} =
         Comments.create_comment(drop, user, nil, %{body: "Top level"})
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       view
       |> form("#reply-form-#{comment.id}",
@@ -591,7 +591,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       {:ok, comment} =
         Comments.create_comment(drop, user, nil, %{body: "Delete me"})
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       assert render(view) =~ "Delete me"
 
@@ -604,7 +604,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
     test "a guest cannot delete a comment", %{drop: drop, user: user} do
       {:ok, comment} = Comments.create_comment(drop, user, nil, %{body: "Guest target"})
 
-      {:ok, view, _html} = live(build_conn(), ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(build_conn(), ~p"/d/#{drop.short_id}/#{drop.slug}")
       render_hook(view, :delete_comment, %{comment_id: comment.id})
 
       assert Process.alive?(view.pid)
@@ -616,7 +616,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       other = user_fixture()
       {:ok, comment} = Comments.create_comment(drop, other, nil, %{body: "Not yours"})
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
       render_hook(view, :delete_comment, %{comment_id: comment.id})
 
       assert Process.alive?(view.pid)
@@ -633,7 +633,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       other_drop = drop_fixture(%Drop{}, user)
       {:ok, comment} = Comments.create_comment(other_drop, user, nil, %{body: "Elsewhere"})
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
       render_hook(view, :delete_comment, %{comment_id: comment.id})
 
       assert Process.alive?(view.pid)
@@ -650,7 +650,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
         {:ok, _comment} = Comments.create_comment(drop, user, nil, %{body: "Comment #{i}"})
       end
 
-      {:ok, view, initial_html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, initial_html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       initial_comment_count =
         initial_html
@@ -676,7 +676,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       conn: conn,
       drop: drop
     } do
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       unique = "Some unique draft text #{System.unique_integer()}"
 
@@ -700,7 +700,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
     } do
       comment = comment_fixture(drop, user, nil)
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       assert view
              |> element("#edit-comment-form-#{comment.id}")
@@ -716,7 +716,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       another_user = user_fixture()
       conn = sign_in_user(conn, another_user)
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       refute view
              |> element("#edit-comment-form-#{comment.id}")
@@ -731,7 +731,7 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
       top_level_comment = comment_fixture(drop, user, nil)
       reply_comment = comment_fixture(drop, user, top_level_comment)
 
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
       assert view
              |> element("#reply-form-#{top_level_comment.id}")

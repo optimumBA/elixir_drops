@@ -58,11 +58,11 @@ defmodule LinkPublicContributorAttributions.ViewersTest do
       assert_linked(card(doc, "Attribution fixture Alpha"), alpha, [beta, viewer], "#{label} home card Alpha")
       assert_linked(card(doc, "Attribution fixture Beta"), beta, [alpha, viewer], "#{label} home card Beta")
 
-      {:ok, dview, _html} = live(c, ~p"/d/#{drop_a.short_id}")
+      {:ok, dview, _html} = live(c, ~p"/d/#{drop_a.short_id}/#{drop_a.slug}")
       ddoc = dview |> render_async() |> Floki.parse_document!()
       assert_linked(ddoc, alpha, [beta], "#{label} detail Alpha")
 
-      {:ok, dview, _html} = live(c, ~p"/d/#{drop_b.short_id}")
+      {:ok, dview, _html} = live(c, ~p"/d/#{drop_b.short_id}/#{drop_b.slug}")
       ddoc = dview |> render_async() |> Floki.parse_document!()
       assert_linked(ddoc, beta, [alpha], "#{label} detail Beta")
     end

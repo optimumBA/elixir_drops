@@ -25,6 +25,10 @@ defmodule ElixirDropsWeb.Router do
     Plug.Conn.put_session(conn, "show_welcome_message", show?)
   end
 
+  pipeline :canonical_drop_slug do
+    plug ElixirDropsWeb.Plugs.CanonicalDropSlug
+  end
+
   pipeline :sponsor_redirect do
     plug :fetch_session
     plug :protect_from_forgery
@@ -59,6 +63,7 @@ defmodule ElixirDropsWeb.Router do
     pipe_through :browser
 
     get "/archive", ArchiveController, :index
+    get "/d/:short_id", Plugs.CanonicalDropSlug, :show
     get "/sponsors", SponsorsController, :index
     get "/tags/:tag", TopicController, :show
     post "/subscribe", NewsletterController, :create
@@ -111,11 +116,17 @@ defmodule ElixirDropsWeb.Router do
           & &1
         ) do
       live "/", DropLive.Index, :index
-      live "/d/:short_id", DropLive.Show, :show
       live "/u/:short_id", ProfileLive.Show, :index
       live "/u/:short_id/drops", ProfileLive.Show, :drops
       live "/u/:short_id/comments", ProfileLive.Show, :comments
       get "/d/:id/code_snippet", CodeSnippetController, :index
+
+      # Declared after the code snippet route, which it would otherwise match.
+      scope "/" do
+        pipe_through :canonical_drop_slug
+
+        live "/d/:short_id/:slug", DropLive.Show, :show
+      end
     end
   end
 

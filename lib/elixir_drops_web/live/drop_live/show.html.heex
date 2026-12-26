@@ -8,7 +8,7 @@
 
     <section id="main-page-body">
       <DropComponents.navbar
-        current_url={~p"/d/#{@drop.short_id}"}
+        current_url={~p"/d/#{@drop.short_id}/#{@drop.slug}"}
         current_user={@current_user}
         live_action={@live_action}
         notification_count={@notification_count}
@@ -34,7 +34,7 @@
           comment_count={@comment_count}
           comment_offset={@comment_offset}
           comments={@streams.comments}
-          current_url={~p"/d/#{@drop.short_id}"}
+          current_url={~p"/d/#{@drop.short_id}/#{@drop.slug}"}
           current_user={@current_user}
           top_level_comment_count={@top_level_comment_count}
         />

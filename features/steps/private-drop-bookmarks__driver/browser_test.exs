@@ -61,7 +61,7 @@ defmodule PrivateDropBookmarks.BrowserTest do
     """)
 
     # Signed out, Drop page: a visible button beside Copy link, same prompt, no count.
-    session = visit(session, "/d/#{drop.short_id}")
+    session = visit(session, "/d/#{drop.short_id}/#{drop.slug}")
     await_js(session, "drop page", "!!bm(document)")
     js(session, "guest drop page", """
     const b = bm(document);
@@ -88,7 +88,7 @@ defmodule PrivateDropBookmarks.BrowserTest do
     """)
 
     # The Drop page shows it saved with a count of 1.
-    await_js(session, "drop page", "location.pathname === '/d/#{drop.short_id}' && isSaved(bm(document))")
+    await_js(session, "drop page", "location.pathname === '/d/#{drop.short_id}/#{drop.slug}' && isSaved(bm(document))")
     await_js(session, "count", "/\\b1\\s+bookmark\\b/i.test(document.body.innerText)")
 
     # Account menu -> Bookmarks lists it; remove it there; the empty state appears.
@@ -111,7 +111,7 @@ defmodule PrivateDropBookmarks.BrowserTest do
     """)
 
     # The Drop page agrees: unsaved, and the count is gone.
-    session = visit(session, "/d/#{drop.short_id}")
+    session = visit(session, "/d/#{drop.short_id}/#{drop.slug}")
     await_js(session, "unsaved", "!!bm(document) && !isSaved(bm(document)) && !countPhrase()")
   end
 end

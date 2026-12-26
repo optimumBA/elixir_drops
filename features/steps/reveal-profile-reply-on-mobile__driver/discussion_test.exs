@@ -131,7 +131,7 @@ defmodule RevealProfileReplyOnMobile.DiscussionTest do
 
     assert is_binary(href), "no unique visible View in discussion link for #{comment.body}"
     uri = URI.parse(href)
-    assert uri.path == "/d/#{drop.short_id}"
+    assert uri.path == "/d/#{drop.short_id}/#{drop.slug}"
     assert URI.decode_query(uri.query) == discussion_query(comment)
 
     assert URI.to_string(%{uri | path: nil, query: nil, fragment: nil}) ==
