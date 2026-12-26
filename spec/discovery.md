@@ -47,6 +47,20 @@ status completed or skipped, ordered by creation time then ID, both descending. 
 with no published Drop has no page (404). The editor's tag suggestions and the sitemap's
 topic entries use the same published set.
 
+## Related Drops
+
+**R01 — related Drops (intent).** A Drop detail page computes up to three related
+Drops on the server from the published set (screenshot status completed or skipped),
+excluding the current Drop itself and preloading each author without write side
+effects. A candidate qualifies only when it shares at least one tag with the source
+Drop or matches an English `plainto_tsquery` built from the source Drop's title and
+tags against `search_vector`. Matches order deterministically by shared tag overlap
+count descending, `ts_rank` descending, creation time descending, and ID descending.
+Short or empty match sets are never padded with unrelated Drops. When matches exist,
+the detail page renders `#related-drops` between the Drop body and the newsletter or
+comment sections, with each match's title linked to `/d/:short_id`, a plain-text
+summary and the author username; when zero Drops match, `#related-drops` is omitted.
+
 ## Search
 
 **S01 — interpretation (baseline).** Trim search submission; blank input clears the

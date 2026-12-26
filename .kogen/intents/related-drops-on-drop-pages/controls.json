@@ -1,0 +1,80 @@
+{
+  "correct": {
+    "files": {
+      "lib/elixir_drops/drops.ex": {
+        "patch": "--- a/lib/elixir_drops/drops.ex\n+++ b/lib/elixir_drops/drops.ex\n@@ -222,6 +222,77 @@ defmodule ElixirDrops.Drops do\n     |> Repo.all()\n     |> Enum.sort()\n   end\n+\n+  @doc \"\"\"\n+  Lists up to `limit` published Drops related to `drop` by shared tags or\n+  full-text relevance, ordered deterministically without padding unrelated Drops.\n+  \"\"\"\n+  @spec list_related_drops(drop(), limit()) :: [drop()]\n+  def list_related_drops(drop, limit \\\\ 3)\n+\n+  def list_related_drops(%Drop{}, limit) when limit <= 0, do: []\n+\n+  def list_related_drops(%Drop{} = drop, limit) do\n+    tags = drop.tags || []\n+    lexical_query = related_lexical_query(drop)\n+\n+    case {tags, lexical_query} do\n+      {[], \"\"} ->\n+        []\n+\n+      _has_signal ->\n+        published_query()\n+        |> where([drop: candidate], candidate.id != ^drop.id)\n+        |> where(^related_match_dynamic(tags, lexical_query))\n+        |> order_by(\n+          [drop: candidate],\n+          desc:\n+            fragment(\n+              \"(SELECT count(*) FROM unnest(?) AS tag WHERE tag = ANY(?::varchar[]))\",\n+              candidate.tags,\n+              ^tags\n+            ),\n+          desc:\n+            fragment(\n+              \"ts_rank(?, plainto_tsquery('english', ?))\",\n+              candidate.search_vector,\n+              ^lexical_query\n+            ),\n+          desc: candidate.inserted_at,\n+          desc: candidate.id\n+        )\n+        |> limit(^limit)\n+        |> preload([:user])\n+        |> Repo.all()\n+    end\n+  end\n+\n+  defp related_lexical_query(%Drop{title: title, tags: tags}) do\n+    [title | List.wrap(tags)]\n+    |> Enum.reject(&is_nil/1)\n+    |> Enum.map(&String.trim/1)\n+    |> Enum.reject(&(&1 == \"\"))\n+    |> Enum.join(\" \")\n+  end\n+\n+  defp related_match_dynamic([], lexical_query) do\n+    dynamic(\n+      [drop: candidate],\n+      fragment(\"? @@ plainto_tsquery('english', ?)\", candidate.search_vector, ^lexical_query)\n+    )\n+  end\n+\n+  defp related_match_dynamic(tags, \"\") do\n+    dynamic([drop: candidate], fragment(\"? && ?::varchar[]\", candidate.tags, ^tags))\n+  end\n+\n+  defp related_match_dynamic(tags, lexical_query) do\n+    dynamic(\n+      [drop: candidate],\n+      fragment(\"? && ?::varchar[]\", candidate.tags, ^tags) or\n+        fragment(\"? @@ plainto_tsquery('english', ?)\", candidate.search_vector, ^lexical_query)\n+    )\n+  end\n \n   # Published means the screenshot is done or the Drop needs none.\n   defp published_query do\n"
+      },
+      "lib/elixir_drops_web/live/drop_live/show.ex": {
+        "patch": "--- a/lib/elixir_drops_web/live/drop_live/show.ex\n+++ b/lib/elixir_drops_web/live/drop_live/show.ex\n@@ -305,6 +305,7 @@ defmodule ElixirDropsWeb.DropLive.Show do\n     |> assign(:bookmark_count, Bookmarks.count_drop_bookmarks(drop.id))\n     |> assign(:drop, drop)\n     |> assign(:page_title, drop.title)\n+    |> assign(:related_drops, Drops.list_related_drops(drop, 3))\n     |> assign_seo_attributes()\n     |> assign_comments(drop, comment_id)\n   end\n"
+      },
+      "lib/elixir_drops_web/live/drop_live/show.html.heex": {
+        "patch": "--- a/lib/elixir_drops_web/live/drop_live/show.html.heex\n+++ b/lib/elixir_drops_web/live/drop_live/show.html.heex\n@@ -27,6 +27,7 @@\n           sidebar_sponsors={@sidebar_sponsors}\n         />\n       </section>\n+      <DropComponents.related_drops :if={@related_drops != []} drops={@related_drops} />\n       <section class=\"relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8\">\n         <NewsletterComponents.subscribe_form id=\"drop-newsletter-form\" class=\"mb-6\" />\n         <CommentComponents.comment_section\n"
+      },
+      "lib/elixir_drops_web/live/drop_components.ex": {
+        "patch": "--- a/lib/elixir_drops_web/live/drop_components.ex\n+++ b/lib/elixir_drops_web/live/drop_components.ex\n@@ -1991,5 +1991,43 @@ defmodule ElixirDropsWeb.DropComponents do\n       </div>\n     </div>\n     \"\"\"\n   end\n+\n+  attr :drops, :list, required: true\n+\n+  @spec related_drops(assigns()) :: rendered()\n+  def related_drops(assigns) do\n+    ~H\"\"\"\n+    <section\n+      id=\"related-drops\"\n+      aria-labelledby=\"related-drops-heading\"\n+      class=\"relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 my-8\"\n+    >\n+      <h2 id=\"related-drops-heading\" class=\"text-xl font-semibold text-[#252525] mb-4\">\n+        Related Drops\n+      </h2>\n+      <ul class=\"grid gap-4 sm:grid-cols-2 lg:grid-cols-3\">\n+        <li\n+          :for={related <- @drops}\n+          class=\"rounded-xl border border-[#ececec] bg-white p-4 flex flex-col justify-between gap-2\"\n+        >\n+          <div>\n+            <a\n+              href={~p\"/d/#{related.short_id}\"}\n+              class=\"font-medium text-[#252525] hover:text-[#5947F1] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5947F1] focus-visible:ring-offset-2\"\n+            >\n+              {related.title}\n+            </a>\n+            <p class=\"mt-2 text-sm text-[#4F4F4F]\">\n+              {get_preview_text(related.body)}\n+            </p>\n+          </div>\n+          <p :if={related.user} class=\"text-xs text-[#696969]\">\n+            {related.user.github_username}\n+          </p>\n+        </li>\n+      </ul>\n+    </section>\n+    \"\"\"\n+  end\n end\n"
+      }
+    }
+  },
+  "wrong": [
+    {
+      "name": "list_related_drops includes self and unpublished Drops",
+      "scenario": "Related Drops query filters by published status and excludes self",
+      "step": "Then related-drops-on-drop-pages: list_related_drops excludes the source Drop and pending or failed Drops and preloads user",
+      "files": {
+        "lib/elixir_drops/drops.ex": {
+          "patch": "--- a/lib/elixir_drops/drops.ex\n+++ b/lib/elixir_drops/drops.ex\n@@ -243,5 +243,4 @@ defmodule ElixirDrops.Drops do\n       _has_signal ->\n-        published_query()\n-        |> where([drop: candidate], candidate.id != ^drop.id)\n+        drop_query()\n         |> where(^related_match_dynamic(tags, lexical_query))\n         |> order_by(\n"
+        }
+      }
+    },
+    {
+      "name": "list_related_drops orders ascending instead of by tag overlap, lexical rank, recency and id",
+      "scenario": "Related Drops query ranks by tag overlap, lexical relevance, recency and id",
+      "step": "Then related-drops-on-drop-pages: list_related_drops ranks shared-tag and lexical matches deterministically and caps results at limit",
+      "files": {
+        "lib/elixir_drops/drops.ex": {
+          "patch": "--- a/lib/elixir_drops/drops.ex\n+++ b/lib/elixir_drops/drops.ex\n@@ -246,20 +246,4 @@ defmodule ElixirDrops.Drops do\n         |> where([drop: candidate], candidate.id != ^drop.id)\n         |> where(^related_match_dynamic(tags, lexical_query))\n-        |> order_by(\n-          [drop: candidate],\n-          desc:\n-            fragment(\n-              \"(SELECT count(*) FROM unnest(?) AS tag WHERE tag = ANY(?::varchar[]))\",\n-              candidate.tags,\n-              ^tags\n-            ),\n-          desc:\n-            fragment(\n-              \"ts_rank(?, plainto_tsquery('english', ?))\",\n-              candidate.search_vector,\n-              ^lexical_query\n-            ),\n-          desc: candidate.inserted_at,\n-          desc: candidate.id\n-        )\n+        |> order_by([drop: candidate], asc: candidate.inserted_at, asc: candidate.id)\n         |> limit(^limit)\n"
+        }
+      }
+    },
+    {
+      "name": "list_related_drops pads empty slots with unrelated recent Drops",
+      "scenario": "Related Drops query never pads with unrelated Drops",
+      "step": "Then related-drops-on-drop-pages: list_related_drops returns empty when none match and only the matching Drops without filler",
+      "files": {
+        "lib/elixir_drops/drops.ex": {
+          "patch": "--- a/lib/elixir_drops/drops.ex\n+++ b/lib/elixir_drops/drops.ex\n@@ -262,6 +262,19 @@ defmodule ElixirDrops.Drops do\n         )\n         |> limit(^limit)\n         |> preload([:user])\n         |> Repo.all()\n+        |> then(fn matches ->\n+          if length(matches) < limit do\n+            exclude_ids = [drop.id | Enum.map(matches, & &1.id)]\n+            filler =\n+              published_query()\n+              |> where([drop: candidate], candidate.id not in ^exclude_ids)\n+              |> order_by([drop: candidate], desc: candidate.inserted_at, desc: candidate.id)\n+              |> limit(^(limit - length(matches)))\n+              |> preload([:user])\n+              |> Repo.all()\n+            matches ++ filler\n+          else\n+            matches\n+          end\n+        end)\n     end\n   end\n"
+        }
+      }
+    },
+    {
+      "name": "Drop detail page renders #related-drops even when there are no matches",
+      "scenario": "Drop detail page renders Related Drops when matches exist and omits it when none match",
+      "step": "Then related-drops-on-drop-pages: GET /d/:short_id renders #related-drops between the Drop body and newsletter or comments when matches exist and omits it when none match",
+      "files": {
+        "lib/elixir_drops_web/live/drop_live/show.html.heex": {
+          "patch": "--- a/lib/elixir_drops_web/live/drop_live/show.html.heex\n+++ b/lib/elixir_drops_web/live/drop_live/show.html.heex\n@@ -28,4 +28,4 @@\n         />\n       </section>\n-      <DropComponents.related_drops :if={@related_drops != []} drops={@related_drops} />\n+      <DropComponents.related_drops drops={@related_drops} />\n       <section class=\"relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8\">\n"
+        }
+      }
+    },
+    {
+      "name": "Related Drops link points to homepage instead of the related Drop",
+      "scenario": "A reader navigates from the homepage to a Drop and follows a Related Drop link",
+      "step": "Then related-drops-on-drop-pages: a reader opens a Drop from the homepage and navigates via keyboard to a Related Drop",
+      "files": {
+        "lib/elixir_drops_web/live/drop_components.ex": {
+          "patch": "--- a/lib/elixir_drops_web/live/drop_components.ex\n+++ b/lib/elixir_drops_web/live/drop_components.ex\n@@ -2013,4 +2013,4 @@ defmodule ElixirDropsWeb.DropComponents do\n             <a\n-              href={~p\"/d/#{related.short_id}\"}\n+              href={~p\"/\"}\n               class=\"font-medium text-[#252525] hover:text-[#5947F1] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5947F1] focus-visible:ring-offset-2\"\n             >\n"
+        }
+      }
+    },
+    {
+      "name": "list_related_drops preloads user once per matching candidate Drop",
+      "scenario": "Related Drops query work does not grow with the number of Drops",
+      "step": "Then related-drops-on-drop-pages: the query count of list_related_drops and GET /d/:short_id does not grow with the number of Drops",
+      "files": {
+        "lib/elixir_drops/drops.ex": {
+          "patch": "--- a/lib/elixir_drops/drops.ex\n+++ b/lib/elixir_drops/drops.ex\n@@ -261,6 +261,6 @@ defmodule ElixirDrops.Drops do\n           desc: candidate.id\n         )\n-        |> limit(^limit)\n-        |> preload([:user])\n         |> Repo.all()\n+        |> Enum.map(&Repo.preload(&1, :user))\n+        |> Enum.take(limit)\n     end\n   end\n"
+        }
+      }
+    }
+  ]
+}

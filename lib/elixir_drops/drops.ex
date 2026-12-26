@@ -11,6 +11,7 @@ defmodule ElixirDrops.Drops do
   alias ElixirDrops.Drops.Drop
   alias ElixirDrops.Drops.ShortIdGenerator
   alias ElixirDrops.MarkdownCache
+  alias ElixirDrops.RelatedDrops
   alias ElixirDrops.Repo
 
   require Logger
@@ -26,6 +27,7 @@ defmodule ElixirDrops.Drops do
   @type limit :: integer()
   @type metadata :: map()
   @type progress :: integer()
+  @type query :: Ecto.Query.t()
   @type short_id :: String.t()
   @type status :: atom()
   @type tag :: String.t()
@@ -198,6 +200,13 @@ defmodule ElixirDrops.Drops do
   def fetch_drops(filters, limit), do: safe_list_drops(filters, limit)
 
   @doc """
+  Lists published Drops related to `drop` by shared tags or lexical relevance,
+  ordered deterministically without padding unrelated results.
+  """
+  @spec list_related_drops(drop(), limit()) :: [drop()]
+  def list_related_drops(drop, limit \\ 3), do: RelatedDrops.list(drop, limit)
+
+  @doc """
   Lists the published Drops carrying a tag, newest first, with their authors.
   """
   @spec list_published_drops_by_tag(tag()) :: [drop()]
@@ -222,7 +231,9 @@ defmodule ElixirDrops.Drops do
   end
 
   # Published means the screenshot is done or the Drop needs none.
-  defp published_query do
+  @doc false
+  @spec published_query() :: query()
+  def published_query do
     where(drop_query(), ^apply_filters().(%{screenshot_status: [:completed, :skipped]}))
   end
 

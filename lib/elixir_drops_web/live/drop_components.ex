@@ -1627,6 +1627,10 @@ defmodule ElixirDropsWeb.DropComponents do
     """
   end
 
+  @doc false
+  @spec preview_text(String.t()) :: String.t()
+  def preview_text(markdown), do: get_preview_text(markdown)
+
   defp get_preview_text(markdown) do
     code_block_pos =
       case Regex.run(~r/```/, markdown, return: :index) do

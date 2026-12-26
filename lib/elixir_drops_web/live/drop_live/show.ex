@@ -13,6 +13,7 @@ defmodule ElixirDropsWeb.DropLive.Show do
   alias ElixirDropsWeb.Comment.FormComponent
   alias ElixirDropsWeb.CommentComponents
   alias ElixirDropsWeb.DropComponents
+  alias ElixirDropsWeb.DropLive.RelatedDrops
   alias ElixirDropsWeb.NewsletterComponents
   alias ElixirDropsWeb.NotificationHelpers
 
@@ -305,6 +306,7 @@ defmodule ElixirDropsWeb.DropLive.Show do
     |> assign(:bookmark_count, Bookmarks.count_drop_bookmarks(drop.id))
     |> assign(:drop, drop)
     |> assign(:page_title, drop.title)
+    |> assign(:related_drops, Drops.list_related_drops(drop, 3))
     |> assign_seo_attributes()
     |> assign_comments(drop, comment_id)
   end
