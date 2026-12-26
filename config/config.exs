@@ -42,6 +42,7 @@ config :wallaby,
 # For production it's recommended to configure a different adapter
 # at the `config/runtime.exs`.
 config :elixir_drops, ElixirDrops.Mailer, adapter: Swoosh.Adapters.Local
+config :elixir_drops, :newsletter_enabled, true
 
 # Configure esbuild (the version is required)
 config :esbuild,

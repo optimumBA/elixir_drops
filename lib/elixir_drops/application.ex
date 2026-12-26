@@ -14,6 +14,7 @@ defmodule ElixirDrops.Application do
         always: ElixirDrops.Repo,
         always: {Phoenix.PubSub, name: ElixirDrops.PubSub},
         always: {Task.Supervisor, name: ElixirDrops.TaskSupervisor},
+        always: ElixirDrops.Newsletter.RateLimiter,
         parent:
           {DNSCluster, query: Application.get_env(:elixir_drops, :dns_cluster_query) || :ignore},
         # Start a worker by calling: ElixirDrops.Worker.start_link(arg)

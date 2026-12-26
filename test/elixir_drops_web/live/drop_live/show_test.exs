@@ -389,11 +389,15 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
 
     test "a user who has not logged in cannot add comments", %{drop: drop} do
       conn = build_conn()
-      {:ok, view, _html} = live(conn, ~p"/d/#{drop.short_id}")
+      {:ok, view, html} = live(conn, ~p"/d/#{drop.short_id}")
 
       refute view
              |> element("#new-comment-form")
              |> has_element?()
+
+      assert html =~ ~s(action="/subscribe")
+      assert html =~ "Email address"
+      assert html =~ "Subscribe"
     end
 
     test "comments display for non-logged-in users" do

@@ -13,6 +13,7 @@ defmodule ElixirDropsWeb.DropLive.Show do
   alias ElixirDropsWeb.Comment.FormComponent
   alias ElixirDropsWeb.CommentComponents
   alias ElixirDropsWeb.DropComponents
+  alias ElixirDropsWeb.NewsletterComponents
   alias ElixirDropsWeb.NotificationHelpers
 
   @images_regex ~r/!\[([^\]]*)\]\([^\)]+\)/

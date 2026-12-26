@@ -53,6 +53,9 @@ defmodule ElixirDropsWeb.ArchiveControllerTest do
     titles = [older_drop.title, newer_drop.title | Enum.map(additional_drops, & &1.title)]
 
     assert html =~ "All drops"
+    assert html =~ ~s(action="/subscribe")
+    assert html =~ "Email address"
+    assert html =~ "Subscribe"
     assert html =~ "September 2026"
     assert html =~ "August 2026"
     assert html =~ "href=\"/d/#{newer_drop.short_id}\""

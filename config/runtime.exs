@@ -222,4 +222,22 @@ if config_env() == :prod do
     endpoint_url: aws_endpoint_url,
     region: aws_region,
     secret_access_key: aws_secret_access_key
+
+  case System.fetch_env("RESEND_API_KEY") do
+    {:ok, api_key} ->
+      trimmed_api_key = String.trim(api_key)
+
+      if trimmed_api_key != "" do
+        config :elixir_drops, ElixirDrops.Mailer,
+          adapter: Swoosh.Adapters.Resend,
+          api_key: trimmed_api_key
+
+        config :elixir_drops, :newsletter_enabled, true
+      else
+        config :elixir_drops, :newsletter_enabled, false
+      end
+
+    :error ->
+      config :elixir_drops, :newsletter_enabled, false
+  end
 end

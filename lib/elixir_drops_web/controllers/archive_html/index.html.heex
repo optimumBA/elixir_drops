@@ -11,6 +11,7 @@
 
     <section>
       <h1 class="text-3xl font-semibold text-[#252525]">All drops</h1>
+      <NewsletterComponents.subscribe_form id="archive-newsletter-form" class="mt-6" />
       <p :if={@groups == []} class="mt-8 text-[#656565]">No drops have been published yet.</p>
 
       <section :for={group <- @groups} class="mt-9">

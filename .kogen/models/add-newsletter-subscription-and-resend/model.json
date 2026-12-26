@@ -1,0 +1,13 @@
+{
+  "None": false,
+  "Path": ".kogen/models/add-newsletter-subscription-and-resend/model.qnt",
+  "Invariants": [
+    "InvValidStatus",
+    "InvUnsubscribedClearsTokens",
+    "InvRateLimits",
+    "InvDisabledStaysEmpty"
+  ],
+  "Seed": "42",
+  "Samples": "200",
+  "Steps": "50"
+}

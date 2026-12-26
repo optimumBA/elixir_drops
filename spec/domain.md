@@ -109,3 +109,27 @@ in pages of 10. Counts are unread counts. Mark-all-read affects only the current
 recipient, preserves stored notices and empties that recipient's live unread view.
 A subsequent notice is unread. Comment deletion removes its notices through foreign
 keys. Timestamp-only notification cursors can omit tied entries (G03).
+
+## Newsletter subscriptions
+
+**L01 — subscriber record and double opt-in (intent).** Subscribers are stored in
+`newsletter_subscribers` with a binary UUID primary key, trimmed lowercased unique
+`email`, `status` (`"pending"`, `"active"`, or `"unsubscribed"`, default `"pending"`),
+`confirm_token`, `confirm_token_expires_at`, `confirmation_sent_at`,
+`unsubscribe_token`, `confirmed_at`, `unsubscribed_at`, and UTC timestamps. Invalid
+emails are rejected without persistence. Valid subscribe requests return the same
+uniform confirmation-check response for new, `pending`, `active`, and `unsubscribed`
+addresses. An `active` subscriber stays `active` and receives zero emails. An
+`unsubscribed` subscriber may re-request confirmation as `pending` with a fresh
+token. Confirmation emails are sent from `ElixirDrops <drops@elixirdrops.net>` via
+`Swoosh.Adapters.Resend` in production when `RESEND_API_KEY` is configured and
+non-empty; when unset or empty in production, subscriptions are disabled and nothing
+is sent.
+
+**L02 — rate limits, token expiry, and token clearing (intent).** Subscription
+requests are rate-limited to at most 1 confirmation email per address per hour and
+at most 10 accepted requests per client IP per hour. Confirmation tokens expire after
+7 days and only a `pending` subscriber with a non-expired confirmation token can be
+confirmed to `active`. Unsubscribing sets `status` to `"unsubscribed"`, records
+`unsubscribed_at`, and clears both `confirm_token` and `unsubscribe_token`.
+Production dump sanitization deletes every row of `newsletter_subscribers`.

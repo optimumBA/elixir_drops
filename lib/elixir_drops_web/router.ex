@@ -60,6 +60,11 @@ defmodule ElixirDropsWeb.Router do
 
     get "/archive", ArchiveController, :index
     get "/sponsors", SponsorsController, :index
+    post "/subscribe", NewsletterController, :create
+    get "/subscribe/confirm/:token", NewsletterController, :show_confirm
+    post "/subscribe/confirm/:token", NewsletterController, :confirm
+    get "/unsubscribe/:token", NewsletterController, :show_unsubscribe
+    post "/unsubscribe/:token", NewsletterController, :unsubscribe
   end
 
   scope "/", ElixirDropsWeb do

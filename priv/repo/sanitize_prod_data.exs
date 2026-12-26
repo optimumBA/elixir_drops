@@ -72,7 +72,12 @@ Repo.transaction(fn ->
   {deleted_tokens, _} = Repo.delete_all("users_tokens")
   IO.puts("✓ Deleted #{deleted_tokens} user tokens")
 
-  IO.puts("\n3. Verification...")
+  IO.puts("\n3. Deleting newsletter subscribers...")
+
+  {deleted_subscribers, _} = Repo.delete_all("newsletter_subscribers")
+  IO.puts("✓ Deleted #{deleted_subscribers} newsletter subscribers")
+
+  IO.puts("\n4. Verification...")
 
   # Verify sanitization worked
   sample_user =
@@ -91,6 +96,13 @@ Repo.transaction(fn ->
 
   if remaining_tokens > 0 do
     raise "Token deletion failed - found #{remaining_tokens} remaining tokens"
+  end
+
+  remaining_subscribers = Repo.aggregate("newsletter_subscribers", :count, :id)
+  IO.puts("Remaining newsletter subscribers: #{remaining_subscribers}")
+
+  if remaining_subscribers > 0 do
+    raise "Newsletter subscriber deletion failed - found #{remaining_subscribers} remaining rows"
   end
 end)
 
