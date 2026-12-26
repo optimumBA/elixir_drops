@@ -8,6 +8,7 @@ defmodule ElixirDrops.Search do
   alias ElixirDrops.Repo
   alias ElixirDrops.Search.PopularSearch
   alias ElixirDrops.Search.SearchHistory
+  alias ElixirDrops.SearchSuggestionsDedup
 
   @type attrs :: map()
   @type changeset :: Ecto.Changeset.t()
@@ -243,8 +244,7 @@ defmodule ElixirDrops.Search do
     |> where([sh], sh.user_id == ^user_id)
     |> order_by([sh], {:desc, sh.inserted_at})
     |> Repo.all()
-    |> Enum.uniq_by(& &1.query)
-    |> Enum.take(min(limit, 100))
+    |> SearchSuggestionsDedup.take_unique(min(limit, 100))
   end
 
   @doc """
@@ -400,8 +400,7 @@ defmodule ElixirDrops.Search do
     |> where([sh], sh.user_id == ^user_id)
     |> order_by([sh], {:desc, sh.inserted_at})
     |> Repo.all()
-    |> Enum.uniq_by(& &1.query)
-    |> Enum.take(limit)
+    |> SearchSuggestionsDedup.take_unique(limit)
   end
 
   defp get_popular_excluding(exclude_queries, limit) do
@@ -426,8 +425,8 @@ defmodule ElixirDrops.Search do
     |> where([sh], sh.user_id == ^user_id)
     |> where([sh], ilike(sh.query, ^"#{prefix}%"))
     |> order_by([sh], {:desc, sh.inserted_at})
-    |> limit(^limit)
     |> Repo.all()
+    |> SearchSuggestionsDedup.take_unique(limit)
   end
 
   defp get_matching_popular_suggestions(prefix, exclude_queries, limit) do

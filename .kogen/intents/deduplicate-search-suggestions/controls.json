@@ -1,0 +1,65 @@
+{
+ "correct": {
+  "files": {
+   "lib/elixir_drops/search.ex": {
+    "patch": "--- a/lib/elixir_drops/search.ex\n+++ b/lib/elixir_drops/search.ex\n@@ -426,8 +426,9 @@\n     |> where([sh], sh.user_id == ^user_id)\n     |> where([sh], ilike(sh.query, ^\"#{prefix}%\"))\n     |> order_by([sh], {:desc, sh.inserted_at})\n-    |> limit(^limit)\n-    |> Repo.all()\n+    |> Repo.all()\n+    |> Enum.uniq_by(& &1.query)\n+    |> Enum.take(limit)\n   end\n \n   defp get_matching_popular_suggestions(prefix, exclude_queries, limit) do\n"
+   },
+   "lib/elixir_drops_web/live/search_helper.ex": {
+    "patch": "--- a/lib/elixir_drops_web/live/search_helper.ex\n+++ b/lib/elixir_drops_web/live/search_helper.ex\n@@ -85,26 +85,17 @@\n   @spec handle_focus_search_input(socket(), assign_key()) ::\n           {:noreply, socket()}\n   def handle_focus_search_input(socket, suggestions_assign_key) do\n-    if socket.assigns.current_user do\n-      user_id = socket.assigns.current_user.id\n-      {suggestions, show_suggestions?} = get_focus_search_suggestions(user_id)\n+    user_id =\n+      if socket.assigns.current_user do\n+        socket.assigns.current_user.id\n+      end\n \n-      {:noreply,\n-       socket\n-       |> assign(suggestions_assign_key, suggestions)\n-       |> assign(:show_suggestions?, show_suggestions?)}\n-    else\n-      # For unauthenticated users, show top popular searches\n-      suggestions =\n-        Search.list_popular_searches()\n-        |> Enum.take(5)\n-        |> Enum.map(&%{query: &1.query, type: :popular})\n+    {suggestions, show_suggestions?} = get_focus_search_suggestions(user_id)\n \n-      {:noreply,\n-       socket\n-       |> assign(suggestions_assign_key, suggestions)\n-       |> assign(:show_suggestions?, suggestions != [])}\n-    end\n+    {:noreply,\n+     socket\n+     |> assign(suggestions_assign_key, suggestions)\n+     |> assign(:show_suggestions?, show_suggestions?)}\n   end\n \n   @doc \"\"\"\n"
+   },
+   "test/elixir_drops/search_suggestions_dedup_test.exs": "defmodule ElixirDrops.SearchSuggestionsDedupTest do\n  use ElixirDrops.DataCase, async: true\n\n  alias ElixirDrops.AccountsFixtures\n  alias ElixirDrops.Repo\n  alias ElixirDrops.Search\n  alias ElixirDrops.Search.SearchHistory\n  alias ElixirDrops.SearchFixtures\n  alias ElixirDropsWeb.SearchHelper\n\n  describe \"get_search_suggestions/2\" do\n    test \"lists a repeated query once, as its newest search\" do\n      user = AccountsFixtures.user_fixture()\n      history(user, \"phoenix liveview\", ~U[2026-01-01 12:00:00Z])\n      channels = history(user, \"phoenix channels\", ~U[2026-01-01 12:01:00Z])\n      history(user, \"phoenix liveview\", ~U[2026-01-01 12:02:00Z])\n      newest = history(user, \"phoenix liveview\", ~U[2026-01-01 12:03:00Z])\n\n      assert Search.get_search_suggestions(user.id, \"phoe\") == [\n               %{id: newest.id, query: \"phoenix liveview\", type: :history},\n               %{id: channels.id, query: \"phoenix channels\", type: :history}\n             ]\n    end\n  end\n\n  describe \"handle_focus_search_input/2\" do\n    test \"ranks a visitor's popular searches by count\" do\n      for count <- 1..6 do\n        SearchFixtures.popular_search_fixture(%{query: \"query #{count}\", search_count: count})\n      end\n\n      socket = %Phoenix.LiveView.Socket{assigns: %{__changed__: %{}, current_user: nil}}\n\n      {:noreply, updated} = SearchHelper.handle_focus_search_input(socket, :search_suggestions)\n\n      assert Enum.map(updated.assigns.search_suggestions, & &1.query) ==\n               [\"query 6\", \"query 5\", \"query 4\", \"query 3\", \"query 2\"]\n    end\n  end\n\n  defp history(user, query, at) do\n    Repo.insert!(%SearchHistory{\n      user_id: user.id,\n      query: query,\n      results_count: 0,\n      inserted_at: at,\n      updated_at: at\n    })\n  end\nend\n"
+  }
+ },
+ "wrong": [
+  {
+   "name": "limit applied before deduplication",
+   "scenario": "a repeated search is suggested once beside another match",
+   "step": "Then deduplicate-search-suggestions: the user's suggestions for \"phoe\" are exactly these, history entries being the newest search of their query:",
+   "files": {
+    "lib/elixir_drops/search.ex": {
+     "patch": "--- a/lib/elixir_drops/search.ex\n+++ b/lib/elixir_drops/search.ex\n@@ -426,9 +426,9 @@\n     |> where([sh], sh.user_id == ^user_id)\n     |> where([sh], ilike(sh.query, ^\"#{prefix}%\"))\n     |> order_by([sh], {:desc, sh.inserted_at})\n+    |> limit(^limit)\n     |> Repo.all()\n     |> Enum.uniq_by(& &1.query)\n-    |> Enum.take(limit)\n   end\n \n   defp get_matching_popular_suggestions(prefix, exclude_queries, limit) do\n"
+    }
+   }
+  },
+  {
+   "name": "keeps the oldest repeat instead of the newest",
+   "scenario": "a repeated search is suggested once beside another match",
+   "step": "Then deduplicate-search-suggestions: the user's suggestions for \"phoe\" are exactly these, history entries being the newest search of their query:",
+   "files": {
+    "lib/elixir_drops/search.ex": {
+     "patch": "--- a/lib/elixir_drops/search.ex\n+++ b/lib/elixir_drops/search.ex\n@@ -425,9 +425,10 @@\n     SearchHistory\n     |> where([sh], sh.user_id == ^user_id)\n     |> where([sh], ilike(sh.query, ^\"#{prefix}%\"))\n-    |> order_by([sh], {:desc, sh.inserted_at})\n+    |> order_by([sh], {:asc, sh.inserted_at})\n     |> Repo.all()\n     |> Enum.uniq_by(& &1.query)\n+    |> Enum.sort_by(& &1.inserted_at, {:desc, DateTime})\n     |> Enum.take(limit)\n   end\n \n"
+    }
+   }
+  },
+  {
+   "name": "one extra query per matching history row",
+   "scenario": "many repeats neither crowd out another match nor add queries",
+   "step": "Then deduplicate-search-suggestions: with 10 and then 100 searches of \"phoenix liveview\" after one of \"phoenix channels\", suggestions for \"phoe\" list each once and the larger history uses no more search queries than the smaller",
+   "files": {
+    "lib/elixir_drops/search.ex": {
+     "patch": "--- a/lib/elixir_drops/search.ex\n+++ b/lib/elixir_drops/search.ex\n@@ -427,6 +427,7 @@\n     |> where([sh], ilike(sh.query, ^\"#{prefix}%\"))\n     |> order_by([sh], {:desc, sh.inserted_at})\n     |> Repo.all()\n+    |> Enum.map(&Repo.get!(SearchHistory, &1.id))\n     |> Enum.uniq_by(& &1.query)\n     |> Enum.take(limit)\n   end\n"
+    }
+   }
+  },
+  {
+   "name": "sorts only an arbitrary five popular searches",
+   "scenario": "a visitor's focus suggestions are the five most popular searches in order",
+   "step": "Then deduplicate-search-suggestions: focusing the search for a visitor assigns and shows exactly these popular searches:",
+   "files": {
+    "lib/elixir_drops_web/live/search_helper.ex": {
+     "patch": "--- a/lib/elixir_drops_web/live/search_helper.ex\n+++ b/lib/elixir_drops_web/live/search_helper.ex\n@@ -90,7 +90,18 @@\n         socket.assigns.current_user.id\n       end\n \n-    {suggestions, show_suggestions?} = get_focus_search_suggestions(user_id)\n+    {suggestions, show_suggestions?} =\n+      if user_id do\n+        get_focus_search_suggestions(user_id)\n+      else\n+        popular =\n+          Search.list_popular_searches()\n+          |> Enum.take(5)\n+          |> Enum.sort_by(& &1.search_count, :desc)\n+          |> Enum.map(&%{query: &1.query, type: :popular})\n+\n+        {popular, popular != []}\n+      end\n \n     {:noreply,\n      socket\n"
+    }
+   }
+  },
+  {
+   "name": "visitor sees popular searches least popular first",
+   "scenario": "a visitor focusing the homepage search box sees the most popular searches first",
+   "step": "Then deduplicate-search-suggestions: a visitor who opens the homepage and focuses the search box sees exactly these suggestions:",
+   "files": {
+    "lib/elixir_drops_web/live/search_helper.ex": {
+     "patch": "--- a/lib/elixir_drops_web/live/search_helper.ex\n+++ b/lib/elixir_drops_web/live/search_helper.ex\n@@ -90,7 +90,18 @@\n         socket.assigns.current_user.id\n       end\n \n-    {suggestions, show_suggestions?} = get_focus_search_suggestions(user_id)\n+    {suggestions, show_suggestions?} =\n+      if user_id do\n+        get_focus_search_suggestions(user_id)\n+      else\n+        popular =\n+          Search.list_popular_searches()\n+          |> Enum.sort_by(& &1.search_count, :asc)\n+          |> Enum.take(-5)\n+          |> Enum.map(&%{query: &1.query, type: :popular})\n+\n+        {popular, popular != []}\n+      end\n \n     {:noreply,\n      socket\n"
+    }
+   }
+  }
+ ]
+}

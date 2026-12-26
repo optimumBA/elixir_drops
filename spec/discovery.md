@@ -88,8 +88,7 @@ two matching recent history queries followed by at most three popular queries,
 excluding overlap; anonymous users see up to five popular queries. Missing inventory
 does not require filling the history quota with additional popular entries. Popular
 queries rank by count descending; tie order is unspecified in source. The model uses
-query ID as a deterministic tie representative and deduplicates history prefixes;
-current prefix-history duplication is G06.
+query ID as a deterministic tie representative and deduplicates history prefixes.
 
 Focus can show suggestions without a prefix. Typing is debounced by approximately
 100 ms; inputs shorter than two characters clear/avoid typed suggestions on the main

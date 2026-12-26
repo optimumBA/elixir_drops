@@ -85,26 +85,14 @@ defmodule ElixirDropsWeb.SearchHelper do
   @spec handle_focus_search_input(socket(), assign_key()) ::
           {:noreply, socket()}
   def handle_focus_search_input(socket, suggestions_assign_key) do
-    if socket.assigns.current_user do
-      user_id = socket.assigns.current_user.id
-      {suggestions, show_suggestions?} = get_focus_search_suggestions(user_id)
+    current_user = socket.assigns.current_user
+    user_id = current_user && current_user.id
+    {suggestions, show_suggestions?} = get_focus_search_suggestions(user_id)
 
-      {:noreply,
-       socket
-       |> assign(suggestions_assign_key, suggestions)
-       |> assign(:show_suggestions?, show_suggestions?)}
-    else
-      # For unauthenticated users, show top popular searches
-      suggestions =
-        Search.list_popular_searches()
-        |> Enum.take(5)
-        |> Enum.map(&%{query: &1.query, type: :popular})
-
-      {:noreply,
-       socket
-       |> assign(suggestions_assign_key, suggestions)
-       |> assign(:show_suggestions?, suggestions != [])}
-    end
+    {:noreply,
+     socket
+     |> assign(suggestions_assign_key, suggestions)
+     |> assign(:show_suggestions?, show_suggestions?)}
   end
 
   @doc """
