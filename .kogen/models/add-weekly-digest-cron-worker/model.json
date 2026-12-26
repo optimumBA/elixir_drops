@@ -1,0 +1,13 @@
+{
+  "None": false,
+  "Path": ".kogen/models/add-weekly-digest-cron-worker/model.qnt",
+  "Invariants": [
+    "InvNoDuplicatePerWeek",
+    "InvOnlyActiveReceive",
+    "InvNoSendWhenEmptyOrDisabled",
+    "InvSingleRecipientIsolation"
+  ],
+  "Seed": "42",
+  "Samples": "200",
+  "Steps": "50"
+}

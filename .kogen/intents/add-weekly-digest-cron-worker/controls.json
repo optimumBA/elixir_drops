@@ -1,0 +1,88 @@
+{
+  "correct": {
+    "files": {
+      "config/config.exs": {
+        "patch": "--- a/config/config.exs\n+++ b/config/config.exs\n@@ -92,6 +92,11 @@ config :ueberauth, Ueberauth,\n \n config :elixir_drops, Oban,\n   engine: Oban.Engines.Basic,\n+  plugins: [\n+    {Oban.Plugins.Cron,\n+     crontab: [\n+       {\"0 9 * * 1\", ElixirDrops.Workers.WeeklyDigestWorker}\n+     ]}\n+  ],\n   queues: [default: 10, seo_images: 1, seo_sitemap: 1],\n   repo: ElixirDrops.Repo\n \n"
+      },
+      "priv/repo/migrations/20261226100000_create_newsletter_digest_deliveries.exs": "defmodule ElixirDrops.Repo.Migrations.CreateNewsletterDigestDeliveries do\n  use Ecto.Migration\n\n  @spec change() :: term()\n  def change do\n    create table(:newsletter_digest_deliveries, primary_key: false) do\n      add :id, :binary_id, primary_key: true\n\n      add :subscriber_id,\n          references(:newsletter_subscribers, on_delete: :delete_all, type: :binary_id),\n          null: false\n\n      add :iso_week, :string, null: false\n\n      timestamps(type: :utc_datetime_usec)\n    end\n\n    create unique_index(:newsletter_digest_deliveries, [:subscriber_id, :iso_week])\n  end\nend\n",
+      "lib/elixir_drops/newsletter/digest_delivery.ex": "defmodule ElixirDrops.Newsletter.DigestDelivery do\n  @moduledoc \"\"\"\n  Tracks weekly digest deliveries per subscriber and ISO week for idempotency.\n  \"\"\"\n\n  use Ecto.Schema\n\n  import Ecto.Changeset\n\n  alias ElixirDrops.Newsletter.NewsletterSubscriber\n\n  @type attrs :: map()\n  @type changeset :: Ecto.Changeset.t()\n  @type t :: %__MODULE__{}\n\n  @primary_key {:id, :binary_id, autogenerate: true}\n  @foreign_key_type :binary_id\n  schema \"newsletter_digest_deliveries\" do\n    field :iso_week, :string\n    belongs_to :subscriber, NewsletterSubscriber\n\n    timestamps(type: :utc_datetime_usec)\n  end\n\n  @spec changeset(t(), attrs()) :: changeset()\n  def changeset(%__MODULE__{} = delivery, attrs) do\n    delivery\n    |> cast(attrs, [:iso_week, :subscriber_id])\n    |> validate_required([:iso_week, :subscriber_id])\n    |> foreign_key_constraint(:subscriber_id)\n    |> unique_constraint([:subscriber_id, :iso_week])\n  end\nend\n",
+      "lib/elixir_drops/newsletter/email.ex": "defmodule ElixirDrops.Newsletter.Email do\n  @moduledoc \"\"\"\n  Email builders for newsletter double-opt-in confirmation and weekly digest.\n  \"\"\"\n\n  import Swoosh.Email\n\n  @type email :: Swoosh.Email.t()\n  @type text :: String.t()\n\n  @confirm_subject \"Confirm your ElixirDrops weekly digest\"\n  @digest_intro \"Here are the ElixirDrops published in the past 7 days:\"\n  @digest_subject \"ElixirDrops weekly digest\"\n  @sender {\"ElixirDrops\", \"drops@elixirdrops.net\"}\n\n  @doc \"\"\"\n  Builds the double-opt-in confirmation email for a newsletter subscriber.\n  \"\"\"\n  @spec confirmation_email(text(), text()) :: email()\n  def confirmation_email(recipient_email, confirm_url)\n      when is_binary(recipient_email) and is_binary(confirm_url) do\n    new()\n    |> to(recipient_email)\n    |> from(@sender)\n    |> subject(@confirm_subject)\n    |> text_body(\n      \"Click the link below to confirm your weekly ElixirDrops digest subscription: #{confirm_url}\"\n    )\n  end\n\n  @doc \"\"\"\n  Builds the weekly digest email for a single active newsletter subscriber.\n  \"\"\"\n  @spec weekly_digest_email(text(), [{text(), text()}], text()) :: email()\n  def weekly_digest_email(recipient_email, drop_entries, unsubscribe_url)\n      when is_binary(recipient_email) and is_list(drop_entries) and is_binary(unsubscribe_url) do\n    drops_list =\n      Enum.map_join(drop_entries, \"\\n\", fn {title, drop_url} -> \"- #{title}: #{drop_url}\" end)\n\n    body =\n      \"\"\"\n      #{@digest_intro}\n\n      #{drops_list}\n\n      Unsubscribe: #{unsubscribe_url}\n      \"\"\"\n      |> String.trim()\n\n    new()\n    |> to(recipient_email)\n    |> from(@sender)\n    |> subject(@digest_subject)\n    |> header(\"List-Unsubscribe\", \"<#{unsubscribe_url}>\")\n    |> text_body(body)\n  end\nend\n",
+      "lib/elixir_drops/workers/weekly_digest_worker.ex": "defmodule ElixirDrops.Workers.WeeklyDigestWorker do\n  @moduledoc \"\"\"\n  Oban cron worker that sends the weekly digest of recent Drops to active newsletter subscribers.\n  \"\"\"\n\n  use Oban.Worker, queue: :default, max_attempts: 3\n\n  use Phoenix.VerifiedRoutes,\n    endpoint: ElixirDropsWeb.Endpoint,\n    router: ElixirDropsWeb.Router,\n    statics: []\n\n  import Ecto.Query, only: [from: 2]\n\n  alias ElixirDrops.Drops.Drop\n  alias ElixirDrops.Mailer\n  alias ElixirDrops.Newsletter\n  alias ElixirDrops.Newsletter.DigestDelivery\n  alias ElixirDrops.Newsletter.Email\n  alias ElixirDrops.Newsletter.NewsletterSubscriber\n  alias ElixirDrops.Repo\n\n  @days_in_window 7\n\n  @impl Oban.Worker\n  def perform(%Oban.Job{}) do\n    if Newsletter.enabled?() do\n      deliver_weekly_digest(DateTime.utc_now())\n    else\n      :ok\n    end\n  end\n\n  defp deliver_weekly_digest(now) do\n    case recent_drops(now) do\n      [] ->\n        :ok\n\n      drops ->\n        iso_week = format_iso_week(now)\n        drop_entries = Enum.map(drops, fn drop -> {drop.title, url(~p\"/d/#{drop.short_id}\")} end)\n\n        iso_week\n        |> pending_active_subscribers()\n        |> Enum.each(&deliver_to_subscriber(&1, drop_entries, iso_week))\n\n        :ok\n    end\n  end\n\n  defp recent_drops(now) do\n    cutoff =\n      now\n      |> DateTime.add(-@days_in_window * 86_400, :second)\n      |> DateTime.to_naive()\n\n    from(d in Drop,\n      where: d.inserted_at >= ^cutoff,\n      order_by: [desc: d.inserted_at, desc: d.id]\n    )\n    |> Repo.all()\n  end\n\n  defp pending_active_subscribers(iso_week) do\n    from(s in NewsletterSubscriber,\n      left_join: dd in DigestDelivery,\n      on: dd.subscriber_id == s.id and dd.iso_week == ^iso_week,\n      where: s.status == \"active\" and is_nil(dd.id) and not is_nil(s.unsubscribe_token),\n      order_by: [asc: s.inserted_at, asc: s.id]\n    )\n    |> Repo.all()\n  end\n\n  defp deliver_to_subscriber(%NewsletterSubscriber{} = subscriber, drop_entries, iso_week) do\n    changeset =\n      DigestDelivery.changeset(%DigestDelivery{}, %{\n        iso_week: iso_week,\n        subscriber_id: subscriber.id\n      })\n\n    case Repo.insert(changeset) do\n      {:ok, %DigestDelivery{} = delivery} ->\n        unsubscribe_url = url(~p\"/unsubscribe/#{subscriber.unsubscribe_token}\")\n        email = Email.weekly_digest_email(subscriber.email, drop_entries, unsubscribe_url)\n\n        case Mailer.deliver(email) do\n          {:ok, _metadata} ->\n            :ok\n\n          {:error, reason} ->\n            Repo.delete(delivery)\n            raise \"Weekly digest delivery failed for #{subscriber.id}: #{inspect(reason)}\"\n        end\n\n      {:error, _changeset} ->\n        :ok\n    end\n  end\n\n  defp format_iso_week(%DateTime{} = now) do\n    date = DateTime.to_date(now)\n    {iso_year, iso_week} = :calendar.iso_week_number({date.year, date.month, date.day})\n    padded_week = iso_week |> Integer.to_string() |> String.pad_leading(2, \"0\")\n    \"#{iso_year}-W#{padded_week}\"\n  end\nend\n",
+      "spec/delivery.md": {
+        "patch": "--- a/spec/delivery.md\n+++ b/spec/delivery.md\n@@ -90,6 +90,20 @@ fallback. JSON-LD is an Article with publication/modification dates, author, pub\n image and canonical identity; escape script-ending sequences. Actual image dimensions\n and safe Unicode/text escaping are source/browser-test obligations; the model checks\n availability, not serialized pixels or JSON-LD bytes.\n+\n+## Weekly digest\n+\n+**D01 — weekly digest (baseline).** `ElixirDrops.Workers.WeeklyDigestWorker` is scheduled\n+via `Oban.Plugins.Cron` in `config/config.exs` to run Mondays at `09:00` UTC (`0 9 * * 1`).\n+Each run queries Drops inserted in the past 7 days. When zero Drops exist in the past\n+7 days, or when newsletter sending is disabled (no `RESEND_API_KEY` in `:prod`), the\n+worker sends nothing and returns `:ok` without error. When enabled with recent Drops, it\n+sends one separate email per `active` subscriber only (never `pending` or `unsubscribed`),\n+from `ElixirDrops <drops@elixirdrops.net>`, with a single `to` recipient, the fixed copy\n+(`ElixirDrops weekly digest`, `Here are the ElixirDrops published in the past 7 days:`,\n+and `Unsubscribe: <unsubscribe_url>`), that subscriber's `/unsubscribe/:token` link in\n+the body, and a `List-Unsubscribe` header pointing to their `/unsubscribe/:token` URL.\n+Per-subscriber ISO-week delivery state guarantees idempotency per week so that a retried\n+or repeated run for the same ISO week does not mail any subscriber twice.\n \n ## Runtime boundary\n \n"
+      }
+    }
+  },
+  "wrong": [
+    {
+      "name": "wrong_cron_schedule",
+      "scenario": "Oban cron schedules WeeklyDigestWorker Mondays at 09:00 UTC",
+      "step": "Then add-weekly-digest-cron-worker: Oban.Plugins.Cron schedules ElixirDrops.Workers.WeeklyDigestWorker at 0 9 * * 1 UTC",
+      "files": {
+        "config/config.exs": {
+          "patch": "--- a/config/config.exs\n+++ b/config/config.exs\n@@ -95,7 +95,7 @@ config :elixir_drops, Oban,\n   plugins: [\n     {Oban.Plugins.Cron,\n      crontab: [\n-       {\"0 9 * * 1\", ElixirDrops.Workers.WeeklyDigestWorker}\n+       {\"0 8 * * 1\", ElixirDrops.Workers.WeeklyDigestWorker}\n      ]}\n   ],\n   queues: [default: 10, seo_images: 1, seo_sitemap: 1],\n"
+        }
+      }
+    },
+    {
+      "name": "wrong_sends_to_pending",
+      "scenario": "Weekly digest sends isolated emails only to active subscribers",
+      "step": "Then add-weekly-digest-cron-worker: only active subscribers receive one isolated email each with recent Drops, fixed copy, their own unsubscribe link, and a List-Unsubscribe header",
+      "files": {
+        "lib/elixir_drops/workers/weekly_digest_worker.ex": {
+          "patch": "--- a/lib/elixir_drops/workers/weekly_digest_worker.ex\n+++ b/lib/elixir_drops/workers/weekly_digest_worker.ex\n@@ -64,7 +64,7 @@ defmodule ElixirDrops.Workers.WeeklyDigestWorker do\n     from(s in NewsletterSubscriber,\n       left_join: dd in DigestDelivery,\n       on: dd.subscriber_id == s.id and dd.iso_week == ^iso_week,\n-      where: s.status == \"active\" and is_nil(dd.id) and not is_nil(s.unsubscribe_token),\n+      where: s.status in [\"active\", \"pending\"] and is_nil(dd.id) and not is_nil(s.unsubscribe_token),\n       order_by: [asc: s.inserted_at, asc: s.id]\n     )\n     |> Repo.all()\n"
+        }
+      }
+    },
+    {
+      "name": "wrong_missing_list_unsubscribe",
+      "scenario": "Weekly digest sends isolated emails only to active subscribers",
+      "step": "Then add-weekly-digest-cron-worker: only active subscribers receive one isolated email each with recent Drops, fixed copy, their own unsubscribe link, and a List-Unsubscribe header",
+      "files": {
+        "lib/elixir_drops/newsletter/email.ex": {
+          "patch": "--- a/lib/elixir_drops/newsletter/email.ex\n+++ b/lib/elixir_drops/newsletter/email.ex\n@@ -50,7 +50,6 @@ defmodule ElixirDrops.Newsletter.Email do\n     |> to(recipient_email)\n     |> from(@sender)\n     |> subject(@digest_subject)\n-    |> header(\"List-Unsubscribe\", \"<#{unsubscribe_url}>\")\n     |> text_body(body)\n   end\n end\n"
+        }
+      }
+    },
+    {
+      "name": "wrong_includes_old_drops",
+      "scenario": "Weekly digest sends isolated emails only to active subscribers",
+      "step": "Then add-weekly-digest-cron-worker: only active subscribers receive one isolated email each with recent Drops, fixed copy, their own unsubscribe link, and a List-Unsubscribe header",
+      "files": {
+        "lib/elixir_drops/workers/weekly_digest_worker.ex": {
+          "patch": "--- a/lib/elixir_drops/workers/weekly_digest_worker.ex\n+++ b/lib/elixir_drops/workers/weekly_digest_worker.ex\n@@ -48,14 +48,8 @@ defmodule ElixirDrops.Workers.WeeklyDigestWorker do\n     end\n   end\n \n-  defp recent_drops(now) do\n-    cutoff =\n-      now\n-      |> DateTime.add(-@days_in_window * 86_400, :second)\n-      |> DateTime.to_naive()\n-\n+  defp recent_drops(_now) do\n     from(d in Drop,\n-      where: d.inserted_at >= ^cutoff,\n       order_by: [desc: d.inserted_at, desc: d.id]\n     )\n     |> Repo.all()\n"
+        }
+      }
+    },
+    {
+      "name": "wrong_no_idempotency",
+      "scenario": "Re-running or retrying WeeklyDigestWorker for the same ISO week sends no duplicates",
+      "step": "Then add-weekly-digest-cron-worker: already-mailed subscribers receive zero duplicates, the unmailed active subscriber receives one email, and the delivery state migration rolls back cleanly",
+      "files": {
+        "lib/elixir_drops/workers/weekly_digest_worker.ex": {
+          "patch": "--- a/lib/elixir_drops/workers/weekly_digest_worker.ex\n+++ b/lib/elixir_drops/workers/weekly_digest_worker.ex\n@@ -60,38 +60,17 @@ defmodule ElixirDrops.Workers.WeeklyDigestWorker do\n     |> Repo.all()\n   end\n \n-  defp pending_active_subscribers(iso_week) do\n+  defp pending_active_subscribers(_iso_week) do\n     from(s in NewsletterSubscriber,\n-      left_join: dd in DigestDelivery,\n-      on: dd.subscriber_id == s.id and dd.iso_week == ^iso_week,\n-      where: s.status == \"active\" and is_nil(dd.id) and not is_nil(s.unsubscribe_token),\n+      where: s.status == \"active\" and not is_nil(s.unsubscribe_token),\n       order_by: [asc: s.inserted_at, asc: s.id]\n     )\n     |> Repo.all()\n   end\n \n-  defp deliver_to_subscriber(%NewsletterSubscriber{} = subscriber, drop_entries, iso_week) do\n-    changeset =\n-      DigestDelivery.changeset(%DigestDelivery{}, %{\n-        iso_week: iso_week,\n-        subscriber_id: subscriber.id\n-      })\n-\n-    case Repo.insert(changeset) do\n-      {:ok, %DigestDelivery{} = delivery} ->\n-        unsubscribe_url = url(~p\"/unsubscribe/#{subscriber.unsubscribe_token}\")\n-        email = Email.weekly_digest_email(subscriber.email, drop_entries, unsubscribe_url)\n-\n-        case Mailer.deliver(email) do\n-          {:ok, _metadata} ->\n-            :ok\n-\n-          {:error, reason} ->\n-            Repo.delete(delivery)\n-            raise \"Weekly digest delivery failed for #{subscriber.id}: #{inspect(reason)}\"\n-        end\n-\n-      {:error, _changeset} ->\n-        :ok\n-    end\n+  defp deliver_to_subscriber(%NewsletterSubscriber{} = subscriber, drop_entries, _iso_week) do\n+    unsubscribe_url = url(~p\"/unsubscribe/#{subscriber.unsubscribe_token}\")\n+    email = Email.weekly_digest_email(subscriber.email, drop_entries, unsubscribe_url)\n+    {:ok, _} = Mailer.deliver(email)\n+    :ok\n   end\n \n   defp format_iso_week(%DateTime{} = now) do\n"
+        }
+      }
+    },
+    {
+      "name": "wrong_sends_when_disabled",
+      "scenario": "Empty week or disabled newsletter sending sends nothing and returns ok",
+      "step": "Then add-weekly-digest-cron-worker: zero emails are sent in both cases and the worker returns ok",
+      "files": {
+        "lib/elixir_drops/workers/weekly_digest_worker.ex": {
+          "patch": "--- a/lib/elixir_drops/workers/weekly_digest_worker.ex\n+++ b/lib/elixir_drops/workers/weekly_digest_worker.ex\n@@ -24,11 +24,7 @@ defmodule ElixirDrops.Workers.WeeklyDigestWorker do\n \n   @impl Oban.Worker\n   def perform(%Oban.Job{}) do\n-    if Newsletter.enabled?() do\n-      deliver_weekly_digest(DateTime.utc_now())\n-    else\n-      :ok\n-    end\n+    deliver_weekly_digest(DateTime.utc_now())\n   end\n \n   defp deliver_weekly_digest(now) do\n"
+        }
+      }
+    },
+    {
+      "name": "wrong_missing_spec",
+      "scenario": "Behavioral delivery specification documents the weekly digest schedule, rules, and idempotency",
+      "step": "Then add-weekly-digest-cron-worker: the delivery specification documents the weekly digest schedule, delivery rules, and per-week idempotency guarantee",
+      "files": {
+        "spec/delivery.md": {
+          "patch": "--- a/spec/delivery.md\n+++ b/spec/delivery.md\n@@ -90,20 +90,6 @@ fallback. JSON-LD is an Article with publication/modification dates, author, pub\n image and canonical identity; escape script-ending sequences. Actual image dimensions\n and safe Unicode/text escaping are source/browser-test obligations; the model checks\n availability, not serialized pixels or JSON-LD bytes.\n-\n-## Weekly digest\n-\n-**D01 — weekly digest (baseline).** `ElixirDrops.Workers.WeeklyDigestWorker` is scheduled\n-via `Oban.Plugins.Cron` in `config/config.exs` to run Mondays at `09:00` UTC (`0 9 * * 1`).\n-Each run queries Drops inserted in the past 7 days. When zero Drops exist in the past\n-7 days, or when newsletter sending is disabled (no `RESEND_API_KEY` in `:prod`), the\n-worker sends nothing and returns `:ok` without error. When enabled with recent Drops, it\n-sends one separate email per `active` subscriber only (never `pending` or `unsubscribed`),\n-from `ElixirDrops <drops@elixirdrops.net>`, with a single `to` recipient, the fixed copy\n-(`ElixirDrops weekly digest`, `Here are the ElixirDrops published in the past 7 days:`,\n-and `Unsubscribe: <unsubscribe_url>`), that subscriber's `/unsubscribe/:token` link in\n-the body, and a `List-Unsubscribe` header pointing to their `/unsubscribe/:token` URL.\n-Per-subscriber ISO-week delivery state guarantees idempotency per week so that a retried\n-or repeated run for the same ISO week does not mail any subscriber twice.\n \n ## Runtime boundary\n \n"
+        }
+      }
+    }
+  ]
+}

@@ -94,6 +94,13 @@ config :ueberauth, Ueberauth,
 
 config :elixir_drops, Oban,
   engine: Oban.Engines.Basic,
+  plugins: [
+    {Oban.Plugins.Cron,
+     crontab: [
+       {"0 9 * * 1", ElixirDrops.Workers.WeeklyDigestWorker}
+     ],
+     timezone: "Etc/UTC"}
+  ],
   queues: [default: 10, seo_images: 1, seo_sitemap: 1],
   repo: ElixirDrops.Repo
 

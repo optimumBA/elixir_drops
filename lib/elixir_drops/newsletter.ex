@@ -1,18 +1,26 @@
 defmodule ElixirDrops.Newsletter do
   @moduledoc """
-  Context for double-opt-in newsletter subscriptions.
+  Context for double-opt-in newsletter subscriptions and weekly digests.
   """
+
+  use Phoenix.VerifiedRoutes,
+    endpoint: ElixirDropsWeb.Endpoint,
+    router: ElixirDropsWeb.Router,
+    statics: []
 
   import Ecto.Query, only: [from: 2]
 
+  alias ElixirDrops.Drops.Drop
   alias ElixirDrops.Mailer
   alias ElixirDrops.Newsletter.Email
+  alias ElixirDrops.Newsletter.NewsletterDigestDelivery
   alias ElixirDrops.Newsletter.NewsletterSubscriber
   alias ElixirDrops.Newsletter.RateLimiter
   alias ElixirDrops.Repo
 
   @type client_ip :: RateLimiter.client_ip()
   @type confirm_url_fun :: (String.t() -> String.t())
+  @type digest_result :: :ok | {:error, term()}
   @type opts :: keyword()
   @type subscribe_result ::
           {:ok, :accepted}
@@ -20,8 +28,10 @@ defmodule ElixirDrops.Newsletter do
   @type subscriber :: NewsletterSubscriber.t()
   @type token_result :: {:ok, subscriber()} | {:error, :invalid_token}
 
+  @active_status "active"
   @address_rate_limit_seconds 3_600
   @confirm_token_ttl_seconds 7 * 86_400
+  @digest_window_seconds 7 * 86_400
   @pending_status "pending"
   @token_bytes 32
 
@@ -113,6 +123,19 @@ defmodule ElixirDrops.Newsletter do
 
   def unsubscribe(_token, _opts), do: {:error, :invalid_token}
 
+  @doc """
+  Delivers the weekly digest of Drops published in the past 7 days to unmailed active subscribers.
+  """
+  @spec deliver_weekly_digest(opts()) :: digest_result()
+  def deliver_weekly_digest(opts \\ []) do
+    if enabled?() do
+      now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
+      deliver_weekly_digest_for_time(now)
+    else
+      :ok
+    end
+  end
+
   defp do_subscribe(raw_email, client_ip, confirm_url_fun, opts) do
     rate_limiter = Keyword.get(opts, :rate_limiter, RateLimiter)
     now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
@@ -134,7 +157,7 @@ defmodule ElixirDrops.Newsletter do
       nil ->
         create_pending_subscriber(email, confirm_url_fun, now)
 
-      %NewsletterSubscriber{status: "active"} ->
+      %NewsletterSubscriber{status: @active_status} ->
         {:ok, :accepted}
 
       %NewsletterSubscriber{} ->
@@ -157,7 +180,7 @@ defmodule ElixirDrops.Newsletter do
 
   defp lock_and_resend(query, now) do
     case Repo.one(query) do
-      %NewsletterSubscriber{status: "active"} ->
+      %NewsletterSubscriber{status: @active_status} ->
         :skip
 
       %NewsletterSubscriber{} = subscriber ->
@@ -195,7 +218,7 @@ defmodule ElixirDrops.Newsletter do
           confirm_token: nil,
           confirm_token_expires_at: nil,
           confirmed_at: now,
-          status: "active"
+          status: @active_status
         })
         |> Repo.update()
 
@@ -292,5 +315,114 @@ defmodule ElixirDrops.Newsletter do
     @token_bytes
     |> :crypto.strong_rand_bytes()
     |> Base.url_encode64(padding: false)
+  end
+
+  defp deliver_weekly_digest_for_time(now) do
+    case list_recent_drops(now) do
+      [] ->
+        :ok
+
+      drops ->
+        iso_week = iso_week_label(now)
+        subscribers = list_unmailed_active_subscribers(iso_week)
+        deliver_to_subscribers(subscribers, drops, iso_week, now)
+    end
+  end
+
+  defp list_recent_drops(now) do
+    cutoff =
+      now
+      |> DateTime.add(-@digest_window_seconds, :second)
+      |> DateTime.to_naive()
+
+    query =
+      from(d in Drop,
+        where: d.inserted_at >= ^cutoff,
+        order_by: [desc: d.inserted_at, desc: d.id]
+      )
+
+    Repo.all(query)
+  end
+
+  defp iso_week_label(now) do
+    {iso_year, iso_week} =
+      now
+      |> DateTime.to_date()
+      |> Date.to_erl()
+      |> :calendar.iso_week_number()
+
+    padded_week =
+      iso_week
+      |> Integer.to_string()
+      |> String.pad_leading(2, "0")
+
+    "#{iso_year}-W#{padded_week}"
+  end
+
+  defp list_unmailed_active_subscribers(iso_week) do
+    query =
+      from(s in NewsletterSubscriber,
+        left_join: d in NewsletterDigestDelivery,
+        on: d.newsletter_subscriber_id == s.id and d.iso_week == ^iso_week,
+        where: s.status == @active_status and not is_nil(s.unsubscribe_token) and is_nil(d.id),
+        order_by: [asc: s.inserted_at, asc: s.id]
+      )
+
+    Repo.all(query)
+  end
+
+  defp deliver_to_subscribers([], _drops, _iso_week, _now), do: :ok
+
+  defp deliver_to_subscribers([subscriber | rest], drops, iso_week, now) do
+    case claim_and_send_digest(subscriber, drops, iso_week, now) do
+      :ok -> deliver_to_subscribers(rest, drops, iso_week, now)
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp claim_and_send_digest(subscriber, drops, iso_week, now) do
+    row = %{
+      id: Ecto.UUID.generate(),
+      inserted_at: now,
+      iso_week: iso_week,
+      newsletter_subscriber_id: subscriber.id
+    }
+
+    case Repo.insert_all(
+           NewsletterDigestDelivery,
+           [row],
+           on_conflict: :nothing,
+           conflict_target: [:newsletter_subscriber_id, :iso_week]
+         ) do
+      {1, _rows} ->
+        send_digest_email(subscriber, drops, iso_week)
+
+      {0, _rows} ->
+        :ok
+    end
+  end
+
+  defp send_digest_email(subscriber, drops, iso_week) do
+    unsubscribe_url = url(~p"/unsubscribe/#{subscriber.unsubscribe_token}")
+    drop_url_fun = fn short_id -> url(~p"/d/#{short_id}") end
+    email = Email.weekly_digest_email(subscriber.email, drops, unsubscribe_url, drop_url_fun)
+
+    case Mailer.deliver(email) do
+      {:ok, _metadata} ->
+        :ok
+
+      {:error, reason} ->
+        delete_delivery_claim(subscriber.id, iso_week)
+        {:error, reason}
+    end
+  end
+
+  defp delete_delivery_claim(subscriber_id, iso_week) do
+    query =
+      from(d in NewsletterDigestDelivery,
+        where: d.newsletter_subscriber_id == ^subscriber_id and d.iso_week == ^iso_week
+      )
+
+    Repo.delete_all(query)
   end
 end

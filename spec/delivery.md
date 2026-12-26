@@ -91,6 +91,29 @@ image and canonical identity; escape script-ending sequences. Actual image dimen
 and safe Unicode/text escaping are source/browser-test obligations; the model checks
 availability, not serialized pixels or JSON-LD bytes.
 
+## Weekly newsletter digest
+
+**N01 — schedule and disabled mode (baseline).** `ElixirDrops.Workers.WeeklyDigestWorker`
+is scheduled via `Oban.Plugins.Cron` in `config/config.exs` at `0 9 * * 1` (`09:00` UTC).
+When newsletter sending is disabled (for example when `RESEND_API_KEY` is absent or blank
+in `:prod`), or when zero Drops were inserted in the past 7 days, the worker sends zero
+emails and returns `:ok` without error.
+
+**N02 — isolated active-only delivery (baseline).** The worker queries Drops inserted in
+the past 7 days and delivers one separate email per `active` subscriber (never `pending`
+or `unsubscribed`), from `ElixirDrops <drops@elixirdrops.net>`. Each message contains only
+that subscriber's address in `to` (empty `cc` and `bcc`), uses the fixed subject
+`ElixirDrops weekly digest`, intro `Here are the ElixirDrops published in the past 7 days:`,
+and footer `Unsubscribe: <unsubscribe_url>`, includes their `/unsubscribe/:token` URL in
+the body, and sets a `List-Unsubscribe` header pointing to their `/unsubscribe/:token` URL.
+
+**N03 — per-week idempotency (baseline).** Delivery state is tracked per subscriber and
+ISO week in `newsletter_digest_deliveries` with a unique index on
+`(newsletter_subscriber_id, iso_week)` and `on_delete: :delete_all` so subscriber deletion
+cascades cleanly. A repeated or retried run for the same ISO week sends zero duplicate
+emails to already-mailed subscribers while still delivering to unmailed `active`
+subscribers.
+
 ## Runtime boundary
 
 Current Ecto/PostgreSQL, Oban, PubSub, FLAME, S3/Tigris, MDEx and caches are implementation
