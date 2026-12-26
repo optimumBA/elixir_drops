@@ -1,0 +1,64 @@
+{
+  "correct": {
+    "files": {
+      "lib/elixir_drops_web/controllers/sponsors_html/index.html.heex": {
+        "patch": "--- a/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n+++ b/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n@@ -75,10 +75,6 @@\n     <section class=\"mt-12\">\n-      <h2 class=\"text-lg font-medium text-[#252525]\">Placement tiers</h2>\n+      <h2 class=\"text-lg font-medium text-[#252525]\">Sidebar rotation</h2>\n       <p class=\"mt-4 text-[#656565]\">\n         The rotating Drop sidebar is shared by up to 4 sponsors.\n       </p>\n-      <ul class=\"mt-4 list-disc space-y-2 pl-5 text-[#656565]\">\n-        <li>$200 for 30 days</li>\n-        <li>$500 for 3 months</li>\n-      </ul>\n     </section>\n"
+      },
+      "test/elixir_drops_web/controllers/sponsors_controller_test.exs": {
+        "patch": "--- a/test/elixir_drops_web/controllers/sponsors_controller_test.exs\n+++ b/test/elixir_drops_web/controllers/sponsors_controller_test.exs\n@@ -24,10 +24,14 @@\n \n-  test \"lists the placement tiers and the sidebar limit\", %{document: document} do\n+  test \"states the sidebar limit and keeps sponsor prices private\", %{\n+    document: document,\n+    html: html\n+  } do\n     main = text(document, \"main\")\n \n     assert main =~ \"rotating Drop sidebar\"\n     assert main =~ \"up to 4 sponsors\"\n-    assert main =~ \"$200 for 30 days\"\n-    assert main =~ \"$500 for 3 months\"\n+    refute html =~ \"$200\"\n+    refute html =~ \"$500\"\n+    refute html =~ \"$\"\n   end\n \n"
+      }
+    }
+  },
+  "wrong": [
+    {
+      "name": "leaves $200 price on the sponsors page",
+      "scenario": "The sponsors page hides public prices while keeping inquiry, sidebar limit, analytics and links",
+      "step": "Then remove-public-sponsors-prices: GET /sponsors contains none of \"$200\", \"$500\" and \"$\"",
+      "files": {
+        "lib/elixir_drops_web/controllers/sponsors_html/index.html.heex": {
+          "patch": "--- a/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n+++ b/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n@@ -77,4 +77,7 @@\n       <p class=\"mt-4 text-[#656565]\">\n         The rotating Drop sidebar is shared by up to 4 sponsors.\n       </p>\n+      <ul class=\"mt-4 list-disc space-y-2 pl-5 text-[#656565]\">\n+        <li>$200 for 30 days</li>\n+      </ul>\n     </section>\n"
+        }
+      }
+    },
+    {
+      "name": "leaves a dollar figure on the sponsors page",
+      "scenario": "The sponsors page hides public prices while keeping inquiry, sidebar limit, analytics and links",
+      "step": "Then remove-public-sponsors-prices: GET /sponsors contains none of \"$200\", \"$500\" and \"$\"",
+      "files": {
+        "lib/elixir_drops_web/controllers/sponsors_html/index.html.heex": {
+          "patch": "--- a/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n+++ b/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n@@ -77,4 +77,5 @@\n       <p class=\"mt-4 text-[#656565]\">\n         The rotating Drop sidebar is shared by up to 4 sponsors.\n       </p>\n+      <p class=\"mt-4 text-[#656565]\">Rates start at $99.</p>\n     </section>\n"
+        }
+      }
+    },
+    {
+      "name": "drops the rotating sidebar sponsor limit",
+      "scenario": "The sponsors page hides public prices while keeping inquiry, sidebar limit, analytics and links",
+      "step": "And remove-public-sponsors-prices: GET /sponsors mentions a rotating sidebar shared by \"up to 4 sponsors\"",
+      "files": {
+        "lib/elixir_drops_web/controllers/sponsors_html/index.html.heex": {
+          "patch": "--- a/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n+++ b/lib/elixir_drops_web/controllers/sponsors_html/index.html.heex\n@@ -75,6 +75,3 @@\n     <section class=\"mt-12\">\n       <h2 class=\"text-lg font-medium text-[#252525]\">Sidebar rotation</h2>\n-      <p class=\"mt-4 text-[#656565]\">\n-        The rotating Drop sidebar is shared by up to 4 sponsors.\n-      </p>\n     </section>\n"
+        }
+      }
+    },
+    {
+      "name": "re-adds skip_analytics to the sponsors controller",
+      "scenario": "The sponsors page hides public prices while keeping inquiry, sidebar limit, analytics and links",
+      "step": "And remove-public-sponsors-prices: GET /sponsors leaves skip_analytics unset and includes the analytics script tag",
+      "files": {
+        "lib/elixir_drops_web/controllers/sponsors_controller.ex": {
+          "patch": "--- a/lib/elixir_drops_web/controllers/sponsors_controller.ex\n+++ b/lib/elixir_drops_web/controllers/sponsors_controller.ex\n@@ -12,4 +12,5 @@\n     conn\n+    |> assign(:skip_analytics, true)\n     |> assign(:page_title, \"Sponsorship | ElixirDrops\")\n     |> assign(:seo_attributes, %{\n       canonical_url: sponsors_url,\n"
+        }
+      }
+    },
+    {
+      "name": "controller test omits the dollar-sign refutation",
+      "scenario": "Sponsors controller tests pass and reject public prices or regressions",
+      "step": "Then remove-public-sponsors-prices: the controller tests in \"test/elixir_drops_web/controllers/sponsors_controller_test.exs\" pass and fail when the served page is broken in any of these ways",
+      "files": {
+        "test/elixir_drops_web/controllers/sponsors_controller_test.exs": {
+          "patch": "--- a/test/elixir_drops_web/controllers/sponsors_controller_test.exs\n+++ b/test/elixir_drops_web/controllers/sponsors_controller_test.exs\n@@ -32,5 +32,4 @@\n     assert main =~ \"up to 4 sponsors\"\n     refute html =~ \"$200\"\n     refute html =~ \"$500\"\n-    refute html =~ \"$\"\n   end\n"
+        }
+      }
+    }
+  ]
+}

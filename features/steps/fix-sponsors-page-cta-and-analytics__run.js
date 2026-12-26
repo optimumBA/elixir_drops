@@ -224,10 +224,9 @@ Then(
 )
 
 Then(
-  `${P}: at {int} by {int} and {int} by {int} a visitor on a Drop page opens the footer Sponsorship link by keyboard and sees {string} linking {string} with {string}, {string}, {string} and {string}`,
+  `${P}: at {int} by {int} and {int} by {int} a visitor on a Drop page opens the footer Sponsorship link by keyboard and sees {string} linking {string}`,
   TIMEOUT,
-  function (w1, h1, w2, h2, address, href, price, period, other, otherPeriod) {
-    const terms = [price, period, other, otherPeriod]
+  function (w1, h1, w2, h2, address, href) {
     const rows = observed(JOURNEY, 'SPONSORS_JOURNEY', true)
     assert.deepEqual(
       rows.map((row) => row.viewport),
@@ -245,9 +244,6 @@ Then(
         ),
         `${where}: no visible ${address} link`
       )
-      for (const term of terms) {
-        assert.ok(row.text.includes(term), `${where}: "${term}" not visible`)
-      }
       assert.equal(row.overflow, false, `${where}: horizontal overflow`)
     }
   }

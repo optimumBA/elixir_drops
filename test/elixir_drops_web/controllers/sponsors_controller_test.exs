@@ -22,13 +22,14 @@ defmodule ElixirDropsWeb.SponsorsControllerTest do
     assert text(document, ~s(main a[href="mailto:almir@optimum.ba"])) == "almir@optimum.ba"
   end
 
-  test "lists the placement tiers and the sidebar limit", %{document: document} do
+  test "states the sidebar limit without publishing prices", %{document: document, html: html} do
     main = text(document, "main")
 
     assert main =~ "rotating Drop sidebar"
     assert main =~ "up to 4 sponsors"
-    assert main =~ "$200 for 30 days"
-    assert main =~ "$500 for 3 months"
+    refute html =~ "$200"
+    refute html =~ "$500"
+    refute html =~ "$"
   end
 
   test "drops the Sponsor Link diagram and the X inquiry", %{html: html} do
