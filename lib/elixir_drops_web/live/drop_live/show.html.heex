@@ -1,56 +1,40 @@
-<Layouts.app flash={@flash}>
+<Layouts.app
+  flash={@flash}
+  socket={@socket}
+  current_url={~p"/d/#{@drop.short_id}/#{@drop.slug}"}
+  current_user={@current_user}
+  end_of_notifications_timeline?={@end_of_notifications_timeline?}
+  live_action={@live_action}
+  notification_count={@notification_count}
+  notifications={@streams.notifications}
+  search_query={@navbar_search_query}
+  search_suggestions={@search_suggestions}
+  show_suggestions?={@show_suggestions?}
+>
   <section class="drops-container relative h-full w-full">
-    <DropComponents.notification_component
-      end_of_notifications_timeline?={@end_of_notifications_timeline?}
-      notifications={@streams.notifications}
-      notification_count={@notification_count}
-    />
-
-    <section id="main-page-body">
-      <DropComponents.navbar
+    <section class="pt-10 py-4">
+      <DropComponents.drop
+        bookmark_count={@bookmark_count}
+        comment_count={@comment_count}
+        current_user={@current_user}
+        drop={@drop}
+        sidebar_sponsors={@sidebar_sponsors}
+      />
+    </section>
+    <section class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <RelatedDrops.section related_drops={@related_drops} />
+      <NewsletterComponents.subscribe_form id="drop-newsletter-form" class="mb-6" />
+      <CommentComponents.comment_section
+        comment_count={@comment_count}
+        comment_offset={@comment_offset}
+        comments={@streams.comments}
         current_url={~p"/d/#{@drop.short_id}/#{@drop.slug}"}
         current_user={@current_user}
-        live_action={@live_action}
-        notification_count={@notification_count}
-        show_user_drops?={@show_user_drops?}
-        search_query={@navbar_search_query}
-        search_suggestions={@search_suggestions}
-        show_suggestions?={@show_suggestions?}
+        top_level_comment_count={@top_level_comment_count}
       />
-
-      <section class="pt-10 py-4">
-        <DropComponents.drop
-          bookmark_count={@bookmark_count}
-          comment_count={@comment_count}
-          current_user={@current_user}
-          drop={@drop}
-          sidebar_sponsors={@sidebar_sponsors}
-        />
-      </section>
-      <section class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <RelatedDrops.section related_drops={@related_drops} />
-        <NewsletterComponents.subscribe_form id="drop-newsletter-form" class="mb-6" />
-        <CommentComponents.comment_section
-          comment_count={@comment_count}
-          comment_offset={@comment_offset}
-          comments={@streams.comments}
-          current_url={~p"/d/#{@drop.short_id}/#{@drop.slug}"}
-          current_user={@current_user}
-          top_level_comment_count={@top_level_comment_count}
-        />
-      </section>
-      <DropComponents.copied_link_popup_message />
     </section>
+    <DropComponents.copied_link_popup_message />
   </section>
-
-  <DropComponents.signin_popup_message />
-  <!-- Mobile Search Overlay -->
-  <DropComponents.search_overlay_mobile
-    current_user={@current_user}
-    search_query={@navbar_search_query}
-    search_suggestions={@search_suggestions}
-    show_suggestions?={@show_suggestions?}
-  />
 
   <script type="application/ld+json">
     <%= raw(StructuredData.generate_drop_json_ld(@drop)) %>

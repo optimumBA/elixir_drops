@@ -6,9 +6,9 @@ defmodule ElixirDropsWeb.ErrorHTML do
   """
   use ElixirDropsWeb, :html
 
-  # Templates in error_html/ (404.html.heex) are complete HTML documents, because
-  # error rendering runs with layout: false. Any other template, such as
-  # "500.html", falls back to the plain text status message below.
+  # Templates in error_html/ (404.html.heex, 500.html.heex) are complete HTML
+  # documents, because error rendering runs with layout: false. Any other template,
+  # such as "403.html", falls back to the plain text status message below.
   embed_templates "error_html/*"
 
   def render(template, _assigns) do

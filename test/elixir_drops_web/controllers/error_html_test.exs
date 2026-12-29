@@ -27,8 +27,22 @@ defmodule ElixirDropsWeb.ErrorHTMLTest do
     end
   end
 
-  test "renders 500.html" do
-    assert render_to_string(ElixirDropsWeb.ErrorHTML, "500", "html", []) ==
-             "Internal Server Error"
+  test "500.html says Internal Server Error inside the default layout" do
+    document =
+      ElixirDropsWeb.ErrorHTML
+      |> render_to_string("500", "html", [])
+      |> Floki.parse_document!()
+
+    heading = Floki.find(document, "main h1")
+
+    assert Floki.text(heading) == "Internal Server Error"
+    assert Floki.find(document, "header nav.nav-primary") != []
+    assert Floki.find(document, ~s(footer a[href="/sponsors"])) != []
+
+    for search <- ["header form", "#search-overlay form"] do
+      assert Floki.attribute(document, search, "action") == ["/"]
+      assert Floki.attribute(document, search <> " input", "name") == ["q"]
+      assert Floki.attribute(document, search, "phx-submit") == []
+    end
   end
 end

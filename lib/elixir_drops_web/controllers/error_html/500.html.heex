@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <title>Internal Server Error</title>
+    <link rel="stylesheet" href="/assets/css/app.css" />
+    <link rel="icon" href="/images/logo.png" type="image/png" />
+    <script defer type="text/javascript" src={~p"/assets/js/app.js"}>
+    </script>
+  </head>
+  <body class="font-roboto text-[#4f4f4f] bg-white">
+    <Layouts.app flash={%{}} current_url={Layouts.return_path(assigns[:conn])}>
+      <div class="mx-auto flex min-h-[70vh] max-w-xl flex-col justify-center px-4 py-12">
+        <h1 class="text-2xl text-[#252525] md:text-4xl">Internal Server Error</h1>
+      </div>
+    </Layouts.app>
+  </body>
+</html>

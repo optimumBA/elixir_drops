@@ -83,7 +83,10 @@ defmodule ElixirDropsWeb.NewsletterControllerTest do
       refute drop_html =~ ~s(action="/subscribe")
 
       conn = post(build_conn(), ~p"/subscribe", %{"email" => unique_email("disabled")})
-      assert html_response(conn, 404)
+      body = html_response(conn, 404)
+      not_found_page = Floki.parse_document!(body)
+      assert [_header] = Floki.find(not_found_page, "header")
+      assert [_app_script] = Floki.find(not_found_page, ~s(script[src*="/assets/js/app"]))
       refute_email_sent()
     end
   end

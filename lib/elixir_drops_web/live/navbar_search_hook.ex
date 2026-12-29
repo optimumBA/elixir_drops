@@ -13,8 +13,9 @@ defmodule ElixirDropsWeb.NavbarSearchHook do
   alias ElixirDropsWeb.DropLive
   alias ElixirDropsWeb.ProfileLive
   alias ElixirDropsWeb.SearchHelper
+  alias ElixirDropsWeb.SiteHeaderLive
 
-  @mobile_search_pages [BookmarkLive.Index, DropLive.Show, ProfileLive.Show]
+  @mobile_search_pages [BookmarkLive.Index, DropLive.Show, ProfileLive.Show, SiteHeaderLive]
 
   @type hook :: atom()
   @type params :: map()

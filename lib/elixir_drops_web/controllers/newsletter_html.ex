@@ -5,7 +5,5 @@ defmodule ElixirDropsWeb.NewsletterHTML do
 
   use ElixirDropsWeb, :html
 
-  alias ElixirDropsWeb.Icons
-
   embed_templates "newsletter_html/*"
 end

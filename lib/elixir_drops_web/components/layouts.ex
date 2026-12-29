@@ -10,7 +10,13 @@ defmodule ElixirDropsWeb.Layouts do
   """
   use ElixirDropsWeb, :html
 
+  alias ElixirDrops.Accounts.User
+  alias ElixirDropsWeb.DropComponents
+  alias ElixirDropsWeb.SiteHeaderLive
+
   @type assigns :: map()
+  @type conn :: Plug.Conn.t()
+  @type path :: String.t()
   @type rendered :: Phoenix.LiveView.Rendered.t()
 
   # Embed all files in layouts/* within this module.
@@ -40,6 +46,21 @@ defmodule ElixirDropsWeb.Layouts do
     default: nil,
     doc: "the current [scope](https://hexdocs.pm/phoenix/scopes.html)"
 
+  attr :conn, Plug.Conn, default: nil
+  attr :socket, Phoenix.LiveView.Socket, default: nil
+  attr :current_url, :string, default: "/"
+  attr :current_user, User, default: nil
+  attr :end_of_notifications_timeline?, :boolean, default: false
+  attr :live_action, :atom, default: nil
+  attr :mobile_search_query, :string, default: nil
+  attr :mobile_search_suggestions, :list, default: nil
+  attr :mobile_show_suggestions?, :boolean, default: nil
+  attr :notification_count, :integer, default: 0
+  attr :notifications, :any, default: []
+  attr :search_query, :string, default: ""
+  attr :search_suggestions, :list, default: []
+  attr :show_suggestions?, :boolean, default: false
+
   slot :inner_block, required: true
 
   @spec app(assigns()) :: rendered()
@@ -48,7 +69,35 @@ defmodule ElixirDropsWeb.Layouts do
     <main class="min-h-[100vh] w-full">
       <div class="h-full">
         <.flash_group flash={@flash} />
-        {render_slot(@inner_block)}
+        <%= cond do %>
+          <% @socket -> %>
+            <.site_header
+              current_url={@current_url}
+              current_user={@current_user}
+              end_of_notifications_timeline?={@end_of_notifications_timeline?}
+              live_action={@live_action}
+              mobile_search_query={@mobile_search_query}
+              mobile_search_suggestions={@mobile_search_suggestions}
+              mobile_show_suggestions?={@mobile_show_suggestions?}
+              notification_count={@notification_count}
+              notifications={@notifications}
+              search_query={@search_query}
+              search_suggestions={@search_suggestions}
+              show_suggestions?={@show_suggestions?}
+            />
+          <% session_fetched?(@conn) -> %>
+            {live_render(header_conn(@conn), SiteHeaderLive,
+              session: %{"current_url" => return_path(@conn)}
+            )}
+          <% true -> %>
+            <.site_header
+              current_url={if @conn, do: return_path(@conn), else: @current_url}
+              live?={false}
+            />
+        <% end %>
+        <div id="main-page-body">
+          {render_slot(@inner_block)}
+        </div>
       </div>
     </main>
     <footer class="border-t border-[#e8e6ee] py-6">
@@ -60,6 +109,74 @@ defmodule ElixirDropsWeb.Layouts do
     </footer>
     """
   end
+
+  attr :current_url, :string, required: true
+  attr :current_user, User, default: nil
+  attr :end_of_notifications_timeline?, :boolean, default: false
+  attr :live?, :boolean, default: true
+  attr :live_action, :atom, default: nil
+  attr :mobile_search_query, :string, default: nil
+  attr :mobile_search_suggestions, :list, default: nil
+  attr :mobile_show_suggestions?, :boolean, default: nil
+  attr :notification_count, :integer, default: 0
+  attr :notifications, :any, default: []
+  attr :search_query, :string, default: ""
+  attr :search_suggestions, :list, default: []
+  attr :show_suggestions?, :boolean, default: false
+
+  @spec site_header(assigns()) :: rendered()
+  def site_header(assigns) do
+    ~H"""
+    <DropComponents.notification_component
+      :if={@live?}
+      end_of_notifications_timeline?={@end_of_notifications_timeline?}
+      notifications={@notifications}
+      notification_count={@notification_count}
+    />
+    <DropComponents.navbar
+      current_url={@current_url}
+      current_user={@current_user}
+      live?={@live?}
+      live_action={@live_action}
+      notification_count={@notification_count}
+      search_query={@search_query}
+      search_suggestions={@search_suggestions}
+      show_suggestions?={@show_suggestions?}
+    />
+    <DropComponents.signin_popup_message />
+    <DropComponents.search_overlay_mobile
+      current_user={@current_user}
+      live?={@live?}
+      search_query={@mobile_search_query || @search_query}
+      search_suggestions={@mobile_search_suggestions || @search_suggestions}
+      show_suggestions?={
+        if is_nil(@mobile_show_suggestions?),
+          do: @show_suggestions?,
+          else: @mobile_show_suggestions?
+      }
+    />
+    """
+  end
+
+  @spec return_path(conn() | nil) :: path()
+  def return_path(%Plug.Conn{method: "GET"} = conn), do: Phoenix.Controller.current_path(conn)
+  def return_path(_conn), do: "/"
+
+  defp session_fetched?(%Plug.Conn{private: %{plug_session_fetch: :done}}), do: true
+  defp session_fetched?(_conn), do: false
+
+  defp header_conn(conn) do
+    %{
+      conn
+      | private: Map.delete(conn.private, :phoenix_live_view),
+        req_cookies: header_cookies(conn)
+    }
+  end
+
+  defp header_cookies(%{status: 404, req_cookies: cookies}),
+    do: Map.delete(cookies, "__phoenix_reload_status__")
+
+  defp header_cookies(%{req_cookies: cookies}), do: cookies
 
   @doc """
   Shows the flash group with standard titles and content.

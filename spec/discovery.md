@@ -119,3 +119,6 @@ states. Cosmetic animation is not backend completion: the browser may animate to
 `progress_animation_complete` event is UI state, never authority to publish screenshot
 URLs or change persisted screenshot status. Different jobs/retries can reset progress;
 the delivery model's monotonic progress applies only within one attempt.
+
+**U01 — default layout (intent).** Every HTML page a visitor sees has the site header
+with navigation and the footer; only the screenshot code snippet is bare.

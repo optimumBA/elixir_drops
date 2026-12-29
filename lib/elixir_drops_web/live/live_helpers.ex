@@ -24,7 +24,8 @@ defmodule ElixirDropsWeb.LiveHelpers do
     ElixirDropsWeb.DropLive.Show,
     ElixirDropsWeb.UserDropLive.Index,
     ElixirDropsWeb.ProfileLive.Show,
-    ElixirDropsWeb.BookmarkLive.Index
+    ElixirDropsWeb.BookmarkLive.Index,
+    ElixirDropsWeb.SiteHeaderLive
   ]
 
   @type hook :: atom()

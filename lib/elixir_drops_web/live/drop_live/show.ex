@@ -76,7 +76,6 @@ defmodule ElixirDropsWeb.DropLive.Show do
 
     socket
     |> assign(:end_of_notifications_timeline?, false)
-    |> assign(:show_user_drops?, false)
     |> assign_new(:sidebar_sponsors, fn ->
       @desktop_sidebar_sponsors
       |> Enum.take(@desktop_sidebar_capacity)

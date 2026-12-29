@@ -33,6 +33,7 @@ defmodule ElixirDropsWeb.NewsletterController do
       {:error, :disabled} ->
         conn
         |> put_status(:not_found)
+        |> put_root_layout(html: false)
         |> put_view(html: ElixirDropsWeb.ErrorHTML)
         |> render(:"404")
 

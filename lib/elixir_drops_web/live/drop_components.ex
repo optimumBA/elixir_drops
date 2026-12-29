@@ -18,12 +18,12 @@ defmodule ElixirDropsWeb.DropComponents do
 
   attr :current_url, :string
   attr :current_user, User
+  attr :live?, :boolean, default: true
   attr :live_action, :atom, required: true
   attr :notification_count, :integer, default: 0
   attr :search_query, :string, default: ""
   attr :search_suggestions, :list, default: []
   attr :show_suggestions?, :boolean, default: false
-  attr :show_user_drops?, :boolean, default: false
 
   @spec navbar(assigns()) :: rendered()
   def navbar(assigns) do
@@ -31,7 +31,7 @@ defmodule ElixirDropsWeb.DropComponents do
     <header class="header px-10 py-2 w-full relative z-30">
       <nav class="breakout flex items-center justify-between nav-primary">
         <div>
-          <.link href={~p"/"}>
+          <.link href={~p"/"} aria-label="ElixirDrops home">
             <Icons.elixir_drops_logo class="w-32 md:w-48" />
           </.link>
         </div>
@@ -39,6 +39,7 @@ defmodule ElixirDropsWeb.DropComponents do
         <div class="hidden lg:flex flex-1 max-w-md mx-8">
           <.search_input_desktop
             current_user={@current_user}
+            live?={@live?}
             search_query={@search_query}
             search_suggestions={@search_suggestions}
             show_suggestions?={@show_suggestions?}
@@ -1694,6 +1695,7 @@ defmodule ElixirDropsWeb.DropComponents do
   end
 
   attr :current_user, User
+  attr :live?, :boolean, default: true
   attr :search_query, :string, required: true
   attr :search_suggestions, :list, required: true
   attr :show_suggestions?, :boolean, required: true
@@ -1701,23 +1703,26 @@ defmodule ElixirDropsWeb.DropComponents do
   @spec search_input_desktop(assigns()) :: rendered()
   def search_input_desktop(assigns) do
     ~H"""
-    <div id="desktop-search-input" class="relative w-full" phx-hook="SearchSuggestions">
+    <div id="desktop-search-input" class="relative w-full" phx-hook={@live? && "SearchSuggestions"}>
       <form
-        phx-submit={JS.push("navbar_search_submit") |> JS.hide(to: "#navbar-search-dropdown")}
+        action={!@live? && ~p"/"}
+        phx-submit={
+          @live? && JS.push("navbar_search_submit") |> JS.hide(to: "#navbar-search-dropdown")
+        }
         class="relative"
       >
         <label for="desktop-search-query" class="sr-only">Search Drops</label>
         <input
           id="desktop-search-query"
           type="text"
-          name="query"
+          name={if @live?, do: "query", else: "q"}
           value={@search_query}
           placeholder="Search Drops"
-          phx-change="load_navbar_suggestions"
-          role="combobox"
-          aria-autocomplete="list"
-          aria-controls="navbar-search-dropdown"
-          aria-expanded={to_string(@show_suggestions? and @search_suggestions != [])}
+          phx-change={@live? && "load_navbar_suggestions"}
+          role={@live? && "combobox"}
+          aria-autocomplete={@live? && "list"}
+          aria-controls={@live? && "navbar-search-dropdown"}
+          aria-expanded={@live? && to_string(@show_suggestions? and @search_suggestions != [])}
           class={[
             "w-full px-4 py-2 pl-10 pr-10 bg-white rounded-lg",
             "remove-outline border border-gray-500 focus:border-[#5947F1]",
@@ -1794,6 +1799,7 @@ defmodule ElixirDropsWeb.DropComponents do
   end
 
   attr :current_user, User
+  attr :live?, :boolean, default: true
   attr :search_query, :string, required: true
   attr :search_suggestions, :list, required: true
   attr :show_suggestions?, :boolean, required: true
@@ -1803,7 +1809,7 @@ defmodule ElixirDropsWeb.DropComponents do
     ~H"""
     <div
       id="search-overlay"
-      class="hidden fixed top-0 left-0 right-0 z-50 bg-white shadow-lg"
+      class="hidden fixed top-0 left-0 right-0 z-[60] bg-white shadow-lg"
       phx-hook="MobileSearchOverlay"
     >
       <!-- Search bar matching Figma design -->
@@ -1811,7 +1817,7 @@ defmodule ElixirDropsWeb.DropComponents do
         <div
           id="mobile-search-input"
           class="flex items-center gap-4 px-4 py-3 bg-white"
-          phx-hook="SearchSuggestions"
+          phx-hook={@live? && "SearchSuggestions"}
         >
           <button
             type="button"
@@ -1824,22 +1830,23 @@ defmodule ElixirDropsWeb.DropComponents do
           </button>
 
           <form
-            phx-submit={JS.push("search_submit") |> JS.hide(to: "#search-overlay")}
+            action={!@live? && ~p"/"}
+            phx-submit={@live? && JS.push("search_submit") |> JS.hide(to: "#search-overlay")}
             class="flex-1 relative"
           >
             <input
               type="text"
-              name="query"
+              name={if @live?, do: "query", else: "q"}
               value={@search_query}
               placeholder="Search Drops"
-              phx-change="load_suggestions"
-              phx-focus="focus_search_input"
-              phx-blur="blur_search_input"
+              phx-change={@live? && "load_suggestions"}
+              phx-focus={@live? && "focus_search_input"}
+              phx-blur={@live? && "blur_search_input"}
               aria-label="Search Drops"
-              role="combobox"
-              aria-autocomplete="list"
-              aria-controls="mobile-search-dropdown"
-              aria-expanded={to_string(@show_suggestions? and @search_suggestions != [])}
+              role={@live? && "combobox"}
+              aria-autocomplete={@live? && "list"}
+              aria-controls={@live? && "mobile-search-dropdown"}
+              aria-expanded={@live? && to_string(@show_suggestions? and @search_suggestions != [])}
               class={[
                 "w-full px-4 py-2 pl-10 pr-10 bg-white rounded-lg",
                 "border border-gray-500 focus:border-[#5947F1]",
