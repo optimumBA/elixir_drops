@@ -122,3 +122,8 @@ the delivery model's monotonic progress applies only within one attempt.
 
 **U01 — default layout (intent).** Every HTML page a visitor sees has the site header
 with navigation and the footer; only the screenshot code snippet is bare.
+
+**U04 — column layout (intent).** Header, content and footer share one centred column
+capped at 1200 px with 16 px horizontal padding below 768 px and 32 px from 768 px up.
+Page content starts at the column's left edge; banners may bleed full width. Card grids
+show at most three columns. Error bodies stay centred.

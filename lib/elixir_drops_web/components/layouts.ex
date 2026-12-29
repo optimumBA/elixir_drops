@@ -100,8 +100,8 @@ defmodule ElixirDropsWeb.Layouts do
         </div>
       </div>
     </main>
-    <footer class="border-t border-[#e8e6ee] py-6">
-      <div class="mx-auto max-w-3xl px-6 text-center sm:px-8">
+    <footer class="border-t border-gray-200 py-6">
+      <div class="site-column">
         <.link href={~p"/sponsors"} class="text-sm font-medium text-[#656565] hover:text-[#5947F1]">
           Sponsorship
         </.link>
@@ -154,6 +154,10 @@ defmodule ElixirDropsWeb.Layouts do
           do: @show_suggestions?,
           else: @mobile_show_suggestions?
       }
+    />
+    <DropComponents.create_drop_button_mobile
+      :if={@live_action not in [:new, :edit]}
+      current_user={@current_user}
     />
     """
   end

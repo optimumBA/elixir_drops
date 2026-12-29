@@ -95,4 +95,23 @@ defmodule ElixirDropsWeb.ArchiveControllerTest do
     refute html =~ "internal-only.png"
     refute html =~ "meta-only.png"
   end
+
+  test "renders the mobile create button inside the site header LiveView for signed-in visitors",
+       %{conn: conn} do
+    user = user_fixture()
+
+    html =
+      conn
+      |> sign_in_user(user)
+      |> get("/archive")
+      |> response(200)
+
+    {:ok, doc} = Floki.parse_document(html)
+
+    assert [button] = Floki.find(doc, "#create-drop-btn-mobile")
+    assert length(Floki.find(doc, "[data-phx-session] #create-drop-btn-mobile")) == 1
+    assert [phx_click] = Floki.attribute([button], "phx-click")
+    assert phx_click =~ "/drops/new"
+    refute phx_click =~ "signin-popup-message"
+  end
 end

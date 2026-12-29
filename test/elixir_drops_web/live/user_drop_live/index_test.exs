@@ -190,6 +190,23 @@ defmodule ElixirDropsWeb.UserDropLive.IndexTest do
     end
   end
 
+  test "empty My drops keeps #drops-empty as the only child and contains the scroll marker", %{
+    conn: conn,
+    author: author
+  } do
+    {:ok, _view, html} =
+      conn
+      |> sign_in_user(author)
+      |> live(~p"/profile")
+
+    {:ok, doc} = Floki.parse_document(html)
+
+    assert [{"div", _attrs, children}] = Floki.find(doc, "#user-drops")
+    assert [{"div", empty_attrs, _empty_children}] = Enum.filter(children, &is_tuple/1)
+    assert {"id", "drops-empty"} in empty_attrs
+    assert Floki.find(doc, "div.relative > #infinite-scroll-marker.left-0") != []
+  end
+
   defp create_timed_drop(author, title, body, offset_seconds, status) do
     drop =
       drop_fixture(%Drop{}, author, %{

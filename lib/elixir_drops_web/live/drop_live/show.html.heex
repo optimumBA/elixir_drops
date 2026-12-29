@@ -19,19 +19,20 @@
         current_user={@current_user}
         drop={@drop}
         sidebar_sponsors={@sidebar_sponsors}
-      />
-    </section>
-    <section class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      <RelatedDrops.section related_drops={@related_drops} />
-      <NewsletterComponents.subscribe_form id="drop-newsletter-form" class="mb-6" />
-      <CommentComponents.comment_section
-        comment_count={@comment_count}
-        comment_offset={@comment_offset}
-        comments={@streams.comments}
-        current_url={~p"/d/#{@drop.short_id}/#{@drop.slug}"}
-        current_user={@current_user}
-        top_level_comment_count={@top_level_comment_count}
-      />
+      >
+        <:extras>
+          <RelatedDrops.section related_drops={@related_drops} />
+          <NewsletterComponents.subscribe_form id="drop-newsletter-form" class="mb-6" />
+          <CommentComponents.comment_section
+            comment_count={@comment_count}
+            comment_offset={@comment_offset}
+            comments={@streams.comments}
+            current_url={~p"/d/#{@drop.short_id}/#{@drop.slug}"}
+            current_user={@current_user}
+            top_level_comment_count={@top_level_comment_count}
+          />
+        </:extras>
+      </DropComponents.drop>
     </section>
     <DropComponents.copied_link_popup_message />
   </section>

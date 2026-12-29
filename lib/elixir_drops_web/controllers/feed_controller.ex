@@ -52,7 +52,7 @@ defmodule ElixirDropsWeb.FeedController do
 
     """
         <item>
-          <title>#{escape_xml(drop.title)}</title>
+          <title>#{escape_xml(MarkdownPlainText.strip(drop.title))}</title>
           <link>#{escape_xml(item_url)}</link>
           <guid>#{escape_xml(item_url)}</guid>
           <description>#{escape_xml(description)}</description>

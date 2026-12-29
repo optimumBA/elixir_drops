@@ -45,6 +45,22 @@
 }
 
 /* Reusable classes for composition */
+.site-column {
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+@media (min-width: 768px) {
+  .site-column {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
 .content-grid {
   --padding-inline: 1rem;
   --content-max-width: 650px;
@@ -244,9 +260,41 @@ blockquote *:last-child {
   line-height: 1.2;
 }
 
-.drop-body :not(div:has(+ pre)),
-.drop-full-content :not(div:has(+ pre)) {
+.drop-body > :not(div:has(+ pre)),
+.drop-full-content > :not(div:has(+ pre)) {
   @apply mb-5;
+}
+
+.comment-body table,
+.drop-body table,
+.drop-full-content table,
+.drop-preview table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.comment-body th,
+.comment-body td,
+.drop-body th,
+.drop-body td,
+.drop-full-content th,
+.drop-full-content td,
+.drop-preview th,
+.drop-preview td {
+  border: 1px solid #e5e7eb;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.comment-body th,
+.drop-body th,
+.drop-full-content th,
+.drop-preview th {
+  background-color: #f9fafb;
+  font-weight: 500;
 }
 
 .comment-body div:has(+ pre),
@@ -328,11 +376,12 @@ blockquote *:last-child {
 }
 
 .copy-prompt {
-  @apply cursor-pointer bg-[#252525] flex items-center justify-end py-1 px-4 rounded-t-xl;
+  @apply cursor-pointer bg-[#252525] flex items-center justify-end py-2 px-4 rounded-t-xl;
+  max-height: 44px;
 }
 
 .copy-prompt > * {
-  @apply h-5 w-5 mt-2;
+  @apply h-5 w-5;
 }
 
 .user-drops .drops-empty:not(:only-child) {
@@ -340,34 +389,28 @@ blockquote *:last-child {
 }
 
 /* user drops list */
-.user-drops:has(.drops-empty:only-child) > .user-drops-mobile-btn {
+body:has(.user-drops .drops-empty:only-child) #create-drop-btn-mobile {
   @apply hidden;
 }
 
 /* Markdown editor form + preview */
 .drops-editor {
-  --padding-inline: 1rem;
-
   display: grid;
-  grid-template-columns: var(--padding-inline) 1fr var(--padding-inline);
+  grid-template-columns: 1fr;
   grid-template-areas:
-    '... editor ...'
-    '... preview ...'
-    'action action action';
+    'editor'
+    'preview'
+    'action';
   row-gap: 2em;
 }
 
 @media (min-width: 1025px) {
   .drops-editor {
-    --padding-inline: 1rem;
-
     display: grid;
-    grid-template-columns: var(--padding-inline) repeat(2, 1fr) var(
-        --padding-inline
-      );
+    grid-template-columns: repeat(2, 1fr);
     grid-template-areas:
-      '... editor preview ...'
-      'action action action action';
+      'editor preview'
+      'action action';
     gap: 1.5em;
   }
 }
@@ -381,7 +424,7 @@ blockquote *:last-child {
 }
 
 .drops-editor .action {
-  @apply pr-[1rem] lg:pr-[2rem];
+  @apply px-4;
   grid-area: action;
 }
 

@@ -66,7 +66,10 @@ defmodule ElixirDropsWeb.DropsListHelper do
       <!-- Regular drops list -->
       <div
         :if={!@is_search_no_results}
-        class={[@drops_empty? && "py-8", !@drops_empty? && "masonry-container py-8"]}
+        class={[
+          @drops_empty? && "relative site-column py-8",
+          !@drops_empty? && "masonry-container py-8"
+        ]}
       >
         <div
           id={@id}
@@ -75,7 +78,7 @@ defmodule ElixirDropsWeb.DropsListHelper do
           phx-hook={!@drops_empty? && "Masonry"}
           phx-connected={JS.dispatch("load_masonry", to: "##{@id}")}
           class={[
-            @drops_empty? && "grid gap-y-2 md:gap-y-5 px-6 md:px-8 lg:px-12",
+            @drops_empty? && "grid gap-y-2 md:gap-y-5",
             !@drops_empty? && "masonry-grid"
           ]}
         >
@@ -120,15 +123,15 @@ defmodule ElixirDropsWeb.DropsListHelper do
               </div>
             </div>
           </div>
+        </div>
 
-          <div
-            data-end-of-timeline={if assigns[:end_of_timeline?], do: "true", else: "false"}
-            data-page={@page}
-            id="infinite-scroll-marker"
-            phx-hook="InfiniteScroll"
-            class="absolute h-3 w-full bottom-0"
-          >
-          </div>
+        <div
+          data-end-of-timeline={if assigns[:end_of_timeline?], do: "true", else: "false"}
+          data-page={@page}
+          id="infinite-scroll-marker"
+          phx-hook="InfiniteScroll"
+          class="absolute left-0 h-3 w-full bottom-0"
+        >
         </div>
       </div>
       <div :if={!@is_search_no_results}>

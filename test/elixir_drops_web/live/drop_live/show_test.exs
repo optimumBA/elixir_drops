@@ -204,7 +204,8 @@ defmodule ElixirDropsWeb.DropLive.ShowTest do
     test "a user who has logged in can add comments", %{conn: conn, drop: drop, user: user} do
       {:ok, view, html} = live(conn, ~p"/d/#{drop.short_id}/#{drop.slug}")
 
-      assert html =~ "Comments (0)"
+      refute html =~ "Comments (0)"
+      assert has_element?(view, "h2", "Comments")
 
       assert has_element?(view, "button#submit-button-new-comment-form[disabled]")
 

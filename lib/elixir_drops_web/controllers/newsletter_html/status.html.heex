@@ -1,12 +1,12 @@
 <Layouts.app flash={@flash} conn={@conn}>
-  <div class="mx-auto max-w-xl px-6 py-12 sm:px-8">
+  <div class="site-column py-12">
     <div class="mb-10 flex justify-end">
       <.link href={~p"/archive"} class="text-sm font-medium text-[#656565] hover:text-[#5947F1]">
         All drops
       </.link>
     </div>
 
-    <section class="rounded-lg border border-[#e8e6ee] bg-white p-6">
+    <section class="max-w-xl rounded-lg border border-[#e8e6ee] bg-white p-6">
       <h1 class="text-2xl font-semibold text-[#252525]">{@heading}</h1>
       <p class="mt-3 text-[#4F4F4F]">{@message}</p>
       <div class="mt-6">

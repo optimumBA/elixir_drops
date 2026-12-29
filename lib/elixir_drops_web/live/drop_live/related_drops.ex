@@ -35,7 +35,7 @@ defmodule ElixirDropsWeb.DropLive.RelatedDrops do
                 href={~p"/d/#{related.short_id}/#{related.slug}"}
                 class="text-[#252525] hover:text-[#5947F1] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5947F1] focus-visible:ring-offset-2 rounded"
               >
-                {related.title}
+                {DropComponents.render_title(related.title)}
               </a>
             </h3>
             <p class="mt-2 text-sm text-[#4F4F4F] leading-relaxed">

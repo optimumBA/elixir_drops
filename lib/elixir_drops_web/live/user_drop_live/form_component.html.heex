@@ -13,13 +13,12 @@
     phx-submit="save"
     phx-target={@myself}
     id="drops-editor-form"
-    class="drops-editor h-full w-full pt-12"
+    class="drops-editor site-column h-full w-full pt-12 pb-6"
   >
     <div class="drop-text-editor text-[#767676] text-sm bg-white rounded-xl overflow-hidden">
-      <h2 class="font-semibold text-base md:text-lg text-[#252525] tracking-wide grid grid-cols-2">
-        <span :if={@live_action == :new} class="py-3 px-4">Write a new drop</span>
-        <span :if={@live_action == :edit} class="py-3 px-4">Edit drop</span>
-        <span class="py-3 bg-[#dfdbfc]"></span>
+      <h2 class="font-semibold text-base md:text-lg text-[#252525] tracking-wide bg-white">
+        <span :if={@live_action == :new} class="block py-3 px-4">Write a new drop</span>
+        <span :if={@live_action == :edit} class="block py-3 px-4">Edit drop</span>
       </h2>
       <div class="px-4">
         <.custom_input
@@ -54,9 +53,8 @@
     </div>
 
     <div class="drop-preview-container text-[#767676] text-sm bg-white rounded-xl overflow-hidden">
-      <h2 class="font-semibold text-base md:text-lg text-[#252525] tracking-wide grid grid-cols-2">
-        <span class="py-3 px-4">Preview</span>
-        <span class="py-3 bg-[#dfdbfc]"></span>
+      <h2 class="font-semibold text-base md:text-lg text-[#252525] tracking-wide bg-white">
+        <span class="block py-3 px-4">Preview</span>
       </h2>
       <div class="px-4">
         <p class={[

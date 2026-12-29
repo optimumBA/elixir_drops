@@ -21,9 +21,9 @@ defmodule ElixirDropsWeb.CommentComponents do
   def comment_section(assigns) do
     ~H"""
     <div>
-      <div class="mt-8 border-y border-gray-200 py-8">
+      <div class="mt-8 border-t border-gray-200 py-8">
         <h2 class="text-lg font-semibold mb-6 text-gray-700">
-          Comments ({@comment_count})
+          {if @comment_count > 0, do: "Comments (#{@comment_count})", else: "Comments"}
         </h2>
         <.live_component
           :if={@current_user}

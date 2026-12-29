@@ -17,7 +17,7 @@
       <h1 class="sr-only">Latest Drops</h1>
       <DropComponents.welcome_message condition={@show_welcome_message? && !@current_user} />
 
-      <div class="mt-6 px-6 text-right md:px-8 lg:px-12">
+      <div class="site-column mt-6 text-right">
         <.link
           href={~p"/archive"}
           class="text-sm font-medium text-[#656565] hover:text-[#5947F1]"
@@ -60,8 +60,6 @@
     </section>
 
     <DropComponents.copied_link_popup_message />
-
-    <DropComponents.create_drop_button_mobile current_user={@current_user} />
   </section>
 
   <DropComponents.cancel_form_popup_message current_user={@current_user} />

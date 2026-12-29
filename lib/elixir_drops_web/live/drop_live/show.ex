@@ -313,7 +313,7 @@ defmodule ElixirDropsWeb.DropLive.Show do
     socket
     |> assign(:bookmark_count, Bookmarks.count_drop_bookmarks(drop.id))
     |> assign(:drop, drop)
-    |> assign(:page_title, drop.title)
+    |> assign(:page_title, DropComponents.plain_title(drop.title))
     |> assign(:related_drops, Drops.list_related_drops(drop, 3))
     |> assign_seo_attributes()
     |> assign_comments(drop, comment_id)
@@ -349,7 +349,7 @@ defmodule ElixirDropsWeb.DropLive.Show do
     description = seo_description(drop)
 
     attributes = %{
-      title: drop.title,
+      title: DropComponents.plain_title(drop.title),
       description: description,
       image_url: get_image_url(drop),
       type: "article",

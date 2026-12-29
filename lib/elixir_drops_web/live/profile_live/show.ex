@@ -15,6 +15,7 @@ defmodule ElixirDropsWeb.ProfileLive.Show do
   alias ElixirDrops.Accounts.User
   alias ElixirDrops.Comments
   alias ElixirDrops.Drops
+  alias ElixirDrops.MarkdownPlainText
   alias ElixirDrops.Notifications
   alias ElixirDropsWeb.DropComponents
   alias ElixirDropsWeb.DropsListHelper
@@ -422,7 +423,7 @@ defmodule ElixirDropsWeb.ProfileLive.Show do
 
   defp tab_class(active?) do
     [
-      "min-h-full py-4 border-b-2 flex items-center mr-8",
+      "min-h-full py-4 border-b-2 flex items-center mr-4 md:mr-8",
       (active? && "border-b-[#887ce1]") || "border-b-transparent hover:border-b-gray-300"
     ]
   end
@@ -430,10 +431,21 @@ defmodule ElixirDropsWeb.ProfileLive.Show do
   defp long_comment?(body), do: String.length(body) > @comment_expand_length
 
   defp maybe_parent_excerpt(body) do
-    if String.length(body) > @comment_excerpt_length do
-      String.slice(body, 0, @comment_excerpt_length) <> "…"
-    else
+    plain =
       body
+      |> String.split("```", parts: 2)
+      |> hd()
+      |> MarkdownPlainText.strip()
+
+    if String.length(plain) > @comment_excerpt_length do
+      truncated =
+        plain
+        |> String.slice(0, @comment_excerpt_length)
+        |> String.trim_trailing()
+
+      if String.ends_with?(truncated, [".", "!", "?"]), do: truncated, else: truncated <> "…"
+    else
+      plain
     end
   end
 

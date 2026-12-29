@@ -5,6 +5,7 @@ defmodule ElixirDropsWeb.DropComponents do
 
   alias ElixirDrops.Accounts.User
   alias ElixirDrops.Drops.Drop
+  alias ElixirDrops.MarkdownPlainText
   alias ElixirDropsWeb.Icons
 
   @hidden_class "hidden"
@@ -28,88 +29,90 @@ defmodule ElixirDropsWeb.DropComponents do
   @spec navbar(assigns()) :: rendered()
   def navbar(assigns) do
     ~H"""
-    <header class="header px-10 py-2 w-full relative z-30">
-      <nav class="breakout flex items-center justify-between nav-primary">
-        <div>
-          <.link href={~p"/"} aria-label="ElixirDrops home">
-            <Icons.elixir_drops_logo class="w-32 md:w-48" />
-          </.link>
-        </div>
-        <!-- Desktop Search -->
-        <div class="hidden lg:flex flex-1 max-w-md mx-8">
-          <.search_input_desktop
-            current_user={@current_user}
-            live?={@live?}
-            search_query={@search_query}
-            search_suggestions={@search_suggestions}
-            show_suggestions?={@show_suggestions?}
-          />
-        </div>
-        <div>
-          <div class="flex items-center gap-x-4">
-            <!-- Mobile/Tablet Search Icon -->
-            <button
-              type="button"
-              id="search-trigger"
-              class="lg:hidden p-2 text-[#4F4F4F] hover:text-[#5947F1]"
-              aria-label="Search Drops"
-              aria-expanded="false"
-              aria-controls="search-overlay"
-              phx-click={
-                JS.toggle(to: "#search-overlay")
-                |> JS.toggle_attribute({"aria-expanded", "true", "false"}, to: "#search-trigger")
-              }
-            >
-              <.icon name="hero-magnifying-glass" class="h-5 w-5" />
-            </button>
-            <!-- Create Drop Button - Always visible -->
-            <.create_drop_button current_user={@current_user} live_action={@live_action} />
-            <.view_notifications_component
+    <header class="header py-2 w-full relative z-30">
+      <div class="site-column">
+        <nav class="flex items-center justify-between gap-x-2 nav-primary">
+          <div class="shrink-0">
+            <.link href={~p"/"} aria-label="ElixirDrops home">
+              <Icons.elixir_drops_logo class="w-28 sm:w-32 md:w-48" />
+            </.link>
+          </div>
+          <!-- Desktop Search -->
+          <div class="hidden lg:flex flex-1 max-w-md mx-8">
+            <.search_input_desktop
               current_user={@current_user}
-              notification_count={@notification_count}
+              live?={@live?}
+              search_query={@search_query}
+              search_suggestions={@search_suggestions}
+              show_suggestions?={@show_suggestions?}
             />
-
-            <%= if @current_user do %>
-              <div
-                class="flex items-center gap-x-3"
-                phx-click-away={
-                  JS.add_class("hidden", to: "#slide-menu")
-                  |> JS.set_attribute({"aria-expanded", "false"}, to: "#account-menu-trigger")
+          </div>
+          <div>
+            <div class="flex items-center gap-x-2 sm:gap-x-4">
+              <!-- Mobile/Tablet Search Icon -->
+              <button
+                type="button"
+                id="search-trigger"
+                class="lg:hidden p-2 text-[#4F4F4F] hover:text-[#5947F1]"
+                aria-label="Search Drops"
+                aria-expanded="false"
+                aria-controls="search-overlay"
+                phx-click={
+                  JS.toggle(to: "#search-overlay")
+                  |> JS.toggle_attribute({"aria-expanded", "true", "false"}, to: "#search-trigger")
                 }
               >
-                <button
-                  type="button"
-                  id="account-menu-trigger"
-                  class="flex items-center gap-x-3 cursor-pointer"
-                  aria-label={"Account menu for #{@current_user.github_username}"}
-                  aria-expanded="false"
-                  aria-controls="slide-menu"
-                  phx-click={
-                    JS.toggle_class("hidden", to: "#slide-menu")
-                    |> JS.toggle_attribute({"aria-expanded", "true", "false"},
-                      to: "#account-menu-trigger"
-                    )
+                <.icon name="hero-magnifying-glass" class="h-5 w-5" />
+              </button>
+              <!-- Create Drop Button - Always visible -->
+              <.create_drop_button current_user={@current_user} live_action={@live_action} />
+              <.view_notifications_component
+                current_user={@current_user}
+                notification_count={@notification_count}
+              />
+
+              <%= if @current_user do %>
+                <div
+                  class="flex items-center gap-x-3"
+                  phx-click-away={
+                    JS.add_class("hidden", to: "#slide-menu")
+                    |> JS.set_attribute({"aria-expanded", "false"}, to: "#account-menu-trigger")
                   }
                 >
-                  <img src={@current_user.avatar} alt="" class="w-10 h-10 rounded-full" />
-                  <span class="hidden md:block">{@current_user.github_username}</span>
-                  <.icon name="hero-chevron-down" class="hidden md:block text-[#4F4F4F]" />
-                </button>
-                <.slide_menu current_user={@current_user} />
-              </div>
-            <% else %>
-              <.link
-                href={~p"/auth/github?return_to=#{@current_url}"}
-                rel="nofollow"
-                class="font-semibold text-[#eae8fd] text-xs md:text-sm bg-blue_primary hover:opacity-80 px-2 md:px-5 py-2 rounded-lg flex items-center gap-x-2"
-              >
-                <span><Icons.github_icon /></span>
-                <span> Sign in with GitHub</span>
-              </.link>
-            <% end %>
+                  <button
+                    type="button"
+                    id="account-menu-trigger"
+                    class="flex items-center gap-x-3 cursor-pointer"
+                    aria-label={"Account menu for #{@current_user.github_username}"}
+                    aria-expanded="false"
+                    aria-controls="slide-menu"
+                    phx-click={
+                      JS.toggle_class("hidden", to: "#slide-menu")
+                      |> JS.toggle_attribute({"aria-expanded", "true", "false"},
+                        to: "#account-menu-trigger"
+                      )
+                    }
+                  >
+                    <img src={@current_user.avatar} alt="" class="w-10 h-10 rounded-full" />
+                    <span class="hidden md:block">{@current_user.github_username}</span>
+                    <.icon name="hero-chevron-down" class="hidden md:block text-[#4F4F4F]" />
+                  </button>
+                  <.slide_menu current_user={@current_user} />
+                </div>
+              <% else %>
+                <.link
+                  href={~p"/auth/github?return_to=#{@current_url}"}
+                  rel="nofollow"
+                  class="font-semibold text-[#eae8fd] text-xs md:text-sm bg-blue_primary hover:opacity-80 px-2 md:px-5 py-2 rounded-lg flex items-center gap-x-2 whitespace-nowrap shrink-0"
+                >
+                  <span class="shrink-0"><Icons.github_icon /></span>
+                  <span>Sign in<span class="hidden sm:inline"> with GitHub</span></span>
+                </.link>
+              <% end %>
+            </div>
           </div>
-        </div>
-      </nav>
+        </nav>
+      </div>
     </header>
     """
   end
@@ -213,7 +216,7 @@ defmodule ElixirDropsWeb.DropComponents do
         <img
           :if={@drop.screenshot && @drop.screenshot.internal_url}
           src={@drop.screenshot.internal_url}
-          alt={"Screenshot preview of #{@drop.title}"}
+          alt={"Screenshot preview of #{plain_title(@drop.title)}"}
           class="screenshot-image"
           id={"drop-image:#{@drop.id}"}
         />
@@ -225,7 +228,7 @@ defmodule ElixirDropsWeb.DropComponents do
             navigate={~p"/d/#{@drop.short_id}/#{@drop.slug}"}
             class="after:absolute after:inset-0 after:content-['']"
           >
-            {@drop.title}
+            {render_title(@drop.title)}
           </.link>
         </h2>
         <div class="drop-body">
@@ -233,10 +236,10 @@ defmodule ElixirDropsWeb.DropComponents do
         </div>
 
         <div class="flex items-center justify-between gap-2">
-          <div class="drop-meta min-w-0 flex-1 flex-wrap">
+          <div class="drop-meta min-w-0 flex-1 flex-nowrap overflow-hidden">
             <.contributor_link
               user={@drop.user}
-              class="relative z-10 flex min-w-0 max-w-full items-center gap-2"
+              class="relative z-10 flex min-w-0 shrink items-center gap-2"
             >
               <img
                 :if={@drop.user && @drop.user.avatar}
@@ -248,12 +251,15 @@ defmodule ElixirDropsWeb.DropComponents do
                 {@drop.user.github_username}
               </span>
             </.contributor_link>
-            <p class="text-[#6b6b6b] text-xs whitespace-nowrap before:content-['•'] before:mr-1">
+            <p class="text-[#6b6b6b] text-xs whitespace-nowrap shrink-0 before:content-['•'] before:mr-1">
               <.created_at drop={@drop} />
             </p>
 
-            <div class="flex items-center gap-2 text-[#6b6b6b] text-xs whitespace-nowrap before:content-['•'] before:mr-1">
-              <div class="w-5 h-5">
+            <div
+              :if={@drop.comment_count > 0}
+              class="flex items-center gap-1 text-[#6b6b6b] text-xs whitespace-nowrap shrink-0 before:content-['•'] before:mr-1"
+            >
+              <div class="w-4 h-4 shrink-0">
                 <.icon name="hero-chat-bubble-oval-left-ellipsis" class="w-full h-full object-cover" />
               </div>
               <div><span class="sr-only">Comment count: </span>{@drop.comment_count}</div>
@@ -265,7 +271,7 @@ defmodule ElixirDropsWeb.DropComponents do
               <button
                 class="text-[#6b6b6b] hover:text-[#5947F1] cursor-pointer p-2"
                 id={"drop-card-menu-btn-#{@drop.id}"}
-                aria-label={"Drop options for #{@drop.title}"}
+                aria-label={"Drop options for #{plain_title(@drop.title)}"}
                 aria-expanded="false"
                 aria-controls={"drop-card-menu-#{@drop.id}"}
                 phx-click={
@@ -315,22 +321,24 @@ defmodule ElixirDropsWeb.DropComponents do
   attr :drop, Drop, required: true
   attr :sidebar_sponsors, :list, required: true
 
+  slot :extras
+
   @spec drop(assigns()) :: rendered()
   def drop(assigns) do
     ~H"""
     <div
       id={"sponsor-impressions-#{@drop.short_id}"}
-      class="text-sm md:text-base w-[93%] md:w-[96%] lg:max-w-[1020px] mx-auto leading-[1.5] relative lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-6 lg:items-start"
+      class="site-column text-sm md:text-base leading-[1.5] relative lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8 lg:items-start"
       data-drop-id={@drop.short_id}
       phx-hook="SponsorImpression"
       phx-mounted={JS.add_class("shadow-md shadow-[#c4c0c8]", to: ".header")}
     >
-      <div class="w-full max-w-md md:max-w-xl lg:max-w-2xl mx-auto">
+      <div class="w-full min-w-0">
         <div class="flex justify-between items-start">
-          <h1 class="font-[500] text-2xl md:text-4xl flex-1">{@drop.title}</h1>
+          <h1 class="font-[500] text-2xl md:text-4xl flex-1">{render_title(@drop.title)}</h1>
         </div>
 
-        <div class="flex gap-x-3 items-center border-b-[2.5px] border-b-[#ececec] py-5">
+        <div class="flex gap-x-3 items-center border-b border-gray-200 py-5">
           <.contributor_link user={@drop.user} decorative>
             <img
               :if={@drop.user && @drop.user.avatar}
@@ -364,7 +372,7 @@ defmodule ElixirDropsWeb.DropComponents do
         <!-- Action row below author's name -->
         <div class="flex items-center justify-between py-4 border-b border-gray-200">
           <div class="flex items-center gap-4 text-[#6b6b6b]">
-            <div class="flex items-center gap-2">
+            <div :if={@comment_count > 0} class="flex items-center gap-2">
               <.icon name="hero-chat-bubble-oval-left-ellipsis" class="w-5 h-5" />
               <span class="inline text-sm">
                 {@comment_count} {if @comment_count == 1, do: "comment", else: "comments"}
@@ -471,6 +479,8 @@ defmodule ElixirDropsWeb.DropComponents do
         </div>
 
         <.copy_prompt />
+
+        {render_slot(@extras)}
       </div>
 
       <aside id="drop-sponsor-sidebar" class="hidden space-y-4 lg:block" aria-label="Sponsored">
@@ -579,28 +589,30 @@ defmodule ElixirDropsWeb.DropComponents do
     ~H"""
     <div
       :if={@condition}
-      class="text-[#EAE8FD] text-sm bg-gradient-to-r from-[#4b37f0] via-[#5444f1] to-[#5f4ef2] py-4 pb-6 full-width welcome-message px-12"
+      class="text-[#EAE8FD] text-sm bg-gradient-to-r from-[#4b37f0] via-[#5444f1] to-[#5f4ef2] py-4 pb-6 welcome-message"
       id="welcome-message"
       phx-hook="WelcomeMessage"
     >
-      <div class="w-full flex justify-end items-center">
-        <button
-          type="button"
-          class="ml-auto breakout"
-          aria-label="Dismiss welcome message"
-          phx-click={hide_welcome_message()}
-        >
-          <.icon name="hero-x-mark-solid" class="h-8 w-8 border" />
-        </button>
+      <div class="site-column">
+        <div class="w-full flex justify-end items-center">
+          <button
+            type="button"
+            class="ml-auto"
+            aria-label="Dismiss welcome message"
+            phx-click={hide_welcome_message()}
+          >
+            <.icon name="hero-x-mark-solid" class="h-8 w-8 border" />
+          </button>
+        </div>
+
+        <h2 class="font-[500] text-[20px] tracking-wide mb-3">
+          Welcome to ElixirDrops!
+        </h2>
+
+        <p class="text-[16px] tracking-wide leading-[24px]">
+          ElixirDrops is a collection of short, practical Elixir, Phoenix and OTP tips. Sign in with GitHub to share your own Drops and join the discussion.
+        </p>
       </div>
-
-      <h2 class="breakout font-[500] text-[20px] tracking-wide mb-3 md:ml-3">
-        Welcome to ElixirDrops!
-      </h2>
-
-      <p class="breakout md:ml-3 text-[16px] tracking-wide leading-[24px]">
-        ElixirDrops is a collection of short, practical Elixir, Phoenix and OTP tips. Sign in with GitHub to share your own Drops and join the discussion.
-      </p>
     </div>
     """
   end
@@ -616,9 +628,9 @@ defmodule ElixirDropsWeb.DropComponents do
   @spec user_drops_header(assigns()) :: rendered()
   def user_drops_header(assigns) do
     ~H"""
-    <div class="full-width" phx-mounted={JS.remove_class("shadow-md shadow-[#c4c0c8]", to: ".header")}>
-      <div class="text-[#EAE8FD] text-xl bg-gradient-to-r from-[#4b37f0] via-[#5444f1] to-[#5f4ef2] py-6 md:pl-6">
-        <div class="flex flex-col md:flex-row items-center gap-x-3 breakout md:pl-6">
+    <div class="w-full" phx-mounted={JS.remove_class("shadow-md shadow-[#c4c0c8]", to: ".header")}>
+      <div class="text-[#EAE8FD] text-xl bg-gradient-to-r from-[#4b37f0] via-[#5444f1] to-[#5f4ef2] py-6">
+        <div class="site-column flex flex-col md:flex-row items-center gap-x-3">
           <div>
             <img src={@current_user.avatar} alt="" class="w-16 h-16 rounded-full object-fill" />
           </div>
@@ -628,8 +640,8 @@ defmodule ElixirDropsWeb.DropComponents do
         </div>
       </div>
 
-      <nav class="md:pl-20 bg-[#f6f6f6] shadow-md shadow-[#cfcdd2] nav-secondary">
-        <div class="flex items-center px-4 md:px-0">
+      <nav class="bg-[#f6f6f6] shadow-md shadow-[#cfcdd2] nav-secondary">
+        <div class="site-column flex items-center">
           <ul class="flex w-full items-center" id="secondary-nav-links">
             <li class={secondary_nav_class(@active == :drops)}>
               <.link href={~p"/profile"}>
@@ -1361,7 +1373,7 @@ defmodule ElixirDropsWeb.DropComponents do
               )
             }
           >
-            {@comment.drop.title}
+            {render_title(@comment.drop.title)}
           </a>
         </p>
         <p class="text-xs text-[#6b6b6b] leading-4">
@@ -1636,40 +1648,85 @@ defmodule ElixirDropsWeb.DropComponents do
     """
   end
 
+  @spec plain_title(String.t() | nil) :: String.t()
+  def plain_title(title), do: MarkdownPlainText.strip(title)
+
+  @spec render_title(String.t() | nil) :: Phoenix.HTML.safe()
+  def render_title(nil), do: Phoenix.HTML.raw("")
+
+  def render_title(title) when is_binary(title) do
+    title
+    |> split_inline_code()
+    |> Enum.map_join(fn
+      {:code, code} ->
+        "<code>" <> escape_html(code) <> "</code>"
+
+      {:text, text} ->
+        escape_html(text)
+    end)
+    |> raw()
+  end
+
+  defp split_inline_code(text) do
+    ~r/`([^`]+)`/
+    |> Regex.split(text, include_captures: true, trim: true)
+    |> Enum.map(fn part ->
+      case Regex.run(~r/^`([^`]+)`$/, part) do
+        [_full, code] -> {:code, code}
+        nil -> {:text, part}
+      end
+    end)
+  end
+
+  defp escape_html(text) do
+    text
+    |> Phoenix.HTML.html_escape()
+    |> Phoenix.HTML.safe_to_string()
+  end
+
   @doc false
   @spec preview_text(String.t()) :: String.t()
   def preview_text(markdown), do: get_preview_text(markdown)
 
-  defp get_preview_text(markdown) do
-    code_block_pos =
-      case Regex.run(~r/```/, markdown, return: :index) do
-        [{start_pos, _len}] -> start_pos
-        _no_match -> nil
-      end
+  defp get_preview_text(markdown) when is_binary(markdown) do
+    {before_fence, had_fence?} = split_at_code_fence(markdown)
 
-    if code_block_pos && code_block_pos <= 150 do
-      markdown
-      |> String.slice(0, code_block_pos)
+    text =
+      before_fence
       |> String.trim()
       |> strip_markdown()
-      |> maybe_add_ellipsis()
-    else
-      markdown
-      |> strip_markdown()
-      |> maybe_truncate_text(150)
+
+    cond do
+      String.length(text) > 150 ->
+        text
+        |> String.slice(0, 150)
+        |> String.trim_trailing()
+        |> maybe_add_ellipsis()
+
+      had_fence? ->
+        maybe_add_ellipsis(text)
+
+      true ->
+        text
     end
   end
 
-  defp maybe_truncate_text(text, max_length) do
-    if String.length(text) > max_length do
-      String.slice(text, 0, max_length) <> "..."
-    else
-      text
+  defp split_at_code_fence(markdown) do
+    case String.split(markdown, "```", parts: 2) do
+      [before_fence, _rest] -> {before_fence, true}
+      [whole] -> {whole, false}
     end
   end
 
   defp maybe_add_ellipsis(""), do: ""
-  defp maybe_add_ellipsis(text), do: text <> "..."
+
+  defp maybe_add_ellipsis(text) do
+    if String.ends_with?(text, [".", "!", "?"]) do
+      text
+    else
+      text <> "..."
+    end
+  end
 
   defp strip_markdown(text) do
     text

@@ -30,6 +30,7 @@ defmodule ElixirDropsWeb.NewsletterComponents do
         @class
       ]}
     >
+      <h2 class="mb-3 text-base font-medium text-[#252525]">ElixirDrops weekly digest</h2>
       <form
         id={"#{@id}-form"}
         action={~p"/subscribe"}

@@ -18,8 +18,8 @@
         id="public-profile"
         phx-mounted={JS.remove_class("shadow-md shadow-[#c4c0c8]", to: ".header")}
       >
-        <div class="text-[#EAE8FD] bg-gradient-to-r from-[#4b37f0] via-[#5444f1] to-[#5f4ef2] py-6 md:pl-6">
-          <div class="flex flex-col md:flex-row items-center gap-x-4 gap-y-2 breakout md:pl-6">
+        <div class="text-[#EAE8FD] bg-gradient-to-r from-[#4b37f0] via-[#5444f1] to-[#5f4ef2] py-6">
+          <div class="site-column flex flex-col md:flex-row items-center gap-x-4 gap-y-2">
             <img
               src={@user.avatar}
               alt={"GitHub avatar of #{@user.github_username}"}
@@ -37,7 +37,7 @@
                 View on GitHub
               </a>
             </div>
-            <ul class="flex items-center gap-x-6 md:ml-auto md:pr-12 text-base">
+            <ul class="flex items-center gap-x-6 md:ml-auto text-base">
               <li id="profile-drops-total">
                 {@drops_total} {total_label(@drops_total, "Drop")}
               </li>
@@ -49,11 +49,11 @@
         </div>
 
         <nav
-          class="md:pl-20 bg-[#f6f6f6] shadow-md shadow-[#cfcdd2] nav-secondary"
+          class="bg-[#f6f6f6] shadow-md shadow-[#cfcdd2] nav-secondary"
           aria-label="Profile sections"
         >
-          <div class="flex items-center px-4 md:px-0">
-            <ul class="flex items-center" id="profile-tabs">
+          <div class="site-column flex items-center">
+            <ul class="flex w-full items-center" id="profile-tabs">
               <li class={tab_class(@tab == :drops)}>
                 <.link
                   patch={~p"/u/#{@user.short_id}/drops"}
@@ -72,12 +72,15 @@
                   Comments
                 </.link>
               </li>
-              <li :if={@tab == :drops} class="min-h-full py-4 flex items-center">
+              <li
+                :if={@tab == :drops}
+                class="min-h-full min-w-0 flex-1 sm:flex-none py-4 flex items-center"
+              >
                 <form
                   id="profile-drops-search"
                   phx-submit="profile_search_submit"
                   role="search"
-                  class="relative flex items-center"
+                  class="relative flex w-full min-w-0 items-center"
                 >
                   <.icon
                     name="hero-magnifying-glass"
@@ -95,7 +98,7 @@
                     class={[
                       "pl-10 pr-4 py-2 bg-transparent border-0",
                       "focus:outline-none focus:ring-0 placeholder-gray-500 text-sm",
-                      "min-w-[200px]"
+                      "min-w-0 w-full sm:w-auto sm:min-w-[200px]"
                     ]}
                   />
                 </form>
@@ -153,13 +156,13 @@
       <div
         id="profile-comments"
         hidden={@tab != :comments}
-        class="px-6 md:px-8 lg:px-12 py-12"
+        class="site-column py-12"
         phx-hook="ProfileFeed"
         data-feed-tab="comments"
         data-profile-user-id={@user.id}
       >
         {raw(comment_expand_script())}
-        <div class="max-w-3xl mx-auto" data-feed-state={comments_feed_state(assigns)}>
+        <div data-feed-state={comments_feed_state(assigns)}>
           <div id="profile-comments-list" phx-update="stream" class="flex flex-col">
             <div
               :for={{dom_id, comment} <- @streams.comment_activity}
@@ -172,7 +175,7 @@
                   navigate={~p"/d/#{comment.drop.short_id}/#{comment.drop.slug}"}
                   class="font-medium text-[#2F19EE] hover:opacity-80"
                 >
-                  {comment.drop.title}
+                  {DropComponents.render_title(comment.drop.title)}
                 </.link>
                 <span class="text-[#6b6b6b]">{comment_date(comment.inserted_at)}</span>
               </div>
@@ -186,7 +189,7 @@
               <div
                 id={"profile-comment-body-#{comment.id}"}
                 class={[
-                  "prose my-2 break-words text-[#575757] prose-pre:overflow-x-auto",
+                  "comment-body prose my-2 break-words text-[#575757] prose-pre:overflow-x-auto",
                   long_comment?(comment.body) && "max-h-48 overflow-hidden"
                 ]}
               >
