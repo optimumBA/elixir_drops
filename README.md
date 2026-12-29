@@ -46,8 +46,13 @@ GitHub OAuth and object storage are required for their corresponding production
 features. Local development that does not exercise those integrations can leave
 their sample values unset.
 
-Tidewave users can follow the current
-[MCP proxy setup](https://elixirdrops.net/d/UAo4BtYi).
+With `mix phx.server` running, Tidewave serves MCP over SSE directly at
+`http://localhost:4000/tidewave/mcp` (no proxy needed). For example, in Claude
+Code:
+
+```sh
+claude mcp add --transport sse tidewave http://localhost:4000/tidewave/mcp
+```
 
 ## Checks
 

@@ -8,17 +8,22 @@
 - **Frontend**: Tailwind ~> 0.3 (Tailwind CSS 4.1.7), esbuild ~> 0.10, Heroicons, `masonry-layout`, `imagesloaded`.
 - **Infra**: FLAME ~> 0.5 (Fly.io backend for screenshots), AppSignal, AWS S3 / Tigris.
 - **Markdown/code**: `mdex`, `autumn` (syntax highlighting).
-- **Dev tools**: `tidewave` (MCP proxy), `igniter`, `doctest_formatter`, `ex_doc`, `github_workflows_generator`.
+- **Dev tools**: `tidewave` (MCP server), `igniter`, `doctest_formatter`, `ex_doc`, `github_workflows_generator`.
 - **Testing**: ExUnit, ExCoveralls, ExMachina, Faker, Mox, Wallaby (custom fork `almirsarajcic/wallaby#releases`), PhoenixTest.Playwright ~> 0.7, phoenix_live_reload.
 
 ## Setup
 
 1. `mise install` (installs Elixir, Erlang, Node).
-2. Install Tidewave MCP Proxy from `https://elixirdrops.net/d/UAo4BtYi`.
-3. Start PostgreSQL.
-4. Copy `.env.sample` -> `.env` and fill secrets.
-5. `mix setup` — runs `deps.get`, runs `ecto.setup`, `assets.setup` (including the lockfile-based asset and formatter install), installs Playwright Chromium, builds assets.
-6. `mix phx.server` — listens on `http://localhost:4000`.
+2. Start PostgreSQL.
+3. Copy `.env.sample` -> `.env` and fill secrets.
+4. `mix setup` — runs `deps.get`, runs `ecto.setup`, `assets.setup` (including the lockfile-based asset and formatter install), installs Playwright Chromium, builds assets.
+5. `mix phx.server` — listens on `http://localhost:4000`.
+
+With `mix phx.server` running, Tidewave serves MCP over SSE directly at `http://localhost:4000/tidewave/mcp` (no proxy needed). For example, in Claude Code:
+
+```sh
+claude mcp add --transport sse tidewave http://localhost:4000/tidewave/mcp
+```
 
 ## CI
 
