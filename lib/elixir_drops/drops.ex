@@ -5,6 +5,7 @@ defmodule ElixirDrops.Drops do
 
   import Ecto.Query
 
+  alias Ecto.Multi
   alias ElixirDrops.Accounts.User
   alias ElixirDrops.Bookmarks.Bookmark
   alias ElixirDrops.Comments.Comment
@@ -13,6 +14,7 @@ defmodule ElixirDrops.Drops do
   alias ElixirDrops.MarkdownCache
   alias ElixirDrops.RelatedDrops
   alias ElixirDrops.Repo
+  alias ElixirDrops.Workers.SitemapGeneratorWorker
 
   require Logger
 
@@ -609,6 +611,24 @@ defmodule ElixirDrops.Drops do
 
       error ->
         error
+    end
+  end
+
+  @spec delete_drop(drop()) :: {:ok, drop()} | {:error, changeset()}
+  def delete_drop(%Drop{} = drop) do
+    multi =
+      Multi.new()
+      |> Multi.delete(:drop, drop, stale_error_field: :id)
+      |> Oban.insert(:sitemap, SitemapGeneratorWorker.new(%{"drop_id" => drop.id}))
+
+    case Repo.transaction(multi) do
+      {:ok, %{drop: deleted_drop}} ->
+        :ok = invalidate_markdown_cache()
+        :ok = invalidate_drop_cache(deleted_drop.short_id)
+        {:ok, deleted_drop}
+
+      {:error, _step, reason, _changes} ->
+        {:error, reason}
     end
   end
 

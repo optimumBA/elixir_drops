@@ -10,6 +10,7 @@ defmodule ElixirDrops.DropsTest do
   alias ElixirDrops.Drops
   alias ElixirDrops.Drops.Drop
   alias ElixirDrops.Drops.ShortIdGenerator
+  alias ElixirDrops.Workers.SitemapGeneratorWorker
 
   @moduletag serial: :pubsub
 
@@ -344,6 +345,34 @@ defmodule ElixirDrops.DropsTest do
     test "returns an error changeset if data is invalid", %{drop: drop, user: user} do
       assert {:error, %Ecto.Changeset{}} =
                Drops.update_drop(drop, user, @invalid_attrs)
+    end
+  end
+
+  describe "delete_drop/1" do
+    setup [:create_drops_setup]
+
+    test "removes the drop and enqueues sitemap generation", %{drop: drop} do
+      assert {:ok, %Drop{id: id}} = Drops.delete_drop(drop)
+      assert id == drop.id
+      assert is_nil(Drops.get_drop(%{drop_id: drop.id}))
+
+      assert_enqueued(
+        worker: SitemapGeneratorWorker,
+        args: %{"drop_id" => drop.id},
+        queue: :seo_sitemap
+      )
+    end
+
+    test "returns an error changeset when the drop no longer exists", %{drop: drop} do
+      Repo.delete!(drop)
+
+      assert {:error, %Ecto.Changeset{}} = Drops.delete_drop(drop)
+
+      refute_enqueued(
+        worker: SitemapGeneratorWorker,
+        args: %{"drop_id" => drop.id},
+        queue: :seo_sitemap
+      )
     end
   end
 

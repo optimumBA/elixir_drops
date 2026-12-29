@@ -47,6 +47,8 @@ config :phoenix_live_view,
 
 config :elixir_drops, Oban, testing: :manual
 
+config :elixir_drops, ElixirDrops.SitemapBootWorker, enabled: false
+
 config :elixir_drops, :dev_auth_bypass, true
 config :elixir_drops, dev_routes: true
 

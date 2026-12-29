@@ -10,6 +10,7 @@ defmodule ElixirDrops.SitemapTest do
   alias ElixirDrops.Drops.Drop
   alias ElixirDrops.Repo
   alias ElixirDrops.Sitemap
+  alias ElixirDrops.SitemapBootWorker
 
   setup do
     sitemap_dir = Path.join([:code.priv_dir(:elixir_drops), "static"])
@@ -197,6 +198,16 @@ defmodule ElixirDrops.SitemapTest do
 
       assert content =~ "#{url(~p"/d/#{updated_drop.short_id}/#{updated_drop.slug}")}"
       assert content =~ "<lastmod>#{updated_date}</lastmod>"
+    end
+
+    test "regenerates canonical drop URLs via boot worker" do
+      user = user_fixture()
+      drop = drop_fixture(user)
+      sitemap_path = Path.join([:code.priv_dir(:elixir_drops), "static", "sitemap.xml"])
+
+      assert :ok = SitemapBootWorker.regenerate()
+      assert File.exists?(sitemap_path)
+      assert File.read!(sitemap_path) =~ url(~p"/d/#{drop.short_id}/#{drop.slug}")
     end
   end
 end

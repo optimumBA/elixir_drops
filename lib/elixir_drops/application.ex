@@ -5,36 +5,44 @@ defmodule ElixirDrops.Application do
 
   use Application
 
+  @type child_spec :: Supervisor.child_spec() | {module(), term()} | module()
+
   @impl Application
   def start(_type, _args) do
-    children =
-      children(
-        always: ElixirDropsWeb.Telemetry,
-        always: ElixirDropsWeb.Endpoint,
-        always: ElixirDrops.Repo,
-        always: {Phoenix.PubSub, name: ElixirDrops.PubSub},
-        always: {Task.Supervisor, name: ElixirDrops.TaskSupervisor},
-        always: ElixirDrops.Newsletter.RateLimiter,
-        parent:
-          {DNSCluster, query: Application.get_env(:elixir_drops, :dns_cluster_query) || :ignore},
-        # Start a worker by calling: ElixirDrops.Worker.start_link(arg)
-        # {ElixirDrops.Worker, arg},
-        # Start to serve requests, typically the last entry
-        parent:
-          {FLAME.Pool,
-           name: ElixirDrops.ScreenshotGenerator,
-           idle_shutdown_after: 120_000,
-           log: :info,
-           max_concurrency: 1,
-           max: 1,
-           min: 0},
-        parent: {Oban, Application.get_env(:elixir_drops, Oban)}
-      )
-
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: ElixirDrops.Supervisor]
-    Supervisor.start_link(children, opts)
+    Supervisor.start_link(child_specs(), opts)
+  end
+
+  @doc false
+  @spec child_specs() :: [child_spec()]
+  def child_specs do
+    children(
+      always: ElixirDropsWeb.Telemetry,
+      always: ElixirDropsWeb.Endpoint,
+      always: ElixirDrops.Repo,
+      always: {Phoenix.PubSub, name: ElixirDrops.PubSub},
+      always: {Task.Supervisor, name: ElixirDrops.TaskSupervisor},
+      always: ElixirDrops.Newsletter.RateLimiter,
+      parent:
+        {DNSCluster, query: Application.get_env(:elixir_drops, :dns_cluster_query) || :ignore},
+      # Start a worker by calling: ElixirDrops.Worker.start_link(arg)
+      # {ElixirDrops.Worker, arg},
+      # Start to serve requests, typically the last entry
+      parent:
+        {FLAME.Pool,
+         name: ElixirDrops.ScreenshotGenerator,
+         idle_shutdown_after: 120_000,
+         log: :info,
+         max_concurrency: 1,
+         max: 1,
+         min: 0},
+      parent: {Oban, Application.get_env(:elixir_drops, Oban)},
+      parent:
+        {ElixirDrops.SitemapBootWorker,
+         Application.get_env(:elixir_drops, ElixirDrops.SitemapBootWorker, [])}
+    )
   end
 
   # Tell Phoenix to update the endpoint configuration
