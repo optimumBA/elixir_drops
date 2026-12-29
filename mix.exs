@@ -122,7 +122,7 @@ defmodule ElixirDrops.MixProject do
       {:excoveralls, "~> 0.18", only: :test},
       {:faker, "~> 0.18", only: :test},
       {:github_workflows_generator, "~> 0.1", only: :dev, runtime: false},
-      {:kogen_credo, "~> 0.1.0", only: :test, runtime: false},
+      {:kogen_credo, "~> 0.2.0", only: :test, runtime: false},
       {:mix_audit, "~> 2.1", only: :test, runtime: false},
       {:optimum_credo, "~> 0.5.0", only: :test, runtime: false},
       {:sobelow, "~> 0.13", only: :test, runtime: false},
