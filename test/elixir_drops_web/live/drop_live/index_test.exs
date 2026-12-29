@@ -114,6 +114,27 @@ defmodule ElixirDropsWeb.DropLive.IndexTest do
     end
   end
 
+  describe "/" do
+    test "includes the Plausible outbound-links script in the rendered homepage head", %{
+      conn: conn
+    } do
+      conn = get(conn, ~p"/")
+      html = html_response(conn, 200)
+      document = Floki.parse_document!(html)
+
+      assert [{_tag, attrs, _children}] =
+               Floki.find(
+                 document,
+                 ~s(head script[src="https://plausible.io/js/script.outbound-links.js"])
+               )
+
+      attr_map = Map.new(attrs)
+      assert Map.has_key?(attr_map, "defer")
+      assert attr_map["data-domain"] == ElixirDropsWeb.Endpoint.host()
+      assert Floki.find(document, ~s(head script[src="https://plausible.io/js/script.js"])) == []
+    end
+  end
+
   defp create_timed_drop(author, title, body, offset_seconds) do
     drop =
       drop_fixture(%Drop{}, author, %{

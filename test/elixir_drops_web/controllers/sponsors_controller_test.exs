@@ -1,7 +1,7 @@
 defmodule ElixirDropsWeb.SponsorsControllerTest do
   use ElixirDropsWeb.ConnCase, async: true
 
-  @analytics_script ~s(head script[src="https://plausible.io/js/script.js"])
+  @analytics_script ~s(head script[src="https://plausible.io/js/script.outbound-links.js"])
 
   setup %{conn: conn} do
     conn = get(conn, ~p"/sponsors")
