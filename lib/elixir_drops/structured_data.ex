@@ -75,6 +75,16 @@ defmodule ElixirDrops.StructuredData do
     })
   end
 
+  @spec generate_website_json_ld() :: json()
+  def generate_website_json_ld do
+    Jason.encode!(%{
+      "@context" => "https://schema.org",
+      "@type" => "WebSite",
+      "name" => "ElixirDrops",
+      "url" => "https://elixirdrops.net/"
+    })
+  end
+
   defp extract_keywords(text) when is_binary(text) do
     text_without_code = Regex.replace(~r/```[\s\S]*?```/, text, " ")
 

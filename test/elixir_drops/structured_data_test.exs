@@ -7,6 +7,22 @@ defmodule ElixirDrops.StructuredDataTest do
   alias ElixirDrops.Drops.Drop
   alias ElixirDrops.StructuredData
 
+  describe "generate_website_json_ld/0" do
+    @describetag error_path_exemption:
+                   "This generator takes no input and always returns the same JSON."
+
+    test "generates valid WebSite JSON-LD" do
+      decoded = Jason.decode!(StructuredData.generate_website_json_ld())
+
+      assert decoded == %{
+               "@context" => "https://schema.org",
+               "@type" => "WebSite",
+               "name" => "ElixirDrops",
+               "url" => "https://elixirdrops.net/"
+             }
+    end
+  end
+
   describe "generate_drop_json_ld/1" do
     @describetag error_path_exemption:
                    "This formatter accepts a persisted drop and returns JSON; text edge cases are covered below."

@@ -63,4 +63,8 @@
   </section>
 
   <DropComponents.cancel_form_popup_message current_user={@current_user} />
+
+  <script type="application/ld+json">
+    <%= raw(StructuredData.generate_website_json_ld()) %>
+  </script>
 </Layouts.app>

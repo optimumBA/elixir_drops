@@ -4,6 +4,7 @@ defmodule ElixirDropsWeb.DropLive.Index do
   alias ElixirDrops.Drops
   alias ElixirDrops.Notifications
   alias ElixirDrops.Search
+  alias ElixirDrops.StructuredData
   alias ElixirDropsWeb.CodeBlockHelper
   alias ElixirDropsWeb.DropComponents
   alias ElixirDropsWeb.DropsListHelper

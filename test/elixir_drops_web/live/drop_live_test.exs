@@ -37,6 +37,14 @@ defmodule ElixirDropsWeb.DropLiveTest do
       assert html =~ "<link rel=\"canonical\" href=\"#{url(~p"/")}\"/>"
     end
 
+    test "renders WebSite JSON-LD", %{conn: conn} do
+      {:ok, _live, html} = live(conn, ~p"/")
+
+      assert html =~ ~s(<script type="application/ld+json">)
+      assert html =~ ~s("@type":"WebSite")
+      assert html =~ ~s("url":"https://elixirdrops.net/")
+    end
+
     test "hides the welcome banner when the show_welcome_message cookie is false", %{conn: conn} do
       conn = Plug.Test.put_req_cookie(conn, "show_welcome_message", "false")
 
