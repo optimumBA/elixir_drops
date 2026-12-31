@@ -26,6 +26,11 @@ own published content and payments; none of that private data is included here.
 Executable source: [quint/](../quint/README.md). Latest checked evidence:
 [validation.json](validation.json). Run `make spec` from the repository root.
 
+Minimal lifecycle model: [quint/lifecycle.qnt](quint/lifecycle.qnt) covers account
+sessions, the newsletter subscription and Drop publishing, editing and screenshots.
+Its readable examples are in [features/](features/lifecycle.feature), and
+[check.sh](check.sh) verifies both as part of `make spec`.
+
 ## Authority
 
 Rules described as **baseline** preserve source behavior or an existing documented
@@ -56,6 +61,7 @@ explicit contracts and existing test mappings rather than a false claim of forma
 coverage. [Coverage](coverage.md) distinguishes these limits and the composition.
 
 Folder map: `spec/` owns rules, coverage, known differences and verification;
-`quint/` owns executable models and pinned tooling; `scripts/check_quint.py` owns
-the repeatable gate. Existing `context/` pages still own implementation navigation,
+`spec/quint/` owns the minimal lifecycle model, `spec/features/` its scenarios and
+`spec/check.sh` their check; `quint/` owns the whole-app executable models and pinned
+tooling; `scripts/check_quint.py` owns the whole-app gate. Existing `context/` pages still own implementation navigation,
 and `docs/` still owns sponsor operations and SEO procedures.

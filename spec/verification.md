@@ -37,6 +37,16 @@ A focused run does not replace the full completion gate. System scenario names a
 explicitly selected in the runner to avoid counting imported component tests twice;
 update that selection when adding system scenarios.
 
+## Lifecycle model check
+
+`make spec` runs `sh spec/check.sh` after the whole-app gate. The script needs only
+files under `spec/` and the pinned Quint CLI. It requires a `Feature:` and a
+`Scenario:` line in every file under [features/](features/lifecycle.feature), then
+type checks each model under [quint/](quint/lifecycle.qnt), runs its `Test` scenarios
+and checks `inv` over 500 seeded random traces of up to 100 steps on the Rust backend.
+It stops at the first failure. The feature scenarios are not executed, and the receipt
+in `validation.json` does not cover this check.
+
 ## Failure and resume
 
 A parse/type/effect error is a model error; repair it before interpreting simulations.

@@ -12,6 +12,7 @@ test: ci
 .PHONY: spec ci test
 spec:
 	python3 scripts/check_quint.py
+	sh spec/check.sh
 
 .PHONY: prettier-check
 prettier-check:
