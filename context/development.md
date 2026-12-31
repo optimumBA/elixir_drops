@@ -30,8 +30,9 @@ claude mcp add --transport sse tidewave http://localhost:4000/tidewave/mcp
 Local gate: `make ci`
 
 1. `MIX_ENV=test mix compile --warnings-as-errors`
-2. `mix ci` alias: `deps.unlock --check-unused` -> `deps.audit` -> `cmd mix hex.audit` -> `sobelow --config .sobelow-conf --compact --quiet` -> `format --check-formatted` -> `cmd make prettier-check` -> `credo --strict --format oneline` -> `dialyzer --quiet-with-result` -> `test --cover --warnings-as-errors`
-3. `MIX_ENV=test mix ecto.rollback --all --quiet`
+2. `MIX_ENV=test mix ecto.create --quiet` (on failure the output is printed, the last `failed to connect:` line is repeated and the gate stops)
+3. `mix ci` alias: `deps.unlock --check-unused` -> `deps.audit` -> `cmd mix hex.audit` -> `sobelow --config .sobelow-conf --compact --quiet` -> `format --check-formatted` -> `cmd make prettier-check` -> `credo --strict --format oneline` -> `dialyzer --quiet-with-result` -> `test --cover --warnings-as-errors`
+4. `MIX_ENV=test mix ecto.rollback --all --quiet`
 
 **hex.audit form**: `cmd mix hex.audit` wraps the audit task as a fresh OS-level mix invocation so its non-zero exit reliably aborts the alias chain. Bare `hex.audit` resolves the task in the alias-runner env; wrapping forces a proper exit-code abort.
 
