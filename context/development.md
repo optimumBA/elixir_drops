@@ -29,6 +29,8 @@ claude mcp add --transport sse tidewave http://localhost:4000/tidewave/mcp
 
 Local gate: `make ci`
 
+When nothing answers on localhost at the port in `PGPORT` (5432 when unset), `scripts/with_postgres.py` starts a throwaway PostgreSQL on another port for this run, passes that port to the steps in `PGPORT`, and stops the server and removes its data folder when the run ends, also when the run is killed. This needs the PostgreSQL programs (found through `pg_config --bindir`) and the `en_US.UTF-8` locale. A server that already answers is used unchanged and left running.
+
 1. `MIX_ENV=test mix compile --warnings-as-errors`
 2. `MIX_ENV=test mix ecto.create --quiet` (on failure the output is printed, the last `failed to connect:` line is repeated and the gate stops)
 3. `mix ci` alias: `deps.unlock --check-unused` -> `deps.audit` -> `cmd mix hex.audit` -> `sobelow --config .sobelow-conf --compact --quiet` -> `format --check-formatted` -> `cmd make prettier-check` -> `credo --strict --format oneline` -> `dialyzer --quiet-with-result` -> `test --cover --warnings-as-errors`

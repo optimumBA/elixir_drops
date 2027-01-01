@@ -1,4 +1,7 @@
 ci:
+	@python3 scripts/with_postgres.py $(MAKE) --no-print-directory ci-steps
+
+ci-steps:
 	@echo "=== CI: compile ==="
 	MIX_ENV=test mix compile --warnings-as-errors
 	@echo "=== CI: ecto.create ==="
@@ -11,7 +14,7 @@ ci:
 
 test: ci
 
-.PHONY: spec ci test
+.PHONY: spec ci ci-steps test
 spec:
 	python3 scripts/check_quint.py
 	sh spec/check.sh

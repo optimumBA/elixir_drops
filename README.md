@@ -62,6 +62,11 @@ Run the complete project gate before committing:
 make ci
 ```
 
+The gate uses the PostgreSQL server that answers on localhost at `PGPORT` (5432
+when unset). When none answers, it starts a throwaway server for the run and
+removes it afterwards, which needs PostgreSQL installed with `pg_config` on
+`PATH`.
+
 The test environment uses published OptimumCredo 0.5.x and KogenCredo 0.1.x
 packages. `.credo.exs` selects the project’s review conventions and generated-code
 integrity checks. On a fresh checkout, run `MIX_ENV=test mix deps.get` and `MIX_ENV=test mix assets.setup` before the gate. The latter installs the pinned formatter and plugin from the asset lockfile.
