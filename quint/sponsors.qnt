@@ -18,9 +18,9 @@ module sponsors {
     s' = stateAfter, before' = s, command' = {name: name, excluded: excluded}
   }
   pure def destination(placement: str): str = if (placement == "drop-banner")
-    "https://www.appsignal.com/?utm_source=elixirdrops&utm_medium=native&utm_campaign=appsignal_q3_2026&utm_content=drop-banner"
+    "https://www.appsignal.com/?utm_source=elixirdrops&utm_medium=native&utm_campaign=appsignal_q1_2027&utm_content=drop-banner"
     else if (placement == "drop-sidebar")
-    "https://www.appsignal.com/?utm_source=elixirdrops&utm_medium=native&utm_campaign=appsignal_q3_2026&utm_content=drop-sidebar" else ""
+    "https://www.appsignal.com/?utm_source=elixirdrops&utm_medium=native&utm_campaign=appsignal_q1_2027&utm_content=drop-sidebar" else ""
   action navigate(view: int, drop: int): bool = {
     val old = s.views.get(view)
     move({...s, views: s.views.set(view, {...old, drop: drop, seen: if (old.drop == drop) old.seen else Set()})}, "navigate", false)

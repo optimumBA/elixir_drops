@@ -12,7 +12,7 @@ defmodule ElixirDropsWeb.SponsorRedirectControllerTest do
       response = get(conn, "/go/appsignal/#{placement}")
 
       assert redirected_to(response, 302) ==
-               "https://www.appsignal.com/?utm_source=elixirdrops&utm_medium=native&utm_campaign=appsignal_q3_2026&utm_content=#{placement}"
+               "https://www.appsignal.com/?utm_source=elixirdrops&utm_medium=native&utm_campaign=appsignal_q1_2027&utm_content=#{placement}"
 
       assert get_resp_header(response, "cache-control") == ["private, no-store"]
     end

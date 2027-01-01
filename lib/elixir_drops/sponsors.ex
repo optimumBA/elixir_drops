@@ -24,7 +24,7 @@ defmodule ElixirDrops.Sponsors do
 
   @sponsor "appsignal"
   @placements ["drop-banner", "drop-sidebar"]
-  @base_url "https://www.appsignal.com/?utm_source=elixirdrops&utm_medium=native&utm_campaign=appsignal_q3_2026"
+  @base_url "https://www.appsignal.com/?utm_source=elixirdrops&utm_medium=native&utm_campaign=appsignal_q1_2027"
 
   @query_timeout 5_000
 
